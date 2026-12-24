@@ -153,11 +153,11 @@ const copyAllSchedulesToClipboard = async () => {
 						v-for="schedule in allSchedules"
 						:key="`${schedule.type}-${schedule.id}`"
 						:class="[
-							'bg-card rounded-r3 flex items-center gap-3 border p-3',
+							'bg-card rounded-r2 flex items-center gap-3 border p-3',
 							selectedSchedule &&
 							String(selectedSchedule.id) === String(schedule.id) &&
 							selectedSchedule.type === schedule.type
-								? 'border-l-acc border-l-4'
+								? 'border-l-acc border-l-[3px]'
 								: 'border-line',
 						]"
 					>

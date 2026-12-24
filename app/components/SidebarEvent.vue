@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TEventType } from "~/types/calendar"
-import { EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "~/constants/calendar"
+import { EVENT_TYPE_LABELS, EVENT_TYPE_COLORS, EVENT_TYPE_BORDERS } from "~/constants/calendar"
 
 interface Props {
 	startTime: string
@@ -14,7 +14,12 @@ defineProps<Props>()
 </script>
 
 <template>
-	<div class="group bg-card rounded-r3 shadow-el1 relative overflow-hidden border p-2.5">
+	<div
+		:class="[
+			'bg-card rounded-r2 shadow-el1 border border-l-[3px] p-2.5',
+			EVENT_TYPE_BORDERS[type as TEventType],
+		]"
+	>
 		<div class="flex items-start gap-2.5">
 			<div class="flex flex-col items-center gap-0.5 pt-0.5">
 				<span class="text-xs leading-none font-bold tabular-nums">{{ startTime }}</span>
@@ -38,9 +43,5 @@ defineProps<Props>()
 				</div>
 			</div>
 		</div>
-
-		<div
-			:class="['absolute inset-y-0 left-0 w-1', EVENT_TYPE_COLORS[type as TEventType]]"
-		></div>
 	</div>
 </template>
