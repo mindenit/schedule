@@ -3,20 +3,14 @@
 		class="bg-muted/50 flex w-full items-center gap-0.5 px-1 py-2 md:hidden [&_button]:size-8
 			[&_button_svg]:size-3.5"
 	>
-		<div class="shrink-0">
-			<UiDrawer direction="left">
-				<UiDrawerTrigger as-child>
-					<MiButton variant="ghost" icon aria-label="Відкрити меню">
-						<AppIcon name="lucide:menu" />
-					</MiButton>
-				</UiDrawerTrigger>
-				<UiDrawerContent hide-knob>
-					<div class="h-full p-3">
-						<TheSidebar :show-add-dialog="false" />
-					</div>
-				</UiDrawerContent>
-			</UiDrawer>
-		</div>
+		<MiSheet side="left" title="Меню">
+			<template #trigger>
+				<MiButton variant="ghost" icon class="shrink-0" aria-label="Відкрити меню">
+					<AppIcon name="lucide:menu" />
+				</MiButton>
+			</template>
+			<TheSidebar :show-add-dialog="false" />
+		</MiSheet>
 
 		<div class="min-w-0 flex-1 overflow-hidden">
 			<BigCalendarDateNavigator />

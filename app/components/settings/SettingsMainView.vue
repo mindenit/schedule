@@ -1,35 +1,29 @@
 <script setup lang="ts">
 const { trackEvent } = useAnalytics()
+
+const tab = ref("schedule")
+watch(tab, (value) =>
+	trackEvent("settings_tab_changed", { tab: value as "schedule" | "links" | "bug" })
+)
 </script>
 
 <template>
-	<div class="flex min-h-0 flex-1 flex-col gap-4 py-4">
-		<UiTabs
-			default-value="schedule"
-			class="flex min-h-0 flex-1 flex-col"
-			@update:model-value="
-				trackEvent('settings_tab_changed', { tab: $event as 'schedule' | 'links' | 'bug' })
-			"
-		>
-			<UiTabsList class="grid w-full shrink-0 grid-cols-3">
-				<UiTabsTrigger value="schedule">Загальні</UiTabsTrigger>
-				<UiTabsTrigger value="links">Посилання</UiTabsTrigger>
-				<UiTabsTrigger value="bug">Діагностика</UiTabsTrigger>
-			</UiTabsList>
+	<MiTabs v-model="tab" variant="segmented">
+		<MiTabsList aria-label="Розділи налаштувань">
+			<MiTabsTab value="schedule">Загальні</MiTabsTab>
+			<MiTabsTab value="links">Посилання</MiTabsTab>
+			<MiTabsTab value="bug">Діагностика</MiTabsTab>
+		</MiTabsList>
 
-			<UiTabsContent value="schedule" class="min-h-0 flex-1">
-				<ScheduleTab />
-			</UiTabsContent>
-
-			<UiTabsContent value="links" class="min-h-0 flex-1">
-				<div class="overflow-x-hidden overflow-y-auto">
-					<SettingsLinksManagement />
-				</div>
-			</UiTabsContent>
-
-			<UiTabsContent value="bug" class="min-h-0 flex-1">
-				<DiagnosticsTab />
-			</UiTabsContent>
-		</UiTabs>
-	</div>
+		<!-- MiTabs keeps every panel mounted; v-if mounts only the open one. -->
+		<MiTabsPanel value="schedule" class="pt-4">
+			<ScheduleTab v-if="tab === 'schedule'" />
+		</MiTabsPanel>
+		<MiTabsPanel value="links" class="pt-4">
+			<SettingsLinksManagement v-if="tab === 'links'" />
+		</MiTabsPanel>
+		<MiTabsPanel value="bug" class="pt-4">
+			<DiagnosticsTab v-if="tab === 'bug'" />
+		</MiTabsPanel>
+	</MiTabs>
 </template>

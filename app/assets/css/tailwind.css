@@ -400,3 +400,8 @@
 		display: none;
 	}
 }
+
+/* @mindenit/ui 1.0.0-next.1: the overlay's implicit grid column grows with truncated text and pushes the dialog off a phone screen. */
+.mi-dialog__overlay {
+	grid-template-columns: minmax(0, 1fr);
+}

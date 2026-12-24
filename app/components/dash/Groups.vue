@@ -76,39 +76,36 @@ async function handleRefetch(g: SyncRunGroup) {
 				<template v-if="runsPending">
 					<MiSkeleton animation="pulse" class="h-8 flex-1 sm:w-48" />
 				</template>
-				<UiSelect v-else v-model="selectedRunId">
-					<UiSelectTrigger class="h-8 min-w-0 flex-1 text-xs sm:w-56 sm:flex-none">
-						<UiSelectValue placeholder="Оберіть прогін" />
-					</UiSelectTrigger>
-					<UiSelectContent>
-						<UiSelectItem v-for="run in runs" :key="run.id" :value="run.id">
-							{{ fmt(run.startedAt) }}
-							<span class="text-muted-foreground ml-1">
-								({{ run.status === "success" ? "✓" : "✗" }})
-							</span>
-						</UiSelectItem>
-					</UiSelectContent>
-				</UiSelect>
+				<MiDropdown
+					v-else
+					v-model="selectedRunId"
+					size="sm"
+					placeholder="Оберіть прогін"
+					aria-label="Прогін"
+					class="flex-1 sm:w-56 sm:flex-none"
+				>
+					<MiDropdownItem v-for="run in runs" :key="run.id" :value="run.id">
+						{{ fmt(run.startedAt) }} ({{ run.status === "success" ? "✓" : "✗" }})
+					</MiDropdownItem>
+				</MiDropdown>
 			</div>
 
 			<!-- Status filter + search on same row -->
 			<div class="flex w-full items-center gap-2 sm:w-auto">
 				<!-- Status filter -->
-				<UiSelect v-model="statusFilter">
-					<UiSelectTrigger class="h-8 w-32 shrink-0 text-xs">
-						<UiSelectValue />
-					</UiSelectTrigger>
-					<UiSelectContent>
-						<UiSelectItem value="all">Всі</UiSelectItem>
-						<UiSelectItem value="success">Успіх</UiSelectItem>
-						<UiSelectItem value="failed">
-							Помилки
-							<MiBadge v-if="failedCount" count variant="danger" class="ml-1.5">{{
-								failedCount
-							}}</MiBadge>
-						</UiSelectItem>
-					</UiSelectContent>
-				</UiSelect>
+				<MiDropdown
+					v-model="statusFilter"
+					size="sm"
+					aria-label="Статус групи"
+					class="w-32 shrink-0"
+				>
+					<MiDropdownItem value="all">Всі</MiDropdownItem>
+					<MiDropdownItem value="success">Успіх</MiDropdownItem>
+					<MiDropdownItem value="failed">
+						Помилки
+						<template v-if="failedCount" #tail>{{ failedCount }}</template>
+					</MiDropdownItem>
+				</MiDropdown>
 
 				<!-- Search -->
 				<MiSearchField

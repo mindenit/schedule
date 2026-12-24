@@ -10,23 +10,18 @@ function onOpenChange(open: boolean) {
 </script>
 
 <template>
-	<UiDialog :open="isOpen" @update:open="onOpenChange">
-		<UiDialogTrigger as-child>
+	<MiDialog
+		:open="isOpen"
+		size="lg"
+		title="Налаштування"
+		description="Керуйте розкладами, посиланнями та зовнішнім виглядом"
+		@update:open="onOpenChange"
+	>
+		<template #trigger>
 			<MiButton icon variant="ghost" aria-label="Налаштування">
 				<AppIcon name="lucide:settings" />
 			</MiButton>
-		</UiDialogTrigger>
-		<UiDialogContent class="flex max-h-[80vh] flex-col overflow-x-hidden sm:max-w-2xl">
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:settings" />
-					Налаштування
-				</UiDialogTitle>
-				<UiDialogDescription
-					>Керуйте розкладами, посиланнями та зовнішнім виглядом</UiDialogDescription
-				>
-			</UiDialogHeader>
-			<SettingsMainView class="flex-1" />
-		</UiDialogContent>
-	</UiDialog>
+		</template>
+		<SettingsMainView />
+	</MiDialog>
 </template>

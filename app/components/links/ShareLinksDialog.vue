@@ -55,59 +55,51 @@ const handleClose = () => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isOpen">
-		<UiDialogContent class="sm:max-w-md">
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:share-2" />
-					Поділіться посиланнями
-				</UiDialogTitle>
-				<UiDialogDescription
-					>Створіть посилання для передачі іншим користувачам</UiDialogDescription
-				>
-			</UiDialogHeader>
+	<MiDialog
+		v-model:open="isOpen"
+		title="Поділіться посиланнями"
+		description="Створіть посилання для передачі іншим користувачам"
+	>
+		<div v-if="!sharableUrl" class="space-y-4">
+			<p class="text-muted-foreground text-sm">
+				Буде створено посилання для {{ selectedLinkIds.length }}
+				{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
+			</p>
+			<MiButton
+				variant="primary"
+				block
+				:disabled="isLoading || selectedLinkIds.length === 0"
+				@click="handleCreateLink"
+			>
+				<AppIcon name="lucide:share-2" />
+				Створити посилання для поділу
+			</MiButton>
+		</div>
 
-			<div v-if="!sharableUrl" class="space-y-4">
-				<p class="text-muted-foreground text-sm">
-					Буде створено посилання для {{ selectedLinkIds.length }}
-					{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
-				</p>
-				<MiButton
-					variant="primary"
-					block
-					:disabled="isLoading || selectedLinkIds.length === 0"
-					@click="handleCreateLink"
-				>
-					<AppIcon name="lucide:share-2" class="mr-2" />
-					Створити посилання для поділу
-				</MiButton>
-			</div>
-
-			<div v-else class="space-y-4">
-				<div class="bg-muted space-y-2 rounded-lg p-3">
-					<p class="text-muted-foreground text-xs">Ваше посилання:</p>
-					<div class="flex items-center gap-2">
-						<code class="bg-background flex-1 rounded p-2 text-xs break-all">
-							{{ sharableUrl }}
-						</code>
-						<MiButton
-							icon
-							variant="outline"
-							:class="{ 'bg-green-100': copied }"
-							:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
-							@click="copyToClipboard"
-						>
-							<AppIcon :name="copied ? 'lucide:check' : 'lucide:copy'" />
-						</MiButton>
-					</div>
+		<div v-else class="space-y-4">
+			<div class="bg-muted space-y-2 rounded-lg p-3">
+				<p class="text-muted-foreground text-xs">Ваше посилання:</p>
+				<div class="flex items-center gap-2">
+					<code class="bg-background flex-1 rounded p-2 text-xs break-all">
+						{{ sharableUrl }}
+					</code>
+					<MiButton
+						icon
+						variant="outline"
+						:class="{ 'bg-green-100': copied }"
+						:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
+						@click="copyToClipboard"
+					>
+						<AppIcon :name="copied ? 'lucide:check' : 'lucide:copy'" />
+					</MiButton>
 				</div>
-
-				<p class="text-muted-foreground text-xs">
-					Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
-				</p>
-
-				<MiButton variant="outline" block @click="handleClose"> Готово </MiButton>
 			</div>
-		</UiDialogContent>
-	</UiDialog>
+
+			<p class="text-muted-foreground text-xs">
+				Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
+			</p>
+
+			<MiButton variant="outline" block @click="handleClose"> Готово </MiButton>
+		</div>
+	</MiDialog>
 </template>

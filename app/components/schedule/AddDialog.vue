@@ -184,8 +184,8 @@ watch(searchQuery, (q) => {
 	debouncedSearchTracked(q)
 })
 
-const handleTabChange = (newTab: string | number) => {
-	activeTab.value = String(newTab) as ScheduleTabType
+const handleTabChange = (newTab: string | undefined) => {
+	activeTab.value = newTab as ScheduleTabType
 	searchQuery.value = ""
 	Object.keys(displayCounts).forEach((tab) => {
 		const key = tab as ScheduleTabType
@@ -217,27 +217,27 @@ const handleCardClick = (item: GenericScheduleItem) => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isDialogOpen">
-		<UiDialogContent>
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:calendar-plus" />
-					Оберіть розклад
-				</UiDialogTitle>
-				<UiDialogDescription>Оберіть групу, викладача або аудиторію</UiDialogDescription>
-			</UiDialogHeader>
-			<UiTabs class="w-fill" :model-value="activeTab" @update:model-value="handleTabChange">
-				<UiTabsList class="grid w-full grid-cols-3">
-					<UiTabsTrigger value="group"> Групи </UiTabsTrigger>
-					<UiTabsTrigger value="teacher"> Викладачі </UiTabsTrigger>
-					<UiTabsTrigger value="auditorium"> Аудиторії </UiTabsTrigger>
-				</UiTabsList>
+	<MiDialog
+		v-model:open="isDialogOpen"
+		size="md-wide"
+		title="Оберіть розклад"
+		description="Оберіть групу, викладача або аудиторію"
+	>
+		<MiTabs variant="segmented" :model-value="activeTab" @update:model-value="handleTabChange">
+			<MiTabsList aria-label="Тип розкладу">
+				<MiTabsTab value="group">Групи</MiTabsTab>
+				<MiTabsTab value="teacher">Викладачі</MiTabsTab>
+				<MiTabsTab value="auditorium">Аудиторії</MiTabsTab>
+			</MiTabsList>
 
-				<UiTabsContent
-					v-for="(config, tabType) in tabConfig"
-					:key="tabType"
-					:value="tabType"
-				>
+			<!-- MiTabs keeps every panel mounted; v-if renders only the open list. -->
+			<MiTabsPanel
+				v-for="(config, tabType) in tabConfig"
+				:key="tabType"
+				:value="tabType"
+				class="pt-4"
+			>
+				<template v-if="activeTab === tabType">
 					<div v-if="config.isLoading.value" class="flex justify-center p-4">
 						<MiSpinner />
 					</div>
@@ -300,10 +300,10 @@ const handleCardClick = (item: GenericScheduleItem) => {
 						</div>
 					</template>
 					<AppEmptyState v-else :title="config.emptyMessage" />
-				</UiTabsContent>
-			</UiTabs>
-		</UiDialogContent>
-	</UiDialog>
+				</template>
+			</MiTabsPanel>
+		</MiTabs>
+	</MiDialog>
 </template>
 
 <style scoped>

@@ -50,19 +50,19 @@ const teacherText = computed(() => {
 
 <template>
 	<!--
-		Interactive path: dual-render Drawer (mobile) + Popover (desktop).
+		Interactive path: dual-render Sheet (mobile) + Popover (desktop).
 		Both wrappers use CSS display:contents so they don't affect layout.
 		Only one trigger is tappable per breakpoint — overlays portal to body
 		so class="hidden" on the wrapper cannot suppress them; instead we split
 		into two fully independent interactive trees.
 		v-if="interactive": skip both trees entirely on the non-interactive
-		incoming animation panel (no Popover/Drawer mount overhead).
+		incoming animation panel (no Popover/Sheet mount overhead).
 	-->
 	<template v-if="interactive">
-		<!-- Mobile (< lg): Drawer slides up from bottom -->
+		<!-- Mobile (< lg): Sheet slides up from bottom -->
 		<div class="contents lg:hidden">
-			<UiDrawer>
-				<UiDrawerTrigger as-child>
+			<MiSheet side="bottom" title="Деталі заняття">
+				<template #trigger>
 					<div
 						role="button"
 						tabindex="0"
@@ -90,21 +90,15 @@ const teacherText = computed(() => {
 							</p>
 						</template>
 					</div>
-				</UiDrawerTrigger>
-				<UiDrawerContent>
-					<UiDrawerTitle class="sr-only">{{ event.subject.title }}</UiDrawerTitle>
-					<UiDrawerDescription class="sr-only">Деталі заняття</UiDrawerDescription>
-					<div class="mx-auto w-full max-w-md overflow-y-auto px-4 pt-2 pb-8">
-						<BigCalendarEventPopover :event />
-					</div>
-				</UiDrawerContent>
-			</UiDrawer>
+				</template>
+				<BigCalendarEventPopover :event />
+			</MiSheet>
 		</div>
 
 		<!-- Desktop (lg+): anchored Popover -->
 		<div class="hidden lg:contents">
-			<UiPopover>
-				<UiPopoverTrigger as-child>
+			<MiPopover>
+				<MiPopoverTrigger>
 					<div
 						role="button"
 						tabindex="0"
@@ -135,15 +129,15 @@ const teacherText = computed(() => {
 							</p>
 						</template>
 					</div>
-				</UiPopoverTrigger>
-				<UiPopoverContent class="w-80">
+				</MiPopoverTrigger>
+				<MiPopoverContent align="center" class="w-80 p-4">
 					<BigCalendarEventPopover :event />
-				</UiPopoverContent>
-			</UiPopover>
+				</MiPopoverContent>
+			</MiPopover>
 		</div>
 	</template>
 
-	<!-- Static (non-interactive) render — same markup, no Drawer/Popover overhead. -->
+	<!-- Static (non-interactive) render — same markup, no Sheet/Popover overhead. -->
 	<div v-else :class="blockClasses" aria-hidden="true">
 		<template v-if="!detailed">
 			<p class="w-full truncate text-center font-semibold">{{ event.subject.brief }}</p>

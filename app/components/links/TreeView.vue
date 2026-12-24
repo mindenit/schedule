@@ -11,7 +11,7 @@ interface Props {
 	onDeleteLink?: (linkId: string, subjectId: string, eventType: string) => void
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 
 const emit = defineEmits<{
 	/** Emits the flat list of selected link IDs whenever selection changes. */
@@ -20,6 +20,7 @@ const emit = defineEmits<{
 
 // ─── Tree node types ──────────────────────────────────────────────────────────
 
+// `label` is what typeahead and the tree see; the rows below draw the rest.
 type SubjectNode = {
 	kind: "subject"
 	id: string
@@ -41,7 +42,7 @@ type EventTypeNode = {
 type LinkNode = {
 	kind: "link"
 	id: string
-	name: string
+	label: string
 	url: string
 	subjectId: string
 	eventType: string
@@ -69,7 +70,7 @@ const treeItems = computed<SubjectNode[]>(() => {
 				children: links.map((link) => ({
 					kind: "link" as const,
 					id: link.id,
-					name: link.name || link.url,
+					label: link.name || link.url,
 					url: link.url,
 					subjectId,
 					eventType,
@@ -90,73 +91,32 @@ const treeItems = computed<SubjectNode[]>(() => {
 
 const isEmpty = computed(() => treeItems.value.length === 0)
 
-// ─── Tree config ──────────────────────────────────────────────────────────────
-
-const getKey = (node: TreeNode) => node.id
-// Cast needed: TreeRootProps expects (val: Record<string, any>) => string, but our
-// TreeNode union is narrower. Runtime behaviour is identical — node.id always exists.
-const getKeyFn = getKey as (val: Record<string, unknown>) => string
-
-const getChildren = (node: TreeNode): TreeNode[] | undefined => {
-	if (node.kind === "link") return undefined
-	return node.children.length > 0 ? node.children : undefined
-}
-// Cast needed: TreeRootProps expects (val: Record<string, any>) => Record<string, any>[] | undefined
-// but our TreeNode union is narrower. Runtime behaviour is identical.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const getChildrenFn = getChildren as (val: Record<string, any>) => Record<string, any>[] | undefined
-
-// All subject + eventType node IDs expanded by default
-const defaultExpanded = computed(() =>
-	treeItems.value.flatMap((s) => [s.id, ...s.children.map((e) => e.id)])
-)
+// All subject + eventType nodes expanded by default
+const expanded = ref(treeItems.value.flatMap((s) => [s.id, ...s.children.map((e) => e.id)]))
 
 // ─── Selection ────────────────────────────────────────────────────────────────
 
-const selected = ref<TreeNode[]>([])
+const selected = ref<string[]>([])
 
-const allLinkCount = computed(() =>
-	treeItems.value.reduce(
-		(sum, s) => sum + s.children.reduce((s2, e) => s2 + e.children.length, 0),
-		0
-	)
+const allLinkIds = computed(() =>
+	treeItems.value.flatMap((s) => s.children.flatMap((e) => e.children.map((l) => l.id)))
 )
-
-const selectedLinkCount = computed(() => selected.value.filter((n) => n.kind === "link").length)
+const selectedLinkIds = computed(() => allLinkIds.value.filter((id) => selected.value.includes(id)))
 
 const allSelected = computed(
-	() => allLinkCount.value > 0 && selectedLinkCount.value === allLinkCount.value
+	() => allLinkIds.value.length > 0 && selectedLinkIds.value.length === allLinkIds.value.length
 )
 
+// `bubble` checks the parents from the leaves.
 function selectAll() {
-	// Must include all nodes at every level: setting only subjects externally does not
-	// trigger the tree's internal propagate-select cascade, so checkboxes at
-	// eventType and link levels would stay unchecked visually.
-	const all: TreeNode[] = []
-	for (const subject of treeItems.value) {
-		all.push(subject)
-		for (const eventType of subject.children) {
-			all.push(eventType)
-			for (const link of eventType.children) {
-				all.push(link)
-			}
-		}
-	}
-	selected.value = all
+	selected.value = allLinkIds.value
 }
 
 function clearSelection() {
 	selected.value = []
 }
 
-watch(
-	selected,
-	(nodes) => {
-		const linkIds = nodes.filter((n): n is LinkNode => n.kind === "link").map((n) => n.id)
-		emit("selectionChange", linkIds)
-	},
-	{ deep: true }
-)
+watch(selectedLinkIds, (ids) => emit("selectionChange", ids))
 
 defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
 
@@ -190,150 +150,87 @@ const EVENT_TYPE_BG: Record<string, string> = {
 		description="Додайте посилання до занять через календар"
 	/>
 
-	<UiTree
+	<MiTree
 		v-else
-		v-model="selected"
+		v-model:expanded="expanded"
+		v-model:selected="selected"
 		:items="treeItems"
-		:get-key="getKeyFn"
-		:get-children="getChildrenFn"
-		:default-expanded="defaultExpanded"
-		multiple
-		propagate-select
-		bubble-select
-		class="w-full select-none"
+		aria-label="Збережені посилання"
+		checkbox
+		propagate
+		bubble
 	>
-		<template #default="{ flattenItems }">
-			<UiTreeItem
-				v-for="item in flattenItems"
-				:key="item._id"
-				v-bind="item.bind"
-				class="w-full"
-				@select.prevent
-				@toggle.prevent
+		<template #default="{ rows }">
+			<MiTreeItem
+				v-for="row in rows"
+				:key="row.id"
+				v-slot="{ node: treeNode, toggle }"
+				:row="row"
 			>
-				<template #default="{ isSelected, isIndeterminate, handleSelect, handleToggle }">
-					<!-- Subject row ─────────────────────────────────────────────── -->
-					<template v-if="item.value.kind === 'subject'">
-						<div
-							class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md py-2
-								pr-2 pl-2 transition-colors"
-						>
-							<!-- checkbox zone: select only -->
-							<div class="shrink-0 cursor-pointer" @click.stop="handleSelect()">
-								<UiCheckbox
-									:model-value="
-										isSelected || (isIndeterminate ? 'indeterminate' : false)
-									"
-									class="pointer-events-none"
-								/>
-							</div>
-							<!-- label zone: expand / collapse -->
-							<div class="min-w-0 flex-1 cursor-pointer" @click.stop="handleToggle()">
-								<span class="text-sm font-semibold">{{ item.value.brief }}</span>
-								<span class="text-muted-foreground ml-2 truncate text-xs">
-									{{ item.value.label }}
-								</span>
-							</div>
-						</div>
-					</template>
+				<template v-for="node in [treeNode as TreeNode]" :key="node.id">
+					<!-- Label zone of a parent expands / collapses; the rest of the row selects. -->
+					<span v-if="node.kind === 'subject'" class="block" @click.stop="toggle">
+						<span class="font-semibold">{{ node.brief }}</span>
+						<span class="text-muted-foreground ml-2 text-xs">{{ node.label }}</span>
+					</span>
 
-					<!-- Event type row ───────────────────────────────────────────── -->
-					<template v-else-if="item.value.kind === 'eventType'">
-						<div
-							class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md
-								py-1.5 pr-2 pl-6 transition-colors"
+					<span v-else-if="node.kind === 'eventType'" class="block" @click.stop="toggle">
+						<span
+							class="rounded px-1.5 py-0.5 text-xs font-medium"
+							:class="[
+								EVENT_TYPE_TEXT[node.label] ?? 'text-foreground',
+								EVENT_TYPE_BG[node.label] ?? 'bg-muted',
+							]"
 						>
-							<!-- checkbox zone: select only -->
-							<div class="shrink-0 cursor-pointer" @click.stop="handleSelect()">
-								<UiCheckbox
-									:model-value="
-										isSelected || (isIndeterminate ? 'indeterminate' : false)
-									"
-									class="pointer-events-none"
-								/>
-							</div>
-							<!-- label zone: expand / collapse -->
-							<div class="cursor-pointer" @click.stop="handleToggle()">
-								<span
-									class="rounded px-1.5 py-0.5 text-xs font-medium"
-									:class="[
-										EVENT_TYPE_TEXT[item.value.label] ?? 'text-foreground',
-										EVENT_TYPE_BG[item.value.label] ?? 'bg-muted',
-									]"
-								>
-									{{ item.value.label }}
-								</span>
-							</div>
-						</div>
-					</template>
+							{{ node.label }}
+						</span>
+					</span>
 
-					<!-- Link leaf row ────────────────────────────────────────────── -->
-					<template v-else-if="item.value.kind === 'link'">
-						<div
-							class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md
-								py-1.5 pr-2 pl-10 transition-colors"
+					<span v-else class="flex w-full items-center gap-2">
+						<span class="min-w-0 flex-1">
+							<span class="block truncate">{{ node.label }}</span>
+							<a
+								:href="node.url"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-muted-foreground hover:text-foreground block truncate
+									text-xs transition-colors"
+								@click.stop="trackEvent('link_opened')"
+							>
+								{{ node.url }}
+							</a>
+						</span>
+						<MiButton
+							v-if="onEditLink"
+							icon
+							size="sm"
+							variant="ghost"
+							:aria-label="`Редагувати посилання ${node.label}`"
+							@click.stop="
+								onEditLink(
+									{ id: node.id, name: node.label, url: node.url },
+									node.subjectId,
+									node.eventType,
+									node.subject
+								)
+							"
 						>
-							<!-- checkbox + label zone: select only (leaves don't expand) -->
-							<div class="shrink-0 cursor-pointer" @click.stop="handleSelect()">
-								<UiCheckbox :model-value="isSelected" class="pointer-events-none" />
-							</div>
-							<div class="min-w-0 flex-1 cursor-pointer" @click.stop="handleSelect()">
-								<p class="truncate text-sm">{{ item.value.name }}</p>
-								<a
-									:href="item.value.url"
-									target="_blank"
-									rel="noopener noreferrer"
-									class="text-muted-foreground hover:text-foreground truncate
-										text-xs transition-colors"
-									@click.stop="trackEvent('link_opened')"
-								>
-									{{ item.value.url }}
-								</a>
-							</div>
-							<div class="flex shrink-0 items-center gap-0.5">
-								<MiButton
-									v-if="props.onEditLink"
-									icon
-									size="sm"
-									variant="ghost"
-									:aria-label="`Редагувати посилання ${item.value.name}`"
-									@click.stop="
-										props.onEditLink?.(
-											{
-												id: item.value.id,
-												name: item.value.name,
-												url: item.value.url,
-											},
-											item.value.subjectId,
-											item.value.eventType,
-											item.value.subject
-										)
-									"
-								>
-									<AppIcon name="lucide:pencil" />
-								</MiButton>
-								<MiButton
-									v-if="props.onDeleteLink"
-									icon
-									size="sm"
-									variant="ghost"
-									class="text-destructive hover:text-destructive"
-									:aria-label="`Видалити посилання ${item.value.name}`"
-									@click.stop="
-										props.onDeleteLink?.(
-											item.value.id,
-											item.value.subjectId,
-											item.value.eventType
-										)
-									"
-								>
-									<AppIcon name="lucide:trash" />
-								</MiButton>
-							</div>
-						</div>
-					</template>
+							<AppIcon name="lucide:pencil" />
+						</MiButton>
+						<MiButton
+							v-if="onDeleteLink"
+							icon
+							size="sm"
+							variant="ghost"
+							class="text-destructive"
+							:aria-label="`Видалити посилання ${node.label}`"
+							@click.stop="onDeleteLink(node.id, node.subjectId, node.eventType)"
+						>
+							<AppIcon name="lucide:trash" />
+						</MiButton>
+					</span>
 				</template>
-			</UiTreeItem>
+			</MiTreeItem>
 		</template>
-	</UiTree>
+	</MiTree>
 </template>

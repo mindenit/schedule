@@ -108,7 +108,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 				<div v-if="isLoading" class="flex flex-col gap-3">
 					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
-				<UiScrollArea v-else class="min-h-0 flex-1">
+				<div v-else class="min-h-0 flex-1 overflow-y-auto">
 					<AnimatePresence mode="wait">
 						<!-- Event list state — keyed by dayKey so the outer mode="wait" triggers
 						     a full sequential swap: old list exits completely, then new list enters.
@@ -175,7 +175,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 							/>
 						</motion.div>
 					</AnimatePresence>
-				</UiScrollArea>
+				</div>
 			</div>
 		</ClientOnly>
 	</div>

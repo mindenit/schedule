@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { startOfDay } from "date-fns"
 import { useResizeObserver } from "@vueuse/core"
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import type { Schedule } from "@mindenit/nurekit"
 import type { ICalendarCell, TCalendarView } from "~/types/calendar"
 
@@ -25,7 +26,7 @@ interface Props {
 	totalEventsCount: number
 	/**
 	 * When false (incoming panel during slide animation), all interactive
-	 * machinery is skipped: UiPopover, click handlers, cursor-pointer.
+	 * machinery is skipped: popover, click handlers, cursor-pointer.
 	 * Markup, sizing and badge presentation stay pixel-identical to the live cell.
 	 * Defaults to true.
 	 */
@@ -123,7 +124,7 @@ const remainingEventsCount = computed(() => hiddenEvents.value.length)
 
 const hasVisibleEvents = computed(() => displayGroups.value.length > 0)
 
-// Single shared popover per cell — one UiPopover instance instead of one per event.
+// Single shared popover per cell — one popover instance instead of one per event.
 // The anchor is set to the clicked badge element so Reka UI positions correctly.
 const popoverOpen = ref(false)
 const anchorEl = ref<HTMLElement | null>(null)
@@ -268,20 +269,30 @@ const badgeMap = computed(() => {
 			<!-- One shared popover per cell, anchored to the last-clicked badge element -->
 			<!-- v-if="interactive": skip mounting the Popover tree entirely on the incoming -->
 			<!-- (non-interactive) panel — this is the primary cost saving for animation lag. -->
-			<UiPopover v-if="interactive" v-model:open="popoverOpen">
-				<UiPopoverAnchor :reference="anchorEl ?? undefined" />
-				<UiPopoverContent class="w-80">
-					<BigCalendarEventPopover
-						v-if="popoverMode === 'event' && activeEvent"
-						:event="activeEvent"
-					/>
-					<BigCalendarMoreEventsPopover
-						v-else-if="popoverMode === 'overflow'"
-						:events="activeHiddenEvents"
-						:date="cell.date"
-					/>
-				</UiPopoverContent>
-			</UiPopover>
+			<!-- Reka directly, with the mi-popover look: MiPopover cannot take an external anchor. -->
+			<PopoverRoot v-if="interactive" v-model:open="popoverOpen">
+				<PopoverAnchor :reference="anchorEl ?? undefined" />
+				<PopoverPortal>
+					<PopoverContent
+						class="mi-popover w-80 p-4
+							[--_avail-h:var(--reka-popover-content-available-height)]
+							[--_origin:var(--reka-popover-content-transform-origin)]"
+						:side-offset="4"
+						:collision-padding="8"
+						:aria-label="popoverMode === 'event' ? 'Деталі заняття' : 'Список занять'"
+					>
+						<BigCalendarEventPopover
+							v-if="popoverMode === 'event' && activeEvent"
+							:event="activeEvent"
+						/>
+						<BigCalendarMoreEventsPopover
+							v-else-if="popoverMode === 'overflow'"
+							:events="activeHiddenEvents"
+							:date="cell.date"
+						/>
+					</PopoverContent>
+				</PopoverPortal>
+			</PopoverRoot>
 		</div>
 	</div>
 </template>

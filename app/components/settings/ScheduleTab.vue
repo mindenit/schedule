@@ -49,7 +49,7 @@ const handleIcsExportAcademicYear = async () => {
 </script>
 
 <template>
-	<div class="overflow-y-auto pb-4">
+	<div>
 		<h3 class="text-muted-foreground mb-2 text-sm font-medium">Експорт розкладу</h3>
 		<div class="flex items-center justify-between rounded-lg border p-4">
 			<div class="flex flex-col gap-1">
@@ -112,38 +112,26 @@ const handleIcsExportAcademicYear = async () => {
 					Відображення часу подій та експорт .ics у вибраному часовому поясі
 				</div>
 			</div>
-			<UiSelect
+			<MiDropdown
 				v-model="timezone"
+				aria-label="Часовий пояс"
+				placeholder="Оберіть часовий пояс..."
 				@update:model-value="
-					trackEvent('settings_changed', { setting: 'timezone', value: $event })
+					trackEvent('settings_changed', { setting: 'timezone', value: $event as string })
 				"
 			>
-				<UiSelectTrigger>
-					<UiSelectValue placeholder="Оберіть часовий пояс..." />
-				</UiSelectTrigger>
-				<UiSelectContent>
-					<UiSelectItem :value="TIMEZONE_LOCAL">Локальний (браузер)</UiSelectItem>
-					<UiSelectSeparator />
-					<template v-for="group in CURATED_TIMEZONES" :key="group.group">
-						<UiSelectGroup>
-							<UiSelectLabel>{{ group.group }}</UiSelectLabel>
-							<UiSelectItem
-								v-for="zone in group.zones"
-								:key="zone.iana"
-								:value="zone.iana"
-							>
-								<span class="flex w-full items-center justify-between gap-4">
-									<span>{{ zone.label }}</span>
-									<span class="text-muted-foreground text-xs tabular-nums">
-										{{ getUtcOffsetLabel(zone.iana) }}
-									</span>
-								</span>
-							</UiSelectItem>
-						</UiSelectGroup>
-						<UiSelectSeparator />
-					</template>
-				</UiSelectContent>
-			</UiSelect>
+				<MiDropdownItem :value="TIMEZONE_LOCAL">Локальний (браузер)</MiDropdownItem>
+				<MiDropdownGroup
+					v-for="group in CURATED_TIMEZONES"
+					:key="group.group"
+					:label="group.group"
+				>
+					<MiDropdownItem v-for="zone in group.zones" :key="zone.iana" :value="zone.iana">
+						{{ zone.label }}
+						<template #tail>{{ getUtcOffsetLabel(zone.iana) }}</template>
+					</MiDropdownItem>
+				</MiDropdownGroup>
+			</MiDropdown>
 			<p v-if="timezone !== TIMEZONE_LOCAL" class="text-muted-foreground text-xs">
 				Активний: {{ effectiveTimezone }}
 			</p>

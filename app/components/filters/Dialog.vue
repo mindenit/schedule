@@ -115,194 +115,150 @@ watch(isOpen, (open) => {
 		})
 	}
 })
+
+function resetFilters() {
+	filtersStore.clearAll()
+	trackEvent("filters_reset")
+	toast.info("Фільтри скинуто")
+}
 </script>
 
 <template>
-	<UiDialog v-model:open="isOpen">
-		<div :class="['relative inline-flex shrink-0', props.class]">
-			<UiDialogTrigger as-child>
+	<div :class="['relative inline-flex shrink-0', props.class]">
+		<MiDialog
+			v-model:open="isOpen"
+			size="md-wide"
+			title="Фільтри"
+			description="Налаштуйте фільтри для відображення розкладу."
+		>
+			<template #trigger>
 				<MiButton :variant="props.variant ?? 'primary'" icon aria-label="Фільтри">
 					<AppIcon name="lucide:filter" />
 				</MiButton>
-			</UiDialogTrigger>
-			<Transition
-				enter-active-class="transition-[transform,opacity] duration-200 ease-out"
-				enter-from-class="scale-0 opacity-0"
-				enter-to-class="scale-100 opacity-100"
-				leave-active-class="transition-[transform,opacity] duration-150 ease-in"
-				leave-from-class="scale-100 opacity-100"
-				leave-to-class="scale-0 opacity-0"
-			>
-				<span
-					v-if="filtersStore.activeCount > 0"
-					class="bg-warning text-warning-foreground ring-background absolute -top-1.5
-						-right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full p-0.5
-						text-[0.625rem] font-medium ring-2"
-				>
-					{{ filtersStore.activeCount }}
-				</span>
-			</Transition>
-		</div>
-
-		<UiDialogContent>
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:filter" />
-					Фільтри
-				</UiDialogTitle>
-				<UiDialogDescription>
-					Налаштуйте фільтри для відображення розкладу.
-				</UiDialogDescription>
-			</UiDialogHeader>
+			</template>
 
 			<AppEmptyState
 				v-if="!selectedSchedule"
 				title="Оберіть розклад для налаштування фільтрів"
 			/>
 
-			<div v-else class="max-h-96 overflow-x-hidden overflow-y-auto">
-				<UiAccordion type="multiple" class="space-y-2">
-					<UiAccordionItem value="lesson-types">
-						<UiAccordionTrigger class="text-sm font-semibold"
-							>Типи занять</UiAccordionTrigger
+			<MiAccordion v-else>
+				<MiAccordionItem heading="Типи занять">
+					<div class="flex flex-wrap gap-2">
+						<MiChip
+							v-for="lessonType in FILTERS_LESSON_TYPES"
+							:key="lessonType.id"
+							:pressed="filtersStore.isActive('lessonTypes', lessonType.id)"
+							@click="filtersStore.toggle('lessonTypes', lessonType.id)"
 						>
-						<UiAccordionContent>
-							<div class="flex flex-wrap gap-2 pt-2">
-								<MiChip
-									v-for="lessonType in FILTERS_LESSON_TYPES"
-									:key="lessonType.id"
-									:pressed="filtersStore.isActive('lessonTypes', lessonType.id)"
-									@click="filtersStore.toggle('lessonTypes', lessonType.id)"
-								>
-									{{ lessonType.name }}
-								</MiChip>
-							</div>
-						</UiAccordionContent>
-					</UiAccordionItem>
+							{{ lessonType.name }}
+						</MiChip>
+					</div>
+				</MiAccordionItem>
 
-					<UiAccordionItem
-						v-if="
-							groups &&
-							groups.length > 0 &&
-							(selectedSchedule.type === 'teacher' ||
-								selectedSchedule.type === 'auditorium')
-						"
-						value="groups"
-					>
-						<UiAccordionTrigger class="text-sm font-semibold">Групи</UiAccordionTrigger>
-						<UiAccordionContent>
-							<div class="flex flex-wrap gap-2 pt-2">
-								<MiChip
-									v-for="group in groups"
-									:key="group.id"
-									:pressed="filtersStore.isActive('groups', group.id)"
-									@click="filtersStore.toggle('groups', group.id)"
-								>
-									{{ group.name }}
-								</MiChip>
-							</div>
-						</UiAccordionContent>
-					</UiAccordionItem>
-
-					<UiAccordionItem
-						v-if="
-							teachers &&
-							teachers.length > 0 &&
-							(selectedSchedule.type === 'group' ||
-								selectedSchedule.type === 'auditorium')
-						"
-						value="teachers"
-					>
-						<UiAccordionTrigger class="text-sm font-semibold"
-							>Викладачі</UiAccordionTrigger
-						>
-						<UiAccordionContent>
-							<div class="flex flex-wrap gap-2 pt-2">
-								<MiChip
-									v-for="teacher in teachers"
-									:key="teacher.id"
-									:pressed="filtersStore.isActive('teachers', teacher.id)"
-									@click="filtersStore.toggle('teachers', teacher.id)"
-								>
-									{{ teacher.shortName }}
-								</MiChip>
-							</div>
-						</UiAccordionContent>
-					</UiAccordionItem>
-
-					<UiAccordionItem
-						v-if="
-							auditoriums &&
-							auditoriums.length > 0 &&
-							(selectedSchedule.type === 'group' ||
-								selectedSchedule.type === 'teacher')
-						"
-						value="auditoriums"
-					>
-						<UiAccordionTrigger class="text-sm font-semibold"
-							>Аудиторії</UiAccordionTrigger
-						>
-						<UiAccordionContent>
-							<div class="flex flex-wrap gap-2 pt-2">
-								<MiChip
-									v-for="auditorium in auditoriums"
-									:key="auditorium.id"
-									:pressed="filtersStore.isActive('auditoriums', auditorium.id)"
-									@click="filtersStore.toggle('auditoriums', auditorium.id)"
-								>
-									{{ auditorium.name }}
-								</MiChip>
-							</div>
-						</UiAccordionContent>
-					</UiAccordionItem>
-
-					<UiAccordionItem v-if="subjects && subjects.length > 0" value="subjects">
-						<UiAccordionTrigger class="text-sm font-semibold"
-							>Предмети</UiAccordionTrigger
-						>
-						<UiAccordionContent>
-							<div class="flex flex-wrap gap-2 pt-2">
-								<MiChip
-									v-for="subject in subjects"
-									:key="subject.id"
-									:pressed="filtersStore.isActive('subjects', subject.id)"
-									@click="filtersStore.toggle('subjects', subject.id)"
-								>
-									{{ subject.brief }}
-								</MiChip>
-							</div>
-						</UiAccordionContent>
-					</UiAccordionItem>
-				</UiAccordion>
-			</div>
-
-			<UiDialogFooter
-				v-if="
-					selectedSchedule &&
-					['group', 'teacher', 'auditorium'].includes(selectedSchedule.type)
-				"
-				class="flex gap-2"
-			>
-				<MiButton
-					variant="outline"
-					@click="
-						() => {
-							filtersStore.clearAll()
-							trackEvent('filters_reset')
-							toast.info('Фільтри скинуто')
-						}
+				<MiAccordionItem
+					v-if="
+						groups &&
+						groups.length > 0 &&
+						(selectedSchedule.type === 'teacher' ||
+							selectedSchedule.type === 'auditorium')
 					"
+					heading="Групи"
 				>
+					<div class="flex flex-wrap gap-2">
+						<MiChip
+							v-for="group in groups"
+							:key="group.id"
+							:pressed="filtersStore.isActive('groups', group.id)"
+							@click="filtersStore.toggle('groups', group.id)"
+						>
+							{{ group.name }}
+						</MiChip>
+					</div>
+				</MiAccordionItem>
+
+				<MiAccordionItem
+					v-if="
+						teachers &&
+						teachers.length > 0 &&
+						(selectedSchedule.type === 'group' ||
+							selectedSchedule.type === 'auditorium')
+					"
+					heading="Викладачі"
+				>
+					<div class="flex flex-wrap gap-2">
+						<MiChip
+							v-for="teacher in teachers"
+							:key="teacher.id"
+							:pressed="filtersStore.isActive('teachers', teacher.id)"
+							@click="filtersStore.toggle('teachers', teacher.id)"
+						>
+							{{ teacher.shortName }}
+						</MiChip>
+					</div>
+				</MiAccordionItem>
+
+				<MiAccordionItem
+					v-if="
+						auditoriums &&
+						auditoriums.length > 0 &&
+						(selectedSchedule.type === 'group' || selectedSchedule.type === 'teacher')
+					"
+					heading="Аудиторії"
+				>
+					<div class="flex flex-wrap gap-2">
+						<MiChip
+							v-for="auditorium in auditoriums"
+							:key="auditorium.id"
+							:pressed="filtersStore.isActive('auditoriums', auditorium.id)"
+							@click="filtersStore.toggle('auditoriums', auditorium.id)"
+						>
+							{{ auditorium.name }}
+						</MiChip>
+					</div>
+				</MiAccordionItem>
+
+				<MiAccordionItem v-if="subjects && subjects.length > 0" heading="Предмети">
+					<div class="flex flex-wrap gap-2">
+						<MiChip
+							v-for="subject in subjects"
+							:key="subject.id"
+							:pressed="filtersStore.isActive('subjects', subject.id)"
+							@click="filtersStore.toggle('subjects', subject.id)"
+						>
+							{{ subject.brief }}
+						</MiChip>
+					</div>
+				</MiAccordionItem>
+			</MiAccordion>
+
+			<template v-if="selectedSchedule" #footer="{ close }">
+				<MiButton variant="outline" @click="resetFilters">
 					<AppIcon name="lucide:rotate-ccw" />
 					Скинути
 				</MiButton>
-				<UiDialogClose as-child>
-					<MiButton variant="primary">
-						<AppIcon name="lucide:check" />
-						Зберегти
-					</MiButton>
-				</UiDialogClose>
-			</UiDialogFooter>
-		</UiDialogContent>
-	</UiDialog>
+				<MiButton variant="primary" @click="close">
+					<AppIcon name="lucide:check" />
+					Зберегти
+				</MiButton>
+			</template>
+		</MiDialog>
+		<Transition
+			enter-active-class="transition-[transform,opacity] duration-200 ease-out"
+			enter-from-class="scale-0 opacity-0"
+			enter-to-class="scale-100 opacity-100"
+			leave-active-class="transition-[transform,opacity] duration-150 ease-in"
+			leave-from-class="scale-100 opacity-100"
+			leave-to-class="scale-0 opacity-0"
+		>
+			<span
+				v-if="filtersStore.activeCount > 0"
+				class="bg-warning text-warning-foreground ring-background absolute -top-1.5
+					-right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full p-0.5
+					text-[0.625rem] font-medium ring-2"
+			>
+				{{ filtersStore.activeCount }}
+			</span>
+		</Transition>
+	</div>
 </template>

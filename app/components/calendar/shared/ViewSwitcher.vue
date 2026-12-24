@@ -26,42 +26,38 @@ function updateView(newView: unknown) {
 </script>
 
 <template>
-	<template v-if="props.variant === 'iconOnly'">
-		<UiDropdownMenu>
-			<UiDropdownMenuTrigger as-child>
-				<MiButton variant="ghost" icon :aria-label="`Вид: ${viewLabel}`">
-					<AppIcon name="lucide:layout-grid" />
-				</MiButton>
-			</UiDropdownMenuTrigger>
-			<UiDropdownMenuContent align="end">
-				<UiDropdownMenuRadioGroup :model-value="view" @update:model-value="updateView">
-					<UiDropdownMenuRadioItem
-						v-for="option in VIEW_OPTIONS"
-						:key="option.value"
-						:value="option.value"
-						icon="lucide:check"
-					>
-						{{ option.label }}
-					</UiDropdownMenuRadioItem>
-				</UiDropdownMenuRadioGroup>
-			</UiDropdownMenuContent>
-		</UiDropdownMenu>
-	</template>
-
-	<template v-else>
-		<UiSelect :model-value="view" @update:model-value="updateView">
-			<UiSelectTrigger class="w-auto max-md:w-full" aria-label="Вид календаря">
-				<UiSelectValue>{{ viewLabel }}</UiSelectValue>
-			</UiSelectTrigger>
-			<UiSelectContent>
-				<UiSelectItem
+	<MiMenu v-if="props.variant === 'iconOnly'">
+		<MiMenuTrigger>
+			<MiButton variant="ghost" icon :aria-label="`Вид: ${viewLabel}`">
+				<AppIcon name="lucide:layout-grid" />
+			</MiButton>
+		</MiMenuTrigger>
+		<MiMenuContent align="end" class="min-w-40">
+			<MiMenuRadioGroup
+				:model-value="view"
+				aria-label="Вид календаря"
+				@update:model-value="updateView"
+			>
+				<MiMenuRadioItem
 					v-for="option in VIEW_OPTIONS"
 					:key="option.value"
 					:value="option.value"
 				>
 					{{ option.label }}
-				</UiSelectItem>
-			</UiSelectContent>
-		</UiSelect>
-	</template>
+				</MiMenuRadioItem>
+			</MiMenuRadioGroup>
+		</MiMenuContent>
+	</MiMenu>
+
+	<MiDropdown
+		v-else
+		:model-value="view"
+		class="w-auto"
+		aria-label="Вид календаря"
+		@update:model-value="updateView"
+	>
+		<MiDropdownItem v-for="option in VIEW_OPTIONS" :key="option.value" :value="option.value">
+			{{ option.label }}
+		</MiDropdownItem>
+	</MiDropdown>
 </template>

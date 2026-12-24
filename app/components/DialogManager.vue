@@ -7,14 +7,13 @@ onMounted(() => {
 </script>
 
 <template>
-	<UiDialog
+	<AppDialog
+		v-if="currentDialog?.component === 'AppDialog'"
 		:open="isDialogOpen"
 		@update:open="
-			(val) => {
+			(val: boolean) => {
 				if (!val) closeDialog()
 			}
 		"
-	>
-		<AppDialog v-if="currentDialog?.component === 'AppDialog'" />
-	</UiDialog>
+	/>
 </template>

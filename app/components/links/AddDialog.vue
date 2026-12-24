@@ -31,28 +31,21 @@ const save = () => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isOpen">
-		<UiDialogContent>
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon :name="link ? 'lucide:pencil' : 'lucide:link'" />
-					{{ link ? "Редагувати" : "Додати" }} посилання
-				</UiDialogTitle>
-				<UiDialogDescription>
-					Вставте посилання та, за бажанням, вкажіть його назву.
-				</UiDialogDescription>
-			</UiDialogHeader>
-			<div class="grid gap-4">
-				<MiFormField label="URL">
-					<MiTextField v-model="internalLink.url" placeholder="https://..." />
-				</MiFormField>
-				<MiFormField label="Назва" optional="(необов'язково)">
-					<MiTextField v-model="internalLink.name" />
-				</MiFormField>
-			</div>
-			<UiDialogFooter>
-				<MiButton variant="primary" type="submit" @click="save">Зберегти</MiButton>
-			</UiDialogFooter>
-		</UiDialogContent>
-	</UiDialog>
+	<MiDialog
+		v-model:open="isOpen"
+		:title="`${link ? 'Редагувати' : 'Додати'} посилання`"
+		description="Вставте посилання та, за бажанням, вкажіть його назву."
+	>
+		<div class="grid gap-4">
+			<MiFormField label="URL">
+				<MiTextField v-model="internalLink.url" placeholder="https://..." />
+			</MiFormField>
+			<MiFormField label="Назва" optional="(необов'язково)">
+				<MiTextField v-model="internalLink.name" />
+			</MiFormField>
+		</div>
+		<template #footer>
+			<MiButton variant="primary" @click="save">Зберегти</MiButton>
+		</template>
+	</MiDialog>
 </template>

@@ -50,9 +50,9 @@ const ariaLabel = computed(() => {
 </script>
 
 <template>
-	<!-- Interactive: drawer slides up with event list (chip is mobile-only anyway) -->
-	<UiDrawer v-if="interactive">
-		<UiDrawerTrigger as-child>
+	<!-- Interactive: sheet slides up with event list (chip is mobile-only anyway) -->
+	<MiSheet v-if="interactive" side="bottom" title="Список занять">
+		<template #trigger>
 			<div
 				role="button"
 				tabindex="0"
@@ -83,17 +83,9 @@ const ariaLabel = computed(() => {
 					</span>
 				</span>
 			</div>
-		</UiDrawerTrigger>
-		<UiDrawerContent>
-			<UiDrawerTitle class="sr-only">{{ count }} занять</UiDrawerTitle>
-			<UiDrawerDescription class="sr-only"
-				>Список занять у цьому часовому слоті</UiDrawerDescription
-			>
-			<div class="mx-auto w-full max-w-md overflow-y-auto px-4 pt-2 pb-8">
-				<BigCalendarMoreEventsPopover :events="events" :date="day" />
-			</div>
-		</UiDrawerContent>
-	</UiDrawer>
+		</template>
+		<BigCalendarMoreEventsPopover :events="events" :date="day" />
+	</MiSheet>
 
 	<!-- Static (non-interactive) render during animation — no Popover overhead -->
 	<div
