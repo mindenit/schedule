@@ -112,20 +112,19 @@ const overlayContent = computed(() => {
 
 				<template #error="{ error: renderError, clearError }">
 					<div class="flex h-full items-center justify-center p-4">
-						<UiAlert variant="destructive" class="mx-2 w-sm">
-							<UiAlertTitle>Помилка відображення календаря</UiAlertTitle>
-							<UiAlertDescription>
-								<p class="mb-3">
-									{{
-										renderError?.message ||
-										"Виникла непередбачена помилка при рендерингу календаря."
-									}}
-								</p>
-								<UiButton size="sm" variant="outline" @click="clearError"
-									>Спробувати знову</UiButton
-								>
-							</UiAlertDescription>
-						</UiAlert>
+						<MiAlert
+							tone="danger"
+							heading="Помилка відображення календаря"
+							class="mx-2 w-sm"
+						>
+							{{
+								renderError?.message ||
+								"Виникла непередбачена помилка при рендерингу календаря."
+							}}
+							<template #actions>
+								<MiButton size="sm" @click="clearError">Спробувати знову</MiButton>
+							</template>
+						</MiAlert>
 					</div>
 				</template>
 			</NuxtErrorBoundary>
@@ -153,17 +152,22 @@ const overlayContent = computed(() => {
 					class="pointer-events-auto"
 				>
 					<template #actions>
-						<UiButton class="max-md:hidden" size="sm" @click="isAddDialogOpen = true">
+						<MiButton
+							variant="primary"
+							class="max-md:hidden"
+							size="sm"
+							@click="isAddDialogOpen = true"
+						>
 							<AppIcon name="lucide:plus" />
 							Додати розклад
-						</UiButton>
+						</MiButton>
 					</template>
 				</AppEmptyState>
 
-				<TheLoader
+				<MiSpinner
 					v-else-if="overlayContent === 'loading'"
 					size="lg"
-					class="pointer-events-auto"
+					label="Завантаження розкладу"
 				/>
 
 				<AppEmptyState
@@ -175,17 +179,17 @@ const overlayContent = computed(() => {
 					class="pointer-events-auto"
 				/>
 
-				<UiAlert
+				<MiAlert
 					v-else-if="overlayContent === 'error'"
-					variant="destructive"
+					tone="danger"
+					heading="Помилка"
 					class="pointer-events-auto mx-2 w-sm"
 				>
-					<UiAlertTitle>Помилка</UiAlertTitle>
-					<UiAlertDescription>
-						<p v-if="error">Не вдалося завантажити розклад: {{ error.message }}</p>
-						<p v-else>Виникла невідома помилка при завантаженні розкладу.</p>
-					</UiAlertDescription>
-				</UiAlert>
+					<template v-if="error">
+						Не вдалося завантажити розклад: {{ error.message }}
+					</template>
+					<template v-else>Виникла невідома помилка при завантаженні розкладу.</template>
+				</MiAlert>
 			</div>
 		</Transition>
 	</div>

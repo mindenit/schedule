@@ -62,51 +62,51 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 			<div class="flex items-center gap-1">
 				<span class="flex-1 text-base font-semibold">{{ formattedDate }}</span>
 				<template v-if="isDev">
-					<UiButton
-						size="icon"
+					<MiButton
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Попередній день"
 						@click="previewDate = subDays(previewDate, 1)"
 					>
 						<AppIcon name="lucide:chevron-left" size="xs" />
-					</UiButton>
-					<UiButton
+					</MiButton>
+					<MiButton
 						v-if="!isPreviewToday"
-						size="icon"
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Сьогодні"
 						@click="previewDate = new Date()"
 					>
 						<AppIcon name="lucide:rotate-ccw" size="xs" />
-					</UiButton>
-					<UiButton
-						size="icon"
+					</MiButton>
+					<MiButton
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Наступний день"
 						@click="previewDate = addDays(previewDate, 1)"
 					>
 						<AppIcon name="lucide:chevron-right" size="xs" />
-					</UiButton>
+					</MiButton>
 				</template>
 			</div>
 			<template #fallback>
-				<UiSkeleton class="h-6 w-40 rounded" />
+				<MiSkeleton animation="pulse" class="h-6 w-40" />
 			</template>
 		</ClientOnly>
 
 		<ClientOnly>
 			<template #fallback>
 				<div class="flex flex-col gap-3">
-					<UiSkeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-md" />
+					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
 			</template>
 			<div class="flex min-h-0 flex-1 flex-col overflow-hidden">
 				<!-- Loading skeleton while today's query is in-flight -->
 				<div v-if="isLoading" class="flex flex-col gap-3">
-					<UiSkeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-md" />
+					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
 				<UiScrollArea v-else class="min-h-0 flex-1">
 					<AnimatePresence mode="wait">

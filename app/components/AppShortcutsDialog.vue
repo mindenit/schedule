@@ -20,9 +20,9 @@ const open = defineModel<boolean>("open", { required: true })
 					class="flex items-center justify-between gap-4 rounded-md px-2 py-1.5"
 				>
 					<span class="text-sm">{{ shortcut.label }}</span>
-					<UiKbdGroup>
-						<UiKbd v-for="k in shortcut.keys" :key="k">{{ k }}</UiKbd>
-					</UiKbdGroup>
+					<span class="mi-kbd-group">
+						<MiKbd v-for="k in shortcut.keys" :key="k">{{ k }}</MiKbd>
+					</span>
 				</div>
 			</div>
 

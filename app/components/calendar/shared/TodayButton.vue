@@ -14,15 +14,9 @@ function handleClick() {
 </script>
 
 <template>
-	<UiButton
-		variant="outline"
-		size="icon"
-		class="md:hidden"
-		aria-label="Сьогодні"
-		@click="handleClick"
-	>
+	<MiButton variant="outline" icon class="md:hidden" aria-label="Сьогодні" @click="handleClick">
 		<AppIcon name="lucide:calendar-days" />
-	</UiButton>
+	</MiButton>
 
-	<UiButton variant="outline" class="max-md:hidden" @click="handleClick"> Сьогодні </UiButton>
+	<MiButton variant="outline" class="max-md:hidden" @click="handleClick"> Сьогодні </MiButton>
 </template>

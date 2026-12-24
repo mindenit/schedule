@@ -154,15 +154,15 @@ const deleteLink = (linkId: string) => {
 					<AppIcon name="lucide:link" size="3.5" />
 					Посилання
 				</h4>
-				<UiButton
-					size="icon"
+				<MiButton
+					icon
+					size="sm"
 					variant="ghost"
-					class="size-7"
 					aria-label="Додати посилання"
 					@click="addLink"
 				>
 					<AppIcon name="lucide:plus" size="3.5" />
-				</UiButton>
+				</MiButton>
 			</div>
 			<div v-if="eventLinks.length" class="max-h-35 space-y-1 overflow-auto">
 				<div
@@ -180,24 +180,25 @@ const deleteLink = (linkId: string) => {
 						{{ link.name }}
 					</a>
 					<div class="flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-						<UiButton
-							size="icon"
+						<MiButton
+							icon
+							size="sm"
 							variant="ghost"
-							class="size-7"
 							aria-label="Редагувати посилання"
 							@click="editLink(link)"
 						>
 							<AppIcon name="lucide:pencil" size="xs" />
-						</UiButton>
-						<UiButton
-							size="icon"
+						</MiButton>
+						<MiButton
+							icon
+							size="sm"
 							variant="ghost"
-							class="text-destructive size-7"
+							class="text-destructive"
 							aria-label="Видалити посилання"
 							@click="deleteLink(link.id)"
 						>
 							<AppIcon name="lucide:trash" size="xs" />
-						</UiButton>
+						</MiButton>
 					</div>
 				</div>
 			</div>

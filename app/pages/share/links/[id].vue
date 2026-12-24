@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SharableLink } from "@mindenit/nurekit"
+import { NuxtLink } from "#components"
 
 useSeo({
 	title: "Імпорт спільних посилань",
@@ -65,7 +66,7 @@ const handleImport = () => {
 			v-if="loadingData"
 			class="flex min-h-[70dvh] flex-col items-center justify-center gap-3"
 		>
-			<TheLoader />
+			<MiSpinner />
 			<p class="text-muted-foreground text-sm">Завантаження посилань...</p>
 		</div>
 
@@ -87,12 +88,10 @@ const handleImport = () => {
 			<p class="text-muted-foreground mt-1 text-sm">
 				Термін дії цього посилання закінчився або воно не існує.
 			</p>
-			<NuxtLink to="/">
-				<UiButton class="mt-6" variant="outline" size="sm">
-					<AppIcon name="lucide:arrow-left" />
-					На головну
-				</UiButton>
-			</NuxtLink>
+			<MiButton :as="NuxtLink" to="/" class="mt-6" variant="outline" size="sm">
+				<AppIcon name="lucide:arrow-left" />
+				На головну
+			</MiButton>
 		</div>
 
 		<!-- Success -->
@@ -108,12 +107,10 @@ const handleImport = () => {
 				{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
 				розпорядження
 			</p>
-			<NuxtLink to="/">
-				<UiButton class="mt-6" size="sm">
-					<AppIcon name="lucide:arrow-left" />
-					На головну
-				</UiButton>
-			</NuxtLink>
+			<MiButton :as="NuxtLink" to="/" variant="primary" class="mt-6" size="sm">
+				<AppIcon name="lucide:arrow-left" />
+				На головну
+			</MiButton>
 		</div>
 
 		<!-- Preview -->
@@ -171,16 +168,17 @@ const handleImport = () => {
 											{{ link.url }}
 										</p>
 									</div>
-									<a
+									<MiButton
 										:href="link.url"
 										target="_blank"
 										rel="noopener noreferrer"
-										class="shrink-0"
+										variant="ghost"
+										size="sm"
+										icon
+										:aria-label="`Відкрити ${link.name}`"
 									>
-										<UiButton size="sm" variant="ghost">
-											<AppIcon name="lucide:external-link" />
-										</UiButton>
-									</a>
+										<AppIcon name="lucide:external-link" />
+									</MiButton>
 								</div>
 							</div>
 						</div>
@@ -189,13 +187,11 @@ const handleImport = () => {
 			</div>
 
 			<div class="flex gap-2">
-				<UiButton :disabled="isLoading" @click="handleImport">
+				<MiButton variant="primary" :disabled="isLoading" @click="handleImport">
 					<AppIcon name="lucide:download" />
 					Імпортувати
-				</UiButton>
-				<NuxtLink to="/">
-					<UiButton variant="ghost">Скасувати</UiButton>
-				</NuxtLink>
+				</MiButton>
+				<MiButton :as="NuxtLink" to="/" variant="ghost">Скасувати</MiButton>
 			</div>
 		</div>
 	</div>

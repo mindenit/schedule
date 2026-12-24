@@ -239,16 +239,23 @@ const handleCardClick = (item: GenericScheduleItem) => {
 					:value="tabType"
 				>
 					<div v-if="config.isLoading.value" class="flex justify-center p-4">
-						<TheLoader />
+						<MiSpinner />
 					</div>
-					<UiAlert v-else-if="config.isError.value" variant="destructive">
-						<UiAlertTitle>Сталася помилка</UiAlertTitle>
-						<UiAlertDescription>
-							Деталі: {{ config.error.value?.message }}</UiAlertDescription
-						>
-					</UiAlert>
+					<MiAlert
+						v-else-if="config.isError.value"
+						tone="danger"
+						heading="Сталася помилка"
+					>
+						Деталі: {{ config.error.value?.message }}
+					</MiAlert>
 					<template v-else-if="config.data.value && config.data.value.length > 0">
-						<SearchField v-model="searchQuery" class="mb-2 w-full" />
+						<MiSearchField
+							v-model="searchQuery"
+							fill
+							class="mb-2"
+							placeholder="Пошук..."
+							aria-label="Пошук розкладу"
+						/>
 						<div
 							:ref="
 								(el: Element | ComponentPublicInstance | null) => {

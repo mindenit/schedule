@@ -17,8 +17,8 @@ defineProps<Props>()
 					<ScheduleSelect />
 					<ScheduleDeleteButton />
 					<template #fallback>
-						<UiSkeleton class="h-9 w-full" />
-						<UiSkeleton class="size-9 shrink-0" />
+						<MiSkeleton animation="pulse" class="h-9 w-full" />
+						<MiSkeleton animation="pulse" class="size-9 shrink-0" />
 					</template>
 				</ClientOnly>
 			</div>
@@ -29,8 +29,8 @@ defineProps<Props>()
 					<ScheduleSelect />
 					<ScheduleDeleteButton />
 					<template #fallback>
-						<UiSkeleton class="h-9 w-full" />
-						<UiSkeleton class="size-9 shrink-0" />
+						<MiSkeleton animation="pulse" class="h-9 w-full" />
+						<MiSkeleton animation="pulse" class="size-9 shrink-0" />
 					</template>
 				</ClientOnly>
 			</div>

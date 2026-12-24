@@ -69,7 +69,7 @@ async function handleRefetch(f: FailedGroupEntry) {
 		<!-- Skeleton -->
 		<template v-if="isPending">
 			<div class="space-y-3">
-				<UiSkeleton v-for="i in 3" :key="i" class="h-20 w-full rounded-lg" />
+				<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-20 w-full" />
 			</div>
 		</template>
 
@@ -107,10 +107,9 @@ async function handleRefetch(f: FailedGroupEntry) {
 								>Прогін <span class="font-mono">#{{ f.runId }}</span></span
 							>
 							<span class="font-mono">{{ fmt(f.finishedAt) }}</span>
-							<UiButton
+							<MiButton
 								variant="outline"
 								size="sm"
-								class="h-6 gap-1 px-2 text-[11px]"
 								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleRefetch(f)"
 							>
@@ -122,17 +121,16 @@ async function handleRefetch(f: FailedGroupEntry) {
 									}"
 								/>
 								Перезапит
-							</UiButton>
-							<UiButton
+							</MiButton>
+							<MiButton
 								variant="ghost"
 								size="sm"
-								class="h-6 gap-1 px-2 text-[11px]"
 								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleDismiss(f)"
 							>
 								<AppIcon name="ph:eye-slash" class="size-3" />
 								Приховати
-							</UiButton>
+							</MiButton>
 						</div>
 					</div>
 

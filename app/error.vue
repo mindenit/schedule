@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from "#app"
+import { NuxtLink } from "#components"
 
 const props = defineProps<{
 	error: NuxtError
@@ -85,13 +86,11 @@ const stackTrace = computed(() => {
 
 			<!-- CTAs -->
 			<div class="flex flex-col items-center gap-3 sm:flex-row">
-				<NuxtLink to="/">
-					<UiButton size="lg">
-						<AppIcon name="lucide:home" />
-						Повернутися на головну
-					</UiButton>
-				</NuxtLink>
-				<UiButton
+				<MiButton :as="NuxtLink" to="/" variant="primary" size="lg">
+					<AppIcon name="lucide:home" />
+					Повернутися на головну
+				</MiButton>
+				<MiButton
 					v-if="!is404"
 					size="lg"
 					variant="outline"
@@ -100,7 +99,7 @@ const stackTrace = computed(() => {
 				>
 					<AppIcon :name="isOnline ? 'lucide:refresh-cw' : 'lucide:wifi-off'" />
 					{{ isOnline ? "Спробувати ще раз" : "Немає з'єднання" }}
-				</UiButton>
+				</MiButton>
 			</div>
 		</main>
 

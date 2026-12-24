@@ -5,10 +5,10 @@ import { AUTHORS } from "~/constants"
 <template>
 	<UiDialog>
 		<UiDialogTrigger as-child>
-			<UiButton variant="ghost" size="sm" class="w-full justify-start gap-2">
+			<MiButton variant="ghost" size="sm" block class="justify-start">
 				<AppIcon name="lucide:info" />
 				Про авторів
-			</UiButton>
+			</MiButton>
 		</UiDialogTrigger>
 		<UiDialogContent class="sm:max-w-md">
 			<UiDialogHeader>

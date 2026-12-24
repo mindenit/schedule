@@ -45,15 +45,15 @@ function handleNext() {
 		</span>
 
 		<div class="flex shrink-0 items-center gap-0.5 md:gap-1">
-			<UiButton variant="outline" size="icon" aria-label="Попередній" @click="handlePrevious">
+			<MiButton variant="outline" icon aria-label="Попередній" @click="handlePrevious">
 				<AppIcon name="lucide:chevron-left" />
-			</UiButton>
+			</MiButton>
 
 			<BigCalendarTodayButton />
 
-			<UiButton variant="outline" size="icon" aria-label="Наступний" @click="handleNext">
+			<MiButton variant="outline" icon aria-label="Наступний" @click="handleNext">
 				<AppIcon name="lucide:chevron-right" />
-			</UiButton>
+			</MiButton>
 		</div>
 	</div>
 </template>

@@ -217,15 +217,15 @@ const copyAllSchedulesToClipboard = async () => {
 			</div>
 
 			<!-- Copy button -->
-			<UiButton
+			<MiButton
 				variant="outline"
-				class="w-full"
+				block
 				:disabled="allSchedules.length === 0"
 				@click="copyAllSchedulesToClipboard"
 			>
 				<AppIcon name="lucide:copy" />
 				Скопіювати для звіту
-			</UiButton>
+			</MiButton>
 		</div>
 	</div>
 </template>

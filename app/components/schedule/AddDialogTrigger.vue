@@ -9,21 +9,23 @@ const isDialogOpen = useState(DIALOG_KEYS.scheduleAdd, () => false)
 </script>
 
 <template>
-	<UiButton
+	<MiButton
 		v-if="variant === 'sidebar'"
-		class="min-w-0 flex-1 gap-1"
+		variant="primary"
+		class="min-w-0 flex-1"
 		@click="isDialogOpen = true"
 	>
 		<AppIcon name="lucide:plus" /> Додати розклад
-	</UiButton>
+	</MiButton>
 
-	<UiButton
+	<MiButton
 		v-else
-		class="size-12 rounded-full shadow-lg transition-all duration-200 hover:shadow-xl"
-		size="icon"
+		variant="primary"
+		class="rounded-r4 shadow-el2 [--mi-btn-height:48px]"
+		icon
 		aria-label="Додати розклад"
 		@click="isDialogOpen = true"
 	>
 		<AppIcon name="lucide:plus" size="lg" />
-	</UiButton>
+	</MiButton>
 </template>

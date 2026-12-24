@@ -72,14 +72,15 @@ const handleClose = () => {
 					Буде створено посилання для {{ selectedLinkIds.length }}
 					{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
 				</p>
-				<UiButton
-					class="w-full"
+				<MiButton
+					variant="primary"
+					block
 					:disabled="isLoading || selectedLinkIds.length === 0"
 					@click="handleCreateLink"
 				>
 					<AppIcon name="lucide:share-2" class="mr-2" />
 					Створити посилання для поділу
-				</UiButton>
+				</MiButton>
 			</div>
 
 			<div v-else class="space-y-4">
@@ -89,15 +90,15 @@ const handleClose = () => {
 						<code class="bg-background flex-1 rounded p-2 text-xs break-all">
 							{{ sharableUrl }}
 						</code>
-						<UiButton
-							size="icon"
+						<MiButton
+							icon
 							variant="outline"
 							:class="{ 'bg-green-100': copied }"
 							:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
 							@click="copyToClipboard"
 						>
 							<AppIcon :name="copied ? 'lucide:check' : 'lucide:copy'" />
-						</UiButton>
+						</MiButton>
 					</div>
 				</div>
 
@@ -105,7 +106,7 @@ const handleClose = () => {
 					Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
 				</p>
 
-				<UiButton variant="outline" class="w-full" @click="handleClose"> Готово </UiButton>
+				<MiButton variant="outline" block @click="handleClose"> Готово </MiButton>
 			</div>
 		</UiDialogContent>
 	</UiDialog>

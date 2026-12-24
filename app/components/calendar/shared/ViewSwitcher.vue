@@ -29,9 +29,9 @@ function updateView(newView: unknown) {
 	<template v-if="props.variant === 'iconOnly'">
 		<UiDropdownMenu>
 			<UiDropdownMenuTrigger as-child>
-				<UiButton variant="ghost" size="icon" :aria-label="`Вид: ${viewLabel}`">
+				<MiButton variant="ghost" icon :aria-label="`Вид: ${viewLabel}`">
 					<AppIcon name="lucide:layout-grid" />
-				</UiButton>
+				</MiButton>
 			</UiDropdownMenuTrigger>
 			<UiDropdownMenuContent align="end">
 				<UiDropdownMenuRadioGroup :model-value="view" @update:model-value="updateView">

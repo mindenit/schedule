@@ -58,10 +58,15 @@ const handleIcsExportAcademicYear = async () => {
 					Завантажте розклад у форматі .ics для Google Календар, Apple Calendar тощо
 				</div>
 			</div>
-			<UiButton size="sm" :disabled="isLoading" @click="handleIcsExportAcademicYear">
+			<MiButton
+				variant="primary"
+				size="sm"
+				:disabled="isLoading"
+				@click="handleIcsExportAcademicYear"
+			>
 				<AppIcon name="lucide:calendar-arrow-down" />
 				Експорт
-			</UiButton>
+			</MiButton>
 		</div>
 
 		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Поведінка</h3>
@@ -72,8 +77,9 @@ const handleIcsExportAcademicYear = async () => {
 					Зберігати вигляд, дату та розклад у адресному рядку для обміну посиланнями
 				</div>
 			</div>
-			<UiSwitch
+			<MiSwitch
 				v-model="isUrlSyncEnabled"
+				aria-label="Синхронізація з URL"
 				@update:model-value="
 					trackEvent('settings_changed', { setting: 'url_sync', value: $event })
 				"
@@ -90,8 +96,9 @@ const handleIcsExportAcademicYear = async () => {
 					Надсилати анонімні дані про використання для покращення застосунку
 				</div>
 			</div>
-			<UiSwitch
+			<MiSwitch
 				v-model="isAnalyticsEnabled"
+				aria-label="Аналітика використання"
 				@update:model-value="
 					trackEvent('settings_changed', { setting: 'analytics', value: $event })
 				"
@@ -148,8 +155,9 @@ const handleIcsExportAcademicYear = async () => {
 				<div class="text-sm font-medium">Снігопад</div>
 				<div class="text-muted-foreground text-xs">Зимовий ефект падаючого снігу</div>
 			</div>
-			<UiSwitch
+			<MiSwitch
 				v-model="isSnowEnabled"
+				aria-label="Снігопад"
 				@update:model-value="
 					trackEvent('settings_changed', { setting: 'snow', value: $event })
 				"
@@ -164,10 +172,10 @@ const handleIcsExportAcademicYear = async () => {
 					Швидка навігація по календарю без миші
 				</div>
 			</div>
-			<UiButton size="sm" variant="outline" @click="openShortcuts">
+			<MiButton size="sm" variant="outline" @click="openShortcuts">
 				<AppIcon name="lucide:keyboard" />
 				Переглянути
-			</UiButton>
+			</MiButton>
 		</div>
 	</div>
 </template>

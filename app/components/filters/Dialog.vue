@@ -18,7 +18,7 @@ import {
 	auditoriumSubjectsOptions,
 } from "~/queries/auditoriums"
 
-const props = defineProps<{ class?: string; variant?: "default" | "ghost" }>()
+const props = defineProps<{ class?: string; variant?: "primary" | "ghost" }>()
 
 const filtersStore = useFiltersStore()
 const scheduleStore = useScheduleStore()
@@ -121,9 +121,9 @@ watch(isOpen, (open) => {
 	<UiDialog v-model:open="isOpen">
 		<div :class="['relative inline-flex shrink-0', props.class]">
 			<UiDialogTrigger as-child>
-				<UiButton :variant="props.variant ?? 'default'" size="icon" aria-label="Фільтри">
+				<MiButton :variant="props.variant ?? 'primary'" icon aria-label="Фільтри">
 					<AppIcon name="lucide:filter" />
-				</UiButton>
+				</MiButton>
 			</UiDialogTrigger>
 			<Transition
 				enter-active-class="transition-[transform,opacity] duration-200 ease-out"
@@ -168,13 +168,14 @@ watch(isOpen, (open) => {
 						>
 						<UiAccordionContent>
 							<div class="flex flex-wrap gap-2 pt-2">
-								<FiltersCheckButton
+								<MiChip
 									v-for="lessonType in FILTERS_LESSON_TYPES"
 									:key="lessonType.id"
-									:label="lessonType.name"
-									:is-active="filtersStore.isActive('lessonTypes', lessonType.id)"
-									@toggle="filtersStore.toggle('lessonTypes', lessonType.id)"
-								/>
+									:pressed="filtersStore.isActive('lessonTypes', lessonType.id)"
+									@click="filtersStore.toggle('lessonTypes', lessonType.id)"
+								>
+									{{ lessonType.name }}
+								</MiChip>
 							</div>
 						</UiAccordionContent>
 					</UiAccordionItem>
@@ -191,13 +192,14 @@ watch(isOpen, (open) => {
 						<UiAccordionTrigger class="text-sm font-semibold">Групи</UiAccordionTrigger>
 						<UiAccordionContent>
 							<div class="flex flex-wrap gap-2 pt-2">
-								<FiltersCheckButton
+								<MiChip
 									v-for="group in groups"
 									:key="group.id"
-									:label="group.name"
-									:is-active="filtersStore.isActive('groups', group.id)"
-									@toggle="filtersStore.toggle('groups', group.id)"
-								/>
+									:pressed="filtersStore.isActive('groups', group.id)"
+									@click="filtersStore.toggle('groups', group.id)"
+								>
+									{{ group.name }}
+								</MiChip>
 							</div>
 						</UiAccordionContent>
 					</UiAccordionItem>
@@ -216,13 +218,14 @@ watch(isOpen, (open) => {
 						>
 						<UiAccordionContent>
 							<div class="flex flex-wrap gap-2 pt-2">
-								<FiltersCheckButton
+								<MiChip
 									v-for="teacher in teachers"
 									:key="teacher.id"
-									:label="teacher.shortName"
-									:is-active="filtersStore.isActive('teachers', teacher.id)"
-									@toggle="filtersStore.toggle('teachers', teacher.id)"
-								/>
+									:pressed="filtersStore.isActive('teachers', teacher.id)"
+									@click="filtersStore.toggle('teachers', teacher.id)"
+								>
+									{{ teacher.shortName }}
+								</MiChip>
 							</div>
 						</UiAccordionContent>
 					</UiAccordionItem>
@@ -241,13 +244,14 @@ watch(isOpen, (open) => {
 						>
 						<UiAccordionContent>
 							<div class="flex flex-wrap gap-2 pt-2">
-								<FiltersCheckButton
+								<MiChip
 									v-for="auditorium in auditoriums"
 									:key="auditorium.id"
-									:label="auditorium.name"
-									:is-active="filtersStore.isActive('auditoriums', auditorium.id)"
-									@toggle="filtersStore.toggle('auditoriums', auditorium.id)"
-								/>
+									:pressed="filtersStore.isActive('auditoriums', auditorium.id)"
+									@click="filtersStore.toggle('auditoriums', auditorium.id)"
+								>
+									{{ auditorium.name }}
+								</MiChip>
 							</div>
 						</UiAccordionContent>
 					</UiAccordionItem>
@@ -258,13 +262,14 @@ watch(isOpen, (open) => {
 						>
 						<UiAccordionContent>
 							<div class="flex flex-wrap gap-2 pt-2">
-								<FiltersCheckButton
+								<MiChip
 									v-for="subject in subjects"
 									:key="subject.id"
-									:label="subject.brief"
-									:is-active="filtersStore.isActive('subjects', subject.id)"
-									@toggle="filtersStore.toggle('subjects', subject.id)"
-								/>
+									:pressed="filtersStore.isActive('subjects', subject.id)"
+									@click="filtersStore.toggle('subjects', subject.id)"
+								>
+									{{ subject.brief }}
+								</MiChip>
 							</div>
 						</UiAccordionContent>
 					</UiAccordionItem>
@@ -278,7 +283,7 @@ watch(isOpen, (open) => {
 				"
 				class="flex gap-2"
 			>
-				<UiButton
+				<MiButton
 					variant="outline"
 					@click="
 						() => {
@@ -290,12 +295,12 @@ watch(isOpen, (open) => {
 				>
 					<AppIcon name="lucide:rotate-ccw" />
 					Скинути
-				</UiButton>
+				</MiButton>
 				<UiDialogClose as-child>
-					<UiButton>
+					<MiButton variant="primary">
 						<AppIcon name="lucide:check" />
 						Зберегти
-					</UiButton>
+					</MiButton>
 				</UiDialogClose>
 			</UiDialogFooter>
 		</UiDialogContent>

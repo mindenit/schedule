@@ -43,17 +43,15 @@ const save = () => {
 				</UiDialogDescription>
 			</UiDialogHeader>
 			<div class="grid gap-4">
-				<div class="grid w-full items-center gap-1.5">
-					<UiLabel for="url">URL</UiLabel>
-					<UiInput id="url" v-model="internalLink.url" placeholder="https://..." />
-				</div>
-				<div class="grid w-full items-center gap-1.5">
-					<UiLabel for="name">Назва</UiLabel>
-					<UiInput id="name" v-model="internalLink.name" placeholder="(необов'язково)" />
-				</div>
+				<MiFormField label="URL">
+					<MiTextField v-model="internalLink.url" placeholder="https://..." />
+				</MiFormField>
+				<MiFormField label="Назва" optional="(необов'язково)">
+					<MiTextField v-model="internalLink.name" />
+				</MiFormField>
 			</div>
 			<UiDialogFooter>
-				<UiButton type="submit" @click="save">Зберегти</UiButton>
+				<MiButton variant="primary" type="submit" @click="save">Зберегти</MiButton>
 			</UiDialogFooter>
 		</UiDialogContent>
 	</UiDialog>

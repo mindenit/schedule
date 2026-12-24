@@ -36,14 +36,14 @@ const removeActiveSchedule = () => {
 <template>
 	<UiAlertDialog v-model:open="showDialog">
 		<UiAlertDialogTrigger as-child>
-			<UiButton
-				size="icon"
-				variant="destructive"
+			<MiButton
+				icon
+				variant="danger"
 				:disabled="!hasActiveSchedule"
 				aria-label="Видалити розклад"
 			>
 				<AppIcon name="lucide:trash" />
-			</UiButton>
+			</MiButton>
 		</UiAlertDialogTrigger>
 		<UiAlertDialogContent @open-auto-focus="onOpenAutoFocus">
 			<UiAlertDialogHeader>

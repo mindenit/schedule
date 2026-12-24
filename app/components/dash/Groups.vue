@@ -74,7 +74,7 @@ async function handleRefetch(g: SyncRunGroup) {
 			<div class="flex w-full items-center gap-2 sm:w-auto">
 				<p class="text-muted-foreground shrink-0 text-xs font-medium">Прогін:</p>
 				<template v-if="runsPending">
-					<UiSkeleton class="h-8 flex-1 rounded sm:w-48" />
+					<MiSkeleton animation="pulse" class="h-8 flex-1 sm:w-48" />
 				</template>
 				<UiSelect v-else v-model="selectedRunId">
 					<UiSelectTrigger class="h-8 min-w-0 flex-1 text-xs sm:w-56 sm:flex-none">
@@ -103,22 +103,19 @@ async function handleRefetch(g: SyncRunGroup) {
 						<UiSelectItem value="success">Успіх</UiSelectItem>
 						<UiSelectItem value="failed">
 							Помилки
-							<UiBadge
-								v-if="failedCount"
-								variant="destructive"
-								class="ml-1.5 h-4 min-w-4 px-1.5 py-0 text-[10px]"
-							>
-								{{ failedCount }}
-							</UiBadge>
+							<MiBadge v-if="failedCount" count variant="danger" class="ml-1.5">{{
+								failedCount
+							}}</MiBadge>
 						</UiSelectItem>
 					</UiSelectContent>
 				</UiSelect>
 
 				<!-- Search -->
-				<UiInput
+				<MiSearchField
 					v-model="search"
 					placeholder="Пошук групи…"
-					class="h-8 min-w-0 flex-1 text-xs sm:w-44 sm:flex-none"
+					aria-label="Пошук групи"
+					class="min-w-0 flex-1 sm:w-44 sm:flex-none"
 				/>
 
 				<!-- Count -->
@@ -132,9 +129,9 @@ async function handleRefetch(g: SyncRunGroup) {
 		<template v-if="groupsPending">
 			<div class="divide-y">
 				<div v-for="i in 10" :key="i" class="flex items-center gap-3 px-4 py-2.5">
-					<UiSkeleton class="size-3.5 rounded-full" />
-					<UiSkeleton class="h-3 w-28 rounded" />
-					<UiSkeleton class="ml-auto h-3 w-16 rounded" />
+					<MiSkeleton variant="circle" animation="pulse" class="size-3.5" />
+					<MiSkeleton animation="pulse" class="h-3 w-28" />
+					<MiSkeleton animation="pulse" class="ml-auto h-3 w-16" />
 				</div>
 			</div>
 		</template>

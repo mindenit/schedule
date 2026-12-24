@@ -105,10 +105,10 @@ const handleMainImport = (event: Event) => {
 <template>
 	<div class="flex flex-col gap-3">
 		<div class="flex flex-wrap items-center justify-end gap-2">
-			<UiButton v-if="hasLinks" size="sm" variant="outline" @click="toggleSelectAll">
+			<MiButton v-if="hasLinks" size="sm" variant="outline" @click="toggleSelectAll">
 				{{ allSelected ? "Скасувати вибір" : "Вибрати все" }}
-			</UiButton>
-			<UiButton
+			</MiButton>
+			<MiButton
 				v-if="SHARE_LINKS && selectedLinkIds.length > 0"
 				size="sm"
 				variant="outline"
@@ -116,8 +116,8 @@ const handleMainImport = (event: Event) => {
 			>
 				<AppIcon name="lucide:share-2" />
 				Поділитися ({{ selectedLinkIds.length }})
-			</UiButton>
-			<UiButton
+			</MiButton>
+			<MiButton
 				v-if="hasLinks"
 				size="sm"
 				variant="outline"
@@ -142,11 +142,11 @@ const handleMainImport = (event: Event) => {
 						? `Експортувати (${selectedLinkIds.length})`
 						: "Експортувати все"
 				}}
-			</UiButton>
-			<UiButton size="sm" variant="outline" @click="triggerImport">
+			</MiButton>
+			<MiButton size="sm" variant="outline" @click="triggerImport">
 				<AppIcon name="lucide:upload" />
 				Імпортувати
-			</UiButton>
+			</MiButton>
 		</div>
 
 		<div>

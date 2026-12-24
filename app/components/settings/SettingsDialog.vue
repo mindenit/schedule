@@ -12,9 +12,9 @@ function onOpenChange(open: boolean) {
 <template>
 	<UiDialog :open="isOpen" @update:open="onOpenChange">
 		<UiDialogTrigger as-child>
-			<UiButton size="icon" variant="ghost" aria-label="Налаштування">
+			<MiButton icon variant="ghost" aria-label="Налаштування">
 				<AppIcon name="lucide:settings" />
-			</UiButton>
+			</MiButton>
 		</UiDialogTrigger>
 		<UiDialogContent class="flex max-h-[80vh] flex-col overflow-x-hidden sm:max-w-2xl">
 			<UiDialogHeader>

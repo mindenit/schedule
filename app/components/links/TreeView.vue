@@ -291,11 +291,11 @@ const EVENT_TYPE_BG: Record<string, string> = {
 								</a>
 							</div>
 							<div class="flex shrink-0 items-center gap-0.5">
-								<UiButton
+								<MiButton
 									v-if="props.onEditLink"
-									size="icon-sm"
+									icon
+									size="sm"
 									variant="ghost"
-									class="size-7"
 									:aria-label="`Редагувати посилання ${item.value.name}`"
 									@click.stop="
 										props.onEditLink?.(
@@ -311,12 +311,13 @@ const EVENT_TYPE_BG: Record<string, string> = {
 									"
 								>
 									<AppIcon name="lucide:pencil" />
-								</UiButton>
-								<UiButton
+								</MiButton>
+								<MiButton
 									v-if="props.onDeleteLink"
-									size="icon-sm"
+									icon
+									size="sm"
 									variant="ghost"
-									class="text-destructive hover:text-destructive size-7"
+									class="text-destructive hover:text-destructive"
 									:aria-label="`Видалити посилання ${item.value.name}`"
 									@click.stop="
 										props.onDeleteLink?.(
@@ -327,7 +328,7 @@ const EVENT_TYPE_BG: Record<string, string> = {
 									"
 								>
 									<AppIcon name="lucide:trash" />
-								</UiButton>
+								</MiButton>
 							</div>
 						</div>
 					</template>

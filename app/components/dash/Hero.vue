@@ -13,8 +13,8 @@ defineProps<{
 </script>
 
 <template>
-	<UiCard class="gap-4 py-5">
-		<UiCardHeader class="flex items-center justify-between gap-4 space-y-0 px-5 py-0">
+	<MiCard class="space-y-4">
+		<div class="flex items-center justify-between gap-4">
 			<div class="flex min-w-0 items-center gap-3">
 				<!-- Live pulse dot -->
 				<span class="relative flex size-2.5 shrink-0">
@@ -37,7 +37,7 @@ defineProps<{
 
 				<!-- Status text -->
 				<template v-if="isPending">
-					<UiSkeleton class="h-5 w-40 rounded" />
+					<MiSkeleton animation="pulse" class="h-5 w-40" />
 				</template>
 				<template v-else-if="summary">
 					<h1 class="truncate text-base font-semibold">
@@ -47,11 +47,11 @@ defineProps<{
 			</div>
 
 			<!-- Refresh button -->
-			<UiButton
+			<MiButton
 				variant="outline"
 				size="sm"
 				:disabled="isFetching"
-				class="shrink-0 gap-1.5"
+				class="shrink-0"
 				@click="onRefresh"
 			>
 				<AppIcon
@@ -60,18 +60,15 @@ defineProps<{
 					:class="{ 'animate-spin': isFetching }"
 				/>
 				Оновити
-			</UiButton>
-		</UiCardHeader>
+			</MiButton>
+		</div>
 
-		<UiCardContent class="space-y-3 px-5 pb-0">
+		<div class="space-y-3">
 			<!-- Error state -->
-			<UiAlert v-if="isError && !isPending" variant="destructive">
-				<AppIcon name="ph:warning-circle" class="size-4" />
-				<UiAlertTitle>Помилка завантаження</UiAlertTitle>
-				<UiAlertDescription>
-					Не вдалося отримати дані з сервера. Спробуйте оновити.
-				</UiAlertDescription>
-			</UiAlert>
+			<MiAlert v-if="isError && !isPending" tone="danger" heading="Помилка завантаження">
+				<template #icon><AppIcon name="ph:warning-circle" /></template>
+				Не вдалося отримати дані з сервера. Спробуйте оновити.
+			</MiAlert>
 
 			<!-- Progress bar (only while running) -->
 			<template v-if="summary?.isRunning && summary.progress">
@@ -82,9 +79,10 @@ defineProps<{
 							{{ summary.progress.current }} / {{ summary.progress.total }} груп
 						</span>
 					</div>
-					<UiProgress
-						:model-value="(summary.progress.current / summary.progress.total) * 100"
-						class="h-2"
+					<MiProgress
+						:value="summary.progress.current"
+						:max="summary.progress.total"
+						label="Прогрес"
 					/>
 				</div>
 			</template>
@@ -111,18 +109,18 @@ defineProps<{
 			<!-- Skeleton meta -->
 			<template v-if="isPending">
 				<div class="flex gap-4">
-					<UiSkeleton class="h-4 w-32 rounded" />
-					<UiSkeleton class="h-4 w-40 rounded" />
+					<MiSkeleton animation="pulse" class="h-4 w-32" />
+					<MiSkeleton animation="pulse" class="h-4 w-40" />
 				</div>
 			</template>
-		</UiCardContent>
+		</div>
 		<!-- Stats footer -->
-		<div class="border-t px-5 pt-4">
+		<div class="border-t pt-4">
 			<div class="grid grid-cols-3 gap-3 sm:flex sm:gap-0 sm:divide-x">
 				<!-- Прогонів -->
 				<div class="sm:pr-4">
 					<p class="text-muted-foreground mb-0.5 text-xs">Прогонів</p>
-					<UiSkeleton v-if="isPending" class="h-5 w-10 rounded" />
+					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
 					<p v-else class="font-mono text-base font-semibold">
 						{{ summary?.totalRuns ?? "—" }}
 					</p>
@@ -130,7 +128,7 @@ defineProps<{
 				<!-- Провалів груп -->
 				<div class="sm:px-4">
 					<p class="text-muted-foreground mb-0.5 text-xs">Провалів груп</p>
-					<UiSkeleton v-if="isPending" class="h-5 w-10 rounded" />
+					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
 					<p
 						v-else
 						class="font-mono text-base font-semibold"
@@ -142,7 +140,7 @@ defineProps<{
 				<!-- Подій -->
 				<div class="sm:pl-4">
 					<p class="text-muted-foreground mb-0.5 text-xs">Подій</p>
-					<UiSkeleton v-if="isPending" class="h-5 w-16 rounded" />
+					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-16" />
 					<p v-else class="font-mono text-base font-semibold">
 						{{
 							(summary?.totalEvents ?? summary?.lastRun?.totalEvents)?.toLocaleString(
@@ -153,5 +151,5 @@ defineProps<{
 				</div>
 			</div>
 		</div>
-	</UiCard>
+	</MiCard>
 </template>

@@ -48,10 +48,10 @@ function resetFilters() {
 					</div>
 				</div>
 				<div v-if="filtersStore.hasActive" class="mt-4 flex justify-end">
-					<UiButton size="sm" variant="outline" @click="resetFilters">
+					<MiButton size="sm" variant="outline" @click="resetFilters">
 						<AppIcon name="lucide:rotate-ccw" />
 						Скинути фільтри
-					</UiButton>
+					</MiButton>
 				</div>
 			</div>
 		</div>

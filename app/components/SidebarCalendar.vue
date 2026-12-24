@@ -71,7 +71,7 @@ onMounted(() => {
 			/>
 		</div>
 		<template #fallback>
-			<UiSkeleton class="h-[286px] w-[280px] rounded-md" />
+			<MiSkeleton animation="pulse" class="h-[286px] w-[280px]" />
 		</template>
 	</ClientOnly>
 </template>

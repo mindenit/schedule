@@ -12,12 +12,12 @@ const themeIcon = computed(() => (colorMode.value !== "light" ? "lucide:moon" : 
 </script>
 
 <template>
-	<UiButton
+	<MiButton
 		variant="ghost"
-		size="icon"
+		icon
 		:aria-label="colorMode.value === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему'"
 		@click="handleClick()"
 	>
 		<AppIcon :name="themeIcon" />
-	</UiButton>
+	</MiButton>
 </template>

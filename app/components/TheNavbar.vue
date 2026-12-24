@@ -6,9 +6,9 @@
 		<div class="shrink-0">
 			<UiDrawer direction="left">
 				<UiDrawerTrigger as-child>
-					<UiButton variant="ghost" size="icon" aria-label="Відкрити меню">
+					<MiButton variant="ghost" icon aria-label="Відкрити меню">
 						<AppIcon name="lucide:menu" />
-					</UiButton>
+					</MiButton>
 				</UiDrawerTrigger>
 				<UiDrawerContent hide-knob>
 					<div class="h-full p-3">

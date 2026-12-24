@@ -45,32 +45,23 @@ function dismiss() {
 		leave-to-class="-translate-y-2 opacity-0"
 	>
 		<!-- Desktop sidebar card -->
-		<UiAlert
+		<MiAlert
 			v-if="isVisible && variant === 'card'"
-			variant="warning"
-			class="flex-col items-start gap-2"
+			tone="warn"
+			:heading="selectedSchedule?.name"
 		>
-			<div class="flex w-full flex-col gap-0.5">
-				<UiAlertTitle class="flex items-center gap-1.5">
-					<AppIcon name="lucide:link" class="shrink-0" aria-hidden="true" />
-					{{ selectedSchedule?.name }}
-				</UiAlertTitle>
-				<UiAlertDescription>
-					Відкрито за посиланням — не збережено до вашого списку
-				</UiAlertDescription>
-			</div>
-			<div class="mt-1 flex gap-2">
-				<UiButton size="sm" class="h-7 text-xs" @click="save">Зберегти до списку</UiButton>
-				<UiButton size="sm" variant="ghost" class="h-7 text-xs" @click="dismiss">
-					Не зберігати
-				</UiButton>
-			</div>
-		</UiAlert>
+			<template #icon><AppIcon name="lucide:link" /></template>
+			Відкрито за посиланням — не збережено до вашого списку
+			<template #actions>
+				<MiButton size="sm" variant="ghost" @click="dismiss">Не зберігати</MiButton>
+				<MiButton size="sm" variant="primary" @click="save">Зберегти до списку</MiButton>
+			</template>
+		</MiAlert>
 
 		<!-- Mobile top banner -->
 		<div
 			v-else-if="isVisible && variant === 'banner'"
-			class="bg-muted border-border flex items-center gap-3 border-b px-4 py-2 text-sm"
+			class="bg-warn-soft flex items-center gap-3 px-4 py-2 text-sm"
 			role="status"
 		>
 			<AppIcon name="lucide:link" class="text-muted-foreground shrink-0" aria-hidden="true" />
@@ -78,16 +69,17 @@ function dismiss() {
 				<strong class="text-foreground block truncate">{{ selectedSchedule?.name }}</strong>
 				<span class="text-muted-foreground text-xs">не збережено до списку</span>
 			</span>
-			<UiButton size="sm" class="h-7 shrink-0 text-xs" @click="save">Зберегти</UiButton>
-			<UiButton
-				size="icon"
+			<MiButton variant="primary" size="sm" class="shrink-0" @click="save">Зберегти</MiButton>
+			<MiButton
+				icon
+				size="sm"
 				variant="ghost"
-				class="text-muted-foreground hover:text-foreground size-7 shrink-0"
+				class="shrink-0"
 				aria-label="Закрити"
 				@click="dismiss"
 			>
 				<AppIcon name="lucide:x" size="3.5" aria-hidden="true" />
-			</UiButton>
+			</MiButton>
 		</div>
 	</Transition>
 </template>

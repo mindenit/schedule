@@ -29,15 +29,12 @@ const { isPending, acceptConsent, declineConsent } = useConsent()
 					class="fixed bottom-24 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg
 						-translate-x-1/2 px-0 md:bottom-6"
 				>
-					<div
-						class="border-border bg-card flex flex-col gap-3 rounded-xl border p-4
-							shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+					<MiCard
+						class="shadow-el3 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
 					>
 						<!-- Text block -->
 						<div class="min-w-0 flex-1">
-							<p class="text-card-foreground text-sm font-medium">
-								Аналітика використання
-							</p>
+							<p class="text-sm font-medium">Аналітика використання</p>
 							<p class="text-muted-foreground mt-0.5 text-xs leading-relaxed">
 								Ми використовуємо Google Analytics, щоб розуміти, як користуються
 								застосунком. Жодної реклами, жодного продажу даних. Відмова не
@@ -47,24 +44,14 @@ const { isPending, acceptConsent, declineConsent } = useConsent()
 
 						<!-- Actions -->
 						<div class="flex shrink-0 gap-2">
-							<UiButton
-								variant="outline"
-								size="sm"
-								class="h-8 px-3 text-xs"
-								@click="declineConsent"
-							>
+							<MiButton variant="outline" size="sm" @click="declineConsent">
 								Відхилити
-							</UiButton>
-							<UiButton
-								variant="default"
-								size="sm"
-								class="h-8 px-3 text-xs"
-								@click="acceptConsent"
-							>
+							</MiButton>
+							<MiButton variant="primary" size="sm" @click="acceptConsent">
 								Прийняти
-							</UiButton>
+							</MiButton>
 						</div>
-					</div>
+					</MiCard>
 				</motion.div>
 			</AnimatePresence>
 		</Teleport>

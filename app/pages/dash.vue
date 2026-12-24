@@ -104,7 +104,7 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 
 		<!-- Tabs inside one shared card -->
 		<UiTabs default-value="runs">
-			<UiCard class="gap-0 overflow-hidden py-0">
+			<MiCard flush>
 				<!-- Tab bar — underline style, full width -->
 				<UiTabsList
 					:pill="false"
@@ -122,12 +122,9 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 						class="shrink-0 gap-1.5 data-[state=active]:bg-transparent"
 					>
 						Провали
-						<UiBadge
-							v-if="failureCount"
-							variant="destructive"
-							class="h-4 min-w-4 px-1.5 py-0 text-[10px]"
-							>{{ failureCount }}</UiBadge
-						>
+						<MiBadge v-if="failureCount" count variant="danger">{{
+							failureCount
+						}}</MiBadge>
 					</UiTabsTrigger>
 					<UiTabsTrigger
 						value="groups"
@@ -167,10 +164,10 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 					<template v-if="runsPending">
 						<div class="divide-y">
 							<div v-for="i in 8" :key="i" class="flex items-center gap-3 px-4 py-3">
-								<UiSkeleton class="size-4 rounded-full" />
-								<UiSkeleton class="h-3 w-12 rounded" />
-								<UiSkeleton class="hidden h-2 w-20 rounded-full sm:block" />
-								<UiSkeleton class="hidden h-3 w-16 rounded sm:block" />
+								<MiSkeleton variant="circle" animation="pulse" class="size-4" />
+								<MiSkeleton animation="pulse" class="h-3 w-12" />
+								<MiSkeleton animation="pulse" class="hidden h-2 w-20 sm:block" />
+								<MiSkeleton animation="pulse" class="hidden h-3 w-16 sm:block" />
 							</div>
 						</div>
 					</template>
@@ -241,7 +238,7 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 						/>
 					</div>
 				</UiTabsContent>
-			</UiCard>
+			</MiCard>
 		</UiTabs>
 	</div>
 </template>

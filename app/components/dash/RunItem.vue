@@ -140,9 +140,9 @@ const { copy, copied } = useClipboard({ legacy: true })
 			</span>
 
 			<!-- Trigger badge -->
-			<UiBadge variant="secondary" class="hidden shrink-0 text-[10px] md:inline-flex">
+			<MiBadge size="sm" class="shrink-0 max-md:hidden">
 				{{ TRIGGER_LABELS[run.trigger] ?? run.trigger }}
-			</UiBadge>
+			</MiBadge>
 
 			<!-- Groups summary -->
 			<span class="text-muted-foreground hidden shrink-0 text-xs sm:block">
@@ -278,8 +278,8 @@ const { copy, copied } = useClipboard({ legacy: true })
 			<!-- Groups section -->
 			<template v-if="groupsPending">
 				<div class="space-y-2">
-					<UiSkeleton class="h-4 w-32 rounded" />
-					<UiSkeleton class="h-20 w-full rounded" />
+					<MiSkeleton animation="pulse" class="h-4 w-32" />
+					<MiSkeleton animation="pulse" class="h-20 w-full" />
 				</div>
 			</template>
 
@@ -342,10 +342,11 @@ const { copy, copied } = useClipboard({ legacy: true })
 					</button>
 
 					<template v-if="showSuccess">
-						<UiInput
+						<MiSearchField
 							v-model="successSearch"
+							fill
 							placeholder="Пошук групи…"
-							class="h-8 text-sm"
+							aria-label="Пошук групи"
 						/>
 						<div class="max-h-64 overflow-y-auto rounded-lg border">
 							<div
