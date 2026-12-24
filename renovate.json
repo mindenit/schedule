@@ -31,12 +31,12 @@
 		},
 		{
 			"description": "UI / animation libs — test carefully before merging",
-			"matchPackageNames": ["reka-ui", "vaul-vue", "motion-v", "vue-sonner", "tailwind-variants"],
+			"matchPackageNames": ["/^@mindenit\\/ui/", "reka-ui", "motion-v"],
 			"groupName": "UI libs"
 		},
 		{
 			"description": "Tailwind ecosystem — CSS-first, keep in sync",
-			"matchPackageNames": ["tailwindcss", "/^@tailwindcss\\//", "tw-animate-css"],
+			"matchPackageNames": ["tailwindcss", "/^@tailwindcss\\//"],
 			"groupName": "Tailwind"
 		},
 		{

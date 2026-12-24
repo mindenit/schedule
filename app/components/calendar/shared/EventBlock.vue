@@ -6,7 +6,7 @@ interface Props {
 	class?: string
 	/**
 	 * When false (incoming panel during slide animation), interactive affordances
-	 * are stripped: no UiPopover, no click/keydown handlers, no cursor-pointer,
+	 * are stripped: no popover, no click/keydown handlers, no cursor-pointer,
 	 * no transition. Markup and sizing stay pixel-identical to the live block.
 	 * Defaults to true.
 	 */

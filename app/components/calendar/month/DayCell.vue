@@ -39,29 +39,32 @@ const calendarStore = useCalendarStore()
 
 const { trackEvent } = useAnalytics()
 
-// cn() merges static + conditional classes into a single deterministic string on
-// both SSR and client. Split static/dynamic bindings cause class-order divergence:
+// Static + conditional classes in one binding, so SSR and client agree on their order.
+// Split static/dynamic bindings cause class-order divergence:
 // SSR serializer puts object keys first; client patchClass appends them after static.
-const dayClasses = computed(() =>
-	cn("flex size-6 items-center justify-center rounded-full text-xs font-medium", {
+const dayClasses = computed(() => [
+	"flex size-6 items-center justify-center rounded-full text-xs font-medium",
+	{
 		"text-fg-3": !props.cell.currentMonth && !props.isDateToday,
 		"text-fg-2": props.cell.currentMonth && !props.isDateToday,
 		"bg-acc text-acc-fg": props.isDateToday && props.cell.currentMonth,
-		"bg-acc/40 text-acc-fg": props.isDateToday && !props.cell.currentMonth,
-	})
-)
+		"bg-acc-soft text-acc-soft-fg": props.isDateToday && !props.cell.currentMonth,
+	},
+])
 
-const containerClasses = computed(() =>
-	cn("bg-card flex h-full flex-col overflow-hidden p-2.5", {
+const containerClasses = computed(() => [
+	"bg-card flex h-full flex-col overflow-hidden p-2.5",
+	{
 		"opacity-80": !props.cell.currentMonth,
-	})
-)
+	},
+])
 
-const eventAreaClasses = computed(() =>
-	cn("flex flex-1 gap-1 overflow-hidden lg:flex-col lg:gap-1", {
+const eventAreaClasses = computed(() => [
+	"flex flex-1 gap-1 overflow-hidden lg:flex-col lg:gap-1",
+	{
 		"opacity-50": !props.cell.currentMonth,
-	})
-)
+	},
+])
 
 // ── Dynamic slot calculation ─────────────────────────────────────────────────
 // Each badge row is h-6 (24px) with gap-1 (4px) between rows.

@@ -14,10 +14,8 @@ function generateBuildId(): string {
 export default defineNuxtConfig({
 	compatibilityDate: "2024-11-01",
 	devtools: { enabled: true },
-	// Component registration: Ui (UI Thing) comes first so Nuxt assigns the Ui prefix.
 	// Prefixed feature subdirs must come before the catch-all ~/components entry.
 	components: [
-		{ path: "~/components/Ui", prefix: "Ui" },
 		{ path: "~/components/calendar", prefix: "BigCalendar", pathPrefix: false },
 		{ path: "~/components/schedule", prefix: "Schedule", pathPrefix: false },
 		{ path: "~/components/filters", prefix: "Filters", pathPrefix: false },
@@ -27,11 +25,7 @@ export default defineNuxtConfig({
 	],
 	imports: {
 		dirs: ["~/types", "~/constants", "~/queries"],
-		imports: [
-			{ from: "tailwind-variants", name: "tv" },
-			{ from: "tailwind-variants", name: "VariantProps", type: true },
-			{ from: "@mindenit/ui-vue", name: "toast" },
-		],
+		imports: [{ from: "@mindenit/ui-vue", name: "toast" }],
 	},
 	runtimeConfig: {
 		// Backend URL for the dashboard proxy — server-side only, never exposed to client.
@@ -100,7 +94,6 @@ export default defineNuxtConfig({
 				"motion-v",
 				"nurekit",
 				"reka-ui",
-				"tailwind-variants",
 			],
 		},
 	},
@@ -109,7 +102,7 @@ export default defineNuxtConfig({
 		// distinguish Nuxt icon requests from the backend API at /api/* and apply
 		// different caching strategies to each.
 		localApiEndpoint: "/_icons",
-		// All 59 used icons are in the client bundle (18 KB) — no need to also
+		// All 61 used icons are in the client bundle (27 KB) — no need to also
 		// bundle full collection JSONs (14 MB) into the Nitro server for SSR.
 		// ponytail: icons render client-side after hydration; add serverBundle
 		// if SSR icon rendering becomes a measurable CLS issue.

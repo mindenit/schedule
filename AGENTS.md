@@ -54,7 +54,6 @@ app/
     blocked.global.ts      # /blocked route guard
     maintenance.global.ts  # maintenance mode redirect
   components/
-    Ui/               # UI Thing — generated, ESLint-ignored, prefixed <Ui*>
     calendar/         # prefix BigCalendar*
     schedule/         # prefix Schedule*
     filters/          # prefix Filters*
@@ -88,14 +87,12 @@ app/
     calendar.ts       # TCalendarView, TEventType, date/event types
     schedule.ts       # GenericScheduleItem, schedule entity types
   utils/
-    cn.ts             # clsx + tailwind-merge — for non-Ui components only
-    tanstack-table.ts # valueUpdater helper for @tanstack/vue-table
-    tw-helper.ts      # tw() tagged template for Tailwind autocomplete
+    index.ts          # barrel; date, download, string and plural helpers
   plugins/
     nurekit.ts        # provides $nurekit — SDK default baseUrl: https://sh.mindenit.org/api
     vue-query.ts      # TanStack Query client + IndexedDB persistence
   assets/css/
-    tailwind.css      # single canonical CSS — Tailwind v4 + UI Thing base + full token/palette set
+    tailwind.css      # single canonical CSS — Tailwind v4 + Mindenit token bridge + lesson type colours
 server/
   routes/             # server routes (health, ready)
 ```
@@ -107,7 +104,8 @@ server/
 Beyond Nuxt's defaults, `nuxt.config` adds:
 
 - **Dirs**: `~/types`, `~/constants`, `~/queries` — everything exported from these is globally available without an import statement.
-- **Named**: `tv`, `VariantProps` (from `tailwind-variants`); `useSonner` (alias of `toast` from `vue-sonner`).
+- **Named**: `toast` (from `@mindenit/ui-vue`).
+- **Components**: every `Mi*` export of `@mindenit/ui-vue` (inline module in `nuxt.config`; `@mindenit/ui-nuxt` registers none itself).
 
 ---
 
@@ -116,14 +114,14 @@ Beyond Nuxt's defaults, `nuxt.config` adds:
 ```
 @nuxt/scripts             # third-party script loading (includes useScriptGoogleAnalytics)
 @nuxt/eslint              # ESLint with generated .nuxt/eslint.config.mjs
-@nuxt/icon                # icon component; client bundle (18 KB) holds all 59 used icons inline
-@nuxtjs/color-mode        # dark/light/system mode via .dark class
+@nuxt/icon                # icon component; client bundle (27 KB) holds all 61 used icons inline
+@nuxtjs/color-mode        # dark/light/system mode via data-theme on <html>
+@mindenit/ui-nuxt         # Mindenit CSS, Ukrainian component strings
 @vueuse/nuxt              # VueUse composables auto-imported
 @pinia/nuxt               # Pinia state management
-@nuxt/fonts               # Inter + Afacad (400/600/700, latin + cyrillic, Google)
+@nuxt/fonts               # Inter + JetBrains Mono (variable) + Afacad (logo), latin + cyrillic, Google
 @nuxtjs/seo               # unified SEO: sitemap, robots, schema-org, og-image
 @yuta-inoue-ph/nuxt-vcalendar  # v-calendar integration module
-vue-sonner/nuxt           # toast notifications
 
 # Dev-only (NOT included in production builds):
 @nuxt/hints               # browser performance observer overlay
@@ -134,7 +132,7 @@ vue-sonner/nuxt           # toast notifications
 
 ### Icon strategy
 
-All 59 used icons are inlined in the client JS bundle (18 KB, scan-generated at build time). Rendering order: **client bundle → same-origin `/_icons` server route (SW SWR-cached) → api.iconify.design CDN (online fallback only)**.
+Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for brand marks only. All 61 used icons are inlined in the client JS bundle (27 KB, scan-generated at build time). Rendering order: **client bundle → same-origin `/_icons` server route (SW SWR-cached) → api.iconify.design CDN (online fallback only)**.
 
 `serverBundle: false` — no full collection JSONs in the Nitro server bundle (logos + ph alone would add 12 MB). Icons render client-side after hydration; no SSR flash for these small icons.
 
@@ -142,27 +140,26 @@ All 59 used icons are inlined in the client JS bundle (18 KB, scan-generated at 
 
 ---
 
-## Component system — UI Thing (migrated from shadcn-nuxt)
+## Component system — Mindenit UI
 
-- UI Thing components live in `app/components/Ui/` and are registered with **`prefix: "Ui"`** (path-based, not flat). Sub-components inherit the directory as part of their name: `Ui/Dialog/Content.vue` → `<UiDialogContent>`.
-- **Never edit `app/components/Ui/` files for lint compliance** — they are ESLint-ignored. Re-scaffold via `npx ui-thing@latest add <name>` (config: `ui-thing.config.ts`, pnpm, `app/components/Ui`).
-- **Exception — `Ui/Tree/Item.vue`**: After any re-scaffold of the `tree` component, remove the `data-slot="tree-item"` attribute from the `<TreeItem>` element in `Item.vue`. This attribute causes a Volar/reka-ui@2.9.x generic-constraint type error (upstream bug). The attribute is unused in our CSS — removing it is safe and required for `pnpm typecheck` to pass.
-- **Exception — `Ui/Button.vue`**: After any re-scaffold of the `button` component, change `:disabled="disabled || loading"` (line ~15) to `:disabled="disabled || loading || undefined"`. Without `|| undefined`, Vue SSR omits the `disabled` attribute on `<a>` elements (correct), but the client-side hydration writes `disabled="false"` as a DOM string attribute, producing a hydration mismatch for every `<UiButton as="a">` usage (e.g., `TelegramButton`).
-- Add new UI components: `npx ui-thing@latest add button dialog select ...`
-- Styling inside `Ui/` uses **`tv()` from `tailwind-variants`**, not `cn()`/CVA. `cn()` is for everything outside `Ui/`.
-- For components used inside `h()` render functions, use `resolveComponent("UiButton")` — Nuxt auto-import cannot resolve through `h()`.
-- `app/components/Ui/Calendar.vue` wraps **v-calendar** loaded via the `@yuta-inoue-ph/nuxt-vcalendar` module (not a manual import). Key props: `expanded`, `locale="uk"`, `:attributes`, `@dayclick` (payload has `.date: Date`). The old reka-ui `DateValue` / `:weekday-format` API does not apply.
+- Components come from `@mindenit/ui-vue`, pinned with `@mindenit/ui` and `@mindenit/ui-nuxt` to one **exact** version. Upgrade the three together and never install without a version: the `latest` tag is the old 0.2 line.
+- Docs ship in the package: `node_modules/@mindenit/ui/AGENTS.md` and `node_modules/@mindenit/ui/docs/<component>.md`. Read them before using a component.
+- `<MiButton>` renders an `<a>` when it has `href`; for a router link use `:as="NuxtLink"` (import it from `#components`).
+- `<MiTabs>` keeps every panel mounted. Put `v-if` on the panel content when it fetches or is heavy.
+- Dialogs and sheets take `title` / `description` strings; there is no icon in the title.
+- `calendar/month/DayCell.vue` uses Reka's popover with `class="mi-popover"`: `<MiPopover>` cannot take an external anchor.
+- `SidebarCalendar.vue` wraps **v-calendar** (the kit has no calendar), themed through `--vc-*` variables in that file.
+- `.mi-dialog__overlay` in `tailwind.css` has a workaround for a dialog that grows wider than a phone screen (1.0.0-next.1). Drop it when the library fixes it.
 
 ---
 
 ## Styling / theme
 
 - **Tailwind v4** (CSS-first). No `tailwind.config.js`. All theme tokens live in `@theme` / `@theme inline` blocks inside the CSS files.
-- **Never wrap OKLCH tokens in `hsl()`** — the tokens are already OKLCH values; `hsl(var(--border))` produces invalid CSS here.
-- **Single CSS file:** `~/assets/css/tailwind.css` (`@import "tailwindcss"` + `tw-animate-css` + `@tailwindcss/forms`). Defines `:root` / `.dark` token blocks, the full palette scales (`fiord`, `royal-blue`, `amaranth`, `christi`), `--font-accent` (used by `TheLogo`), and the `.hide-scrollbar` / `no-scrollbar` utilities. Edit only this file when changing theme tokens.
-- Palette variables (`--color-fiord-*`, `--color-royal-blue-*`, etc.) must be defined in `@theme inline` before they can be referenced in `:root`/`.dark` blocks and used as Tailwind utilities.
-- Dark mode class: `.dark` (no suffix). Set via `@nuxtjs/color-mode`, `storageKey: "nuxt-color-mode"`, default preference: `"system"`.
-- `.prettierrc`: **tabs**, no semis, double quotes, `printWidth: 100`, `tailwindFunctions: ["clsx", "cn", "tv"]`.
+- **Use the token utilities** from `@mindenit/ui/tailwind.css`: `bg-win`, `bg-card`, `bg-fill-1`, `text-fg-1`, `text-fg-2`, `border-line`, `bg-acc`, `text-acc-text`, `bg-acc-soft`, `text-ok` / `text-warn` / `text-danger`, `rounded-r1`…`r4`, `shadow-el1`…`el3`. They follow the theme, so `dark:` is rarely needed.
+- **Single CSS file:** `~/assets/css/tailwind.css`. The only colours of our own are the lesson types (`--event-*`).
+- Dark mode: `data-theme="dark"` on `<html>`, set by `@nuxtjs/color-mode`. The preference stays in localStorage under `nuxt-color-mode`, so `mindenitUi.bootstrap` is off: its script reads the `mi-theme` cookie instead and would ignore the saved choice.
+- `.prettierrc`: **tabs**, no semis, double quotes, `printWidth: 100`.
 
 ---
 
@@ -298,6 +295,5 @@ Do not add a manual `<script>` for gtag to `app.head` — `useScriptGoogleAnalyt
 | `nuxt` | Any Nuxt-specific patterns, SSR, middleware, modules |
 | `pinia` | Store definitions, state management |
 | `pnpm` | Workspace, dependency management |
-| `reka-ui` | Headless component primitives (used inside UI Thing) |
-| `ui-thing` | Adding / scaffolding UI components |
+| `reka-ui` | Headless component primitives (used inside Mindenit UI) |
 | `vue` | Vue 3 Composition API, `script setup`, reactivity |

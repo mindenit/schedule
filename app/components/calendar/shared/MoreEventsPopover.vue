@@ -18,7 +18,7 @@ function getEventTimeRange(event: Schedule): string {
 	return `${formatTime(event.startedAt)} - ${formatTime(event.endedAt)}`
 }
 
-// Inline detail expansion — replaces nested UiPopover per event.
+// Inline detail expansion — replaces a nested popover per event.
 // Clicking an event row shows its full detail inside this same panel,
 // eliminating z-index stacking issues and nested popover a11y violations.
 const expandedEvent = ref<Schedule | null>(null)

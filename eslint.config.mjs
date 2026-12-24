@@ -12,8 +12,6 @@ export default withNuxt(
 			".git/**",
 			"build/**",
 			"public/**",
-			// UI Thing scaffolded components — generated, not authored
-			"app/components/Ui/**",
 			".agents/**",
 		],
 	},

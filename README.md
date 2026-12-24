@@ -32,13 +32,7 @@ pnpm deps:upgrade   # write major updates + reinstall
 
 ## UI components
 
-UI Thing component library lives in `app/components/Ui/`. Add new components via:
-
-```bash
-npx ui-thing@latest add <component-name>
-```
-
-Never edit files inside `app/components/Ui/` directly — they are ESLint-ignored and scaffolded by the CLI.
+Components come from the [Mindenit design system](https://github.com/mindenit/ui) (`@mindenit/ui-vue`). Every `<Mi*>` component is auto-imported; styling uses its Tailwind tokens (`bg-win`, `text-fg-2`, `border-line`, …). Icons are Phosphor (`ph:*`) through `<AppIcon>`.
 
 ## Environment
 

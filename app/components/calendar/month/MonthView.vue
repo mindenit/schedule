@@ -174,7 +174,7 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 		<div class="relative min-h-0 flex-1 overflow-hidden rounded-b-2xl">
 			<!--
 			Incoming panel — rendered as a non-interactive grid during animation.
-			:interactive="false" on each DayCell skips UiPopover + click handlers +
+			:interactive="false" on each DayCell skips the popover + click handlers +
 			hover/cursor/transition on badges, eliminating the per-cell component
 			mount cost (~42 Popover trees) that caused dense-month animation lag.
 			Markup and sizing are pixel-identical to the live panel, so there is no
