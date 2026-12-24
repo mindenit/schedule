@@ -1,4 +1,6 @@
+import * as mindenitUi from "@mindenit/ui-vue"
 import tailwindcss from "@tailwindcss/vite"
+import { addComponent } from "nuxt/kit"
 import pkg from "./package.json" with { type: "json" }
 
 // Generate a short random build ID (4 alphanumeric chars) stamped at build time.
@@ -64,6 +66,15 @@ export default defineNuxtConfig({
 		"@nuxt/icon",
 		"@nuxt/scripts",
 		"@nuxtjs/color-mode",
+		"@mindenit/ui-nuxt",
+		// @mindenit/ui-nuxt registers no components: auto-import every <Mi*> like the app's own.
+		() => {
+			for (const name of Object.keys(mindenitUi)) {
+				if (name.startsWith("Mi")) {
+					addComponent({ name, export: name, filePath: "@mindenit/ui-vue" })
+				}
+			}
+		},
 		"@vueuse/nuxt",
 		"@pinia/nuxt",
 		"@nuxt/fonts",
@@ -114,10 +125,18 @@ export default defineNuxtConfig({
 			scan: { globInclude: ["app/**/*.{vue,ts}"] },
 		},
 	},
+	mindenitUi: {
+		locale: "uk",
+		// Its head script reads the `mi-theme` cookie; the preference lives in localStorage
+		// (see colorMode) and color-mode's own head script sets data-theme before first paint.
+		bootstrap: false,
+	},
+	// dataValue: "theme" (data-theme on <html>) comes from @mindenit/ui-nuxt.
+	// storage and storageKey are pinned: the module's defaults would drop saved preferences.
 	colorMode: {
 		preference: "system",
 		fallback: "light",
-		classSuffix: "",
+		storage: "localStorage",
 		storageKey: "nuxt-color-mode",
 	},
 	// Site identity — values mirrored in app/constants/seo.ts (auto-imported in app code)

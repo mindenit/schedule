@@ -35,6 +35,9 @@
 	},
 	"dependencies": {
 		"@mindenit/nurekit": "^1.0.0",
+		"@mindenit/ui": "1.0.0-next.1",
+		"@mindenit/ui-nuxt": "1.0.0-next.1",
+		"@mindenit/ui-vue": "1.0.0-next.1",
 		"@nuxt/a11y": "1.0.0-alpha.1",
 		"@nuxt/eslint": "^1.16.0",
 		"@nuxt/fonts": "0.14.0",
@@ -61,7 +64,7 @@
 		"nuxt": "^4.4.8",
 		"ogl": "^1.0.11",
 		"pinia": "^3.0.4",
-		"reka-ui": "^2.10.1",
+		"reka-ui": "^2.12.0",
 		"satori": "^0.26.0",
 		"tailwind-merge": "^3.6.0",
 		"tailwind-variants": "^3.2.2",
