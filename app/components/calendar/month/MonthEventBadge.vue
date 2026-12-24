@@ -35,14 +35,14 @@ const _timezone = !props.timeRange && props.event ? useTimezone() : null
 
 // Interactive base — includes cursor, hover shadow, transition.
 const BASE_CLASSES =
-	"group flex w-full h-6.5 select-none items-center gap-1 rounded-md px-2 text-xs font-medium cursor-pointer transition-shadow duration-200 hover:shadow-sm"
+	"group flex w-full h-6.5 select-none items-center gap-1 rounded-r2 px-2 text-xs font-medium cursor-pointer transition-shadow duration-200 hover:shadow-el1"
 
 // Non-interactive base — same layout, no interactivity affordances.
 // Used when :interactive=false (incoming panel during animation).
 const BASE_CLASSES_STATIC =
-	"group flex w-full h-6.5 select-none items-center gap-1 rounded-md px-2 text-xs font-medium"
+	"group flex w-full h-6.5 select-none items-center gap-1 rounded-r2 px-2 text-xs font-medium"
 
-const FALLBACK_COLOR = "bg-muted text-muted-foreground w-full"
+const FALLBACK_COLOR = "bg-fill-1 text-fg-2 w-full"
 
 const badgeClasses = computed(() => [
 	props.interactive ? BASE_CLASSES : BASE_CLASSES_STATIC,

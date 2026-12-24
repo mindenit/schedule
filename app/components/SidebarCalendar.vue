@@ -23,7 +23,7 @@ const selectedAttributes = computed(
 		[
 			{
 				key: "selected",
-				highlight: { color: "purple", fillMode: "solid" },
+				highlight: { fillMode: "solid" },
 				dates: calendarStore.selectedDate,
 			},
 		] as object[]
@@ -61,10 +61,12 @@ onMounted(() => {
 <template>
 	<ClientOnly>
 		<div ref="calendarEl">
-			<UiCalendar
+			<VCalendar
 				expanded
+				trim-weeks
 				locale="uk"
-				class="sidebar-calendar bg-card rounded-md"
+				class="sidebar-calendar"
+				:is-dark="$colorMode.value === 'dark'"
 				:attributes="selectedAttributes"
 				:initial-page="initialPage"
 				@dayclick="onDayClick"
@@ -78,6 +80,49 @@ onMounted(() => {
 
 <style>
 .sidebar-calendar.vc-container {
-	width: 100% !important;
+	--vc-font-family: var(--font-sans);
+	--vc-font-bold: 600;
+	--vc-font-semibold: 600;
+	--vc-bg: var(--card-bg);
+	--vc-color: var(--fg-1);
+	--vc-border: var(--line);
+	--vc-hover-bg: var(--fill-1);
+	--vc-focus-ring: 0 0 0 2px var(--acc-focus);
+	--vc-weekday-color: var(--fg-2);
+	--vc-header-title-color: var(--fg-1);
+	--vc-header-arrow-color: var(--fg-2);
+	--vc-header-arrow-hover-bg: var(--fill-1);
+	--vc-popover-content-color: var(--fg-1);
+	--vc-popover-content-bg: var(--popover-bg);
+	--vc-popover-content-border: var(--line);
+	--vc-nav-hover-bg: var(--fill-1);
+	--vc-nav-title-color: var(--fg-1);
+	--vc-nav-item-active-color: var(--acc-fg);
+	--vc-nav-item-active-bg: var(--acc-bg);
+	--vc-nav-item-current-color: var(--acc-text);
+
+	width: 100%;
+	border-radius: var(--R3);
+}
+
+.sidebar-calendar .vc-attr {
+	--vc-content-color: var(--acc-text);
+	--vc-highlight-solid-bg: var(--acc-bg);
+	--vc-highlight-solid-content-color: var(--acc-fg);
+}
+
+.sidebar-calendar .vc-title {
+	font-size: 14px;
+	text-transform: capitalize;
+}
+
+.sidebar-calendar :is(.vc-day, .vc-day-content, .vc-highlight) {
+	width: 34px;
+	height: 34px;
+	border-radius: var(--R2);
+}
+
+.sidebar-calendar :is(.vc-arrow, .vc-nav-arrow, .vc-nav-item) {
+	border-radius: var(--R2);
 }
 </style>

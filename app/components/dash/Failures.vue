@@ -85,24 +85,21 @@ async function handleRefetch(f: FailedGroupEntry) {
 
 		<!-- Failure cards -->
 		<template v-else>
-			<p class="text-muted-foreground text-xs">Останні {{ failures.length }} провалів</p>
+			<p class="text-fg-2 text-xs">Останні {{ failures.length }} провалів</p>
 			<div class="space-y-2">
 				<div
 					v-for="f in failures"
 					:key="`${f.runId}-${f.groupId}`"
-					class="border-destructive/30 bg-destructive/5 rounded-lg border p-3"
+					class="border-danger/30 bg-danger-soft rounded-r3 border p-3"
 				>
 					<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
 						<div class="flex min-w-0 items-center gap-2">
-							<AppIcon
-								name="ph:x-circle-fill"
-								class="text-destructive size-4 shrink-0"
-							/>
+							<AppIcon name="ph:x-circle-fill" class="text-danger size-4 shrink-0" />
 							<span class="truncate text-sm font-semibold">
 								{{ groupLabel(f) }}
 							</span>
 						</div>
-						<div class="text-muted-foreground flex shrink-0 items-center gap-3 text-xs">
+						<div class="text-fg-2 flex shrink-0 items-center gap-3 text-xs">
 							<span
 								>Прогін <span class="font-mono">#{{ f.runId }}</span></span
 							>
@@ -136,13 +133,13 @@ async function handleRefetch(f: FailedGroupEntry) {
 
 					<div
 						v-if="f.error"
-						class="bg-muted/50 text-destructive relative rounded border p-2 font-mono
+						class="bg-fill-1 text-danger rounded-r1 relative border p-2 font-mono
 							text-xs leading-relaxed"
 					>
 						<pre class="break-all whitespace-pre-wrap">{{ f.error }}</pre>
 						<button
-							class="text-muted-foreground hover:text-foreground absolute top-1.5
-								right-1.5 transition-colors"
+							class="text-fg-2 hover:text-fg-1 absolute top-1.5 right-1.5
+								transition-colors"
 							:title="
 								copiedId === `${f.runId}-${f.groupId}`
 									? 'Скопійовано!'
@@ -163,9 +160,7 @@ async function handleRefetch(f: FailedGroupEntry) {
 							/>
 						</button>
 					</div>
-					<p v-else class="text-muted-foreground text-xs">
-						Повідомлення про помилку відсутнє
-					</p>
+					<p v-else class="text-fg-2 text-xs">Повідомлення про помилку відсутнє</p>
 				</div>
 			</div>
 		</template>

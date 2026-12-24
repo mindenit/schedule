@@ -67,25 +67,21 @@ const handleImport = () => {
 			class="flex min-h-[70dvh] flex-col items-center justify-center gap-3"
 		>
 			<MiSpinner />
-			<p class="text-muted-foreground text-sm">Завантаження посилань...</p>
+			<p class="text-fg-2 text-sm">Завантаження посилань...</p>
 		</div>
 
 		<!-- Generic error -->
 		<div v-else-if="error" class="py-16 text-center">
-			<AppIcon name="lucide:alert-circle" class="text-destructive mx-auto mb-3" size="lg" />
-			<h2 class="text-destructive font-semibold">Помилка</h2>
-			<p class="text-muted-foreground mt-1 text-sm">{{ error }}</p>
+			<AppIcon name="lucide:alert-circle" class="text-danger mx-auto mb-3" size="lg" />
+			<h2 class="text-danger font-semibold">Помилка</h2>
+			<p class="text-fg-2 mt-1 text-sm">{{ error }}</p>
 		</div>
 
 		<!-- Expired / not found -->
 		<div v-else-if="expired" class="py-16 text-center">
-			<AppIcon
-				name="lucide:link-2-off"
-				class="text-muted-foreground mx-auto mb-3"
-				size="lg"
-			/>
+			<AppIcon name="lucide:link-2-off" class="text-fg-2 mx-auto mb-3" size="lg" />
 			<h2 class="font-semibold">Посилання недоступне</h2>
-			<p class="text-muted-foreground mt-1 text-sm">
+			<p class="text-fg-2 mt-1 text-sm">
 				Термін дії цього посилання закінчився або воно не існує.
 			</p>
 			<MiButton :as="NuxtLink" to="/" class="mt-6" variant="outline" size="sm">
@@ -96,13 +92,9 @@ const handleImport = () => {
 
 		<!-- Success -->
 		<div v-else-if="accepted" class="py-16 text-center">
-			<AppIcon
-				name="lucide:check-circle-2"
-				class="mx-auto mb-3 text-green-500 dark:text-green-400"
-				size="lg"
-			/>
+			<AppIcon name="lucide:check-circle-2" class="text-ok mx-auto mb-3" size="lg" />
 			<h2 class="font-semibold">Імпорт завершено</h2>
-			<p class="text-muted-foreground mt-1 text-sm">
+			<p class="text-fg-2 mt-1 text-sm">
 				{{ totalLinks }}
 				{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
 				розпорядження
@@ -117,7 +109,7 @@ const handleImport = () => {
 		<div v-else-if="sharableData" class="space-y-5">
 			<div>
 				<h1 class="text-xl font-semibold">Імпорт посилань</h1>
-				<p class="text-muted-foreground mt-0.5 text-sm">
+				<p class="text-fg-2 mt-0.5 text-sm">
 					{{ totalLinks }}
 					{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} від іншого
 					користувача
@@ -129,14 +121,14 @@ const handleImport = () => {
 				<div
 					v-for="(subjectData, subjectKey) in sharableData.links"
 					:key="subjectKey"
-					class="bg-card overflow-hidden rounded-lg border"
+					class="bg-card rounded-r3 overflow-hidden border"
 				>
 					<!-- Subject header -->
 					<div class="border-b px-4 py-2.5">
 						<p class="text-sm leading-tight font-medium">
 							{{ subjectData.subject.title }}
 						</p>
-						<p class="text-muted-foreground text-xs">{{ subjectData.subject.brief }}</p>
+						<p class="text-fg-2 text-xs">{{ subjectData.subject.brief }}</p>
 					</div>
 
 					<!-- Event types -->
@@ -146,10 +138,7 @@ const handleImport = () => {
 							:key="eventType"
 							class="px-4 py-3"
 						>
-							<p
-								class="text-muted-foreground mb-2 text-xs font-medium tracking-wide
-									uppercase"
-							>
+							<p class="text-fg-2 mb-2 text-xs font-medium tracking-wide uppercase">
 								{{ eventType }}
 							</p>
 
@@ -164,7 +153,7 @@ const handleImport = () => {
 										<p class="line-clamp-1 text-sm font-medium">
 											{{ link.name }}
 										</p>
-										<p class="text-muted-foreground line-clamp-1 text-xs">
+										<p class="text-fg-2 line-clamp-1 text-xs">
 											{{ link.url }}
 										</p>
 									</div>

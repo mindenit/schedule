@@ -15,13 +15,13 @@
 	<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
 		<!-- Top-left blob -->
 		<div
-			class="animate-blob-drift bg-royal-blue-400/25 dark:bg-royal-blue-600/20 absolute
-				-top-32 -left-32 h-96 w-96 rounded-full blur-3xl"
+			class="animate-blob-drift bg-acc/20 absolute -top-32 -left-32 h-96 w-96 rounded-full
+				blur-3xl"
 		/>
 		<!-- Bottom-right blob -->
 		<div
-			class="animate-blob-drift bg-amaranth-400/15 dark:bg-fiord-600/25 absolute -right-32
-				-bottom-32 h-80 w-80 rounded-full blur-3xl [animation-delay:6s]"
+			class="animate-blob-drift bg-danger/10 absolute -right-32 -bottom-32 h-80 w-80
+				rounded-full blur-3xl [animation-delay:6s]"
 		/>
 	</div>
 </template>

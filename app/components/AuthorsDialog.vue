@@ -15,7 +15,7 @@ import { AUTHORS } from "~/constants"
 			<div
 				v-for="author in AUTHORS"
 				:key="author.name"
-				class="bg-muted flex items-center gap-3 rounded-lg p-3"
+				class="bg-fill-1 rounded-r3 flex items-center gap-3 p-3"
 			>
 				<img
 					:src="author.avatar"
@@ -27,7 +27,7 @@ import { AUTHORS } from "~/constants"
 				/>
 				<div>
 					<p class="font-medium">{{ author.name }}</p>
-					<p class="text-muted-foreground text-sm">{{ author.role }}</p>
+					<p class="text-fg-2 text-sm">{{ author.role }}</p>
 				</div>
 				<MiButton
 					:href="author.linkedin"
@@ -42,7 +42,7 @@ import { AUTHORS } from "~/constants"
 				</MiButton>
 			</div>
 
-			<div class="text-muted-foreground text-center text-base">
+			<div class="text-fg-2 text-center text-base">
 				<p>Застосунок розроблено за підтримки</p>
 				<p>Харківського національного університету радіоелектроніки</p>
 				<p class="mt-2 text-[0.65rem] leading-relaxed">
@@ -55,10 +55,8 @@ import { AUTHORS } from "~/constants"
 		</div>
 
 		<template #footer>
-			<div
-				class="text-muted-foreground flex w-full items-center justify-center gap-2 text-sm"
-			>
-				<AppIcon name="lucide:heart" class="text-red-500" />
+			<div class="text-fg-2 flex w-full items-center justify-center gap-2 text-sm">
+				<AppIcon name="lucide:heart" class="text-danger" />
 				Зроблено з любов'ю
 			</div>
 		</template>

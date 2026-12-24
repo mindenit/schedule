@@ -45,7 +45,7 @@ const hours = CALENDAR_HOURS
 		<!-- Day-name + date-number header -->
 		<div
 			role="row"
-			class="bg-muted/50 relative z-20 mb-1 grid grid-cols-[30px_1fr] gap-1 md:rounded-t-lg
+			class="bg-fill-1 md:rounded-t-r3 relative z-20 mb-1 grid grid-cols-[30px_1fr] gap-1
 				lg:grid-cols-[72px_1fr]"
 		>
 			<div class="col-start-2 grid grid-cols-7 gap-0.5 lg:gap-1">
@@ -54,9 +54,8 @@ const hours = CALENDAR_HOURS
 					:key="index"
 					role="columnheader"
 					:aria-label="capitalize(format(day, 'EEEE d MMMM', { locale: uk }))"
-					class="text-muted-foreground flex flex-col items-center gap-0.5 py-1 text-center
-						text-xs font-medium transition-colors duration-200 lg:min-w-25 lg:gap-1
-						lg:py-2"
+					class="text-fg-2 flex flex-col items-center gap-0.5 py-1 text-center text-xs
+						font-medium transition-colors duration-200 lg:min-w-25 lg:gap-1 lg:py-2"
 				>
 					<!-- Mobile: single-letter initial (П В С Ч П С Н), sm: abbreviated, lg+: full name -->
 					<span class="block text-[0.625rem] sm:hidden">
@@ -72,8 +71,7 @@ const hours = CALENDAR_HOURS
 						class="flex size-4 items-center justify-center rounded-full text-[0.625rem]
 							font-semibold lg:size-5 lg:text-sm"
 						:class="{
-							'bg-primary text-foreground':
-								clientToday && isSameDay(day, clientToday),
+							'bg-acc text-acc-fg': clientToday && isSameDay(day, clientToday),
 						}"
 					>
 						{{ format(day, "d") }}
@@ -89,14 +87,13 @@ const hours = CALENDAR_HOURS
 				<div
 					v-for="(hour, index) in hours"
 					:key="hour"
-					class="bg-muted/50 relative flex-1"
-					:class="{ 'rounded-bl-lg': index === hours.length - 1 }"
+					class="bg-fill-1 relative flex-1"
+					:class="{ 'rounded-bl-r3': index === hours.length - 1 }"
 				>
 					<div class="absolute -top-3 right-0.5 flex h-6 items-center lg:right-2">
 						<span
 							v-if="index !== 0"
-							class="text-muted-foreground text-[0.625rem] whitespace-nowrap
-								lg:text-xs"
+							class="text-fg-2 text-[0.625rem] whitespace-nowrap lg:text-xs"
 						>
 							{{ formatHour(hour) }}
 						</span>
@@ -120,7 +117,7 @@ const hours = CALENDAR_HOURS
 								:key="hour"
 								class="bg-card relative flex-1"
 								:class="{
-									'rounded-br-lg':
+									'rounded-br-r3':
 										dayIndex === weekDays.length - 1 &&
 										hourIndex === hours.length - 1,
 								}"

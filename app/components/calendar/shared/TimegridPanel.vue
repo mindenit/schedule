@@ -60,9 +60,9 @@ const hours = CALENDAR_HOURS
 			<div
 				v-for="(hour, index) in hours"
 				:key="hour"
-				class="bg-muted/50 relative flex flex-1 items-start justify-end pr-2"
+				class="bg-fill-1 relative flex flex-1 items-start justify-end pr-2"
 			>
-				<span v-if="index !== 0" class="text-muted-foreground text-xs">
+				<span v-if="index !== 0" class="text-fg-2 text-xs">
 					{{ formatHour(hour) }}
 				</span>
 			</div>

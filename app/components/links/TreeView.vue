@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useLinksStore, type Link } from "~/stores/links"
 import type { Subject } from "@mindenit/nurekit"
+import type { TEventType } from "~/types/calendar"
+import { EVENT_TYPE_COLORS } from "~/constants/calendar"
 
 // ─── Props & emits ────────────────────────────────────────────────────────────
 
@@ -119,28 +121,6 @@ function clearSelection() {
 watch(selectedLinkIds, (ids) => emit("selectionChange", ids))
 
 defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
-
-// ─── Event type badge color ───────────────────────────────────────────────────
-
-const EVENT_TYPE_TEXT: Record<string, string> = {
-	Лб: "text-event-lab",
-	Лк: "text-event-lecture",
-	Пз: "text-event-practise",
-	Зал: "text-event-credit",
-	Екз: "text-event-exam",
-	Конс: "text-event-consultation",
-	"КП/КР": "text-event-coursework",
-}
-
-const EVENT_TYPE_BG: Record<string, string> = {
-	Лб: "bg-event-lab/10",
-	Лк: "bg-event-lecture/10",
-	Пз: "bg-event-practise/10",
-	Зал: "bg-event-credit/10",
-	Екз: "bg-event-exam/10",
-	Конс: "bg-event-consultation/10",
-	"КП/КР": "bg-event-coursework/10",
-}
 </script>
 
 <template>
@@ -171,16 +151,13 @@ const EVENT_TYPE_BG: Record<string, string> = {
 					<!-- Label zone of a parent expands / collapses; the rest of the row selects. -->
 					<span v-if="node.kind === 'subject'" class="block" @click.stop="toggle">
 						<span class="font-semibold">{{ node.brief }}</span>
-						<span class="text-muted-foreground ml-2 text-xs">{{ node.label }}</span>
+						<span class="text-fg-2 ml-2 text-xs">{{ node.label }}</span>
 					</span>
 
 					<span v-else-if="node.kind === 'eventType'" class="block" @click.stop="toggle">
 						<span
-							class="rounded px-1.5 py-0.5 text-xs font-medium"
-							:class="[
-								EVENT_TYPE_TEXT[node.label] ?? 'text-foreground',
-								EVENT_TYPE_BG[node.label] ?? 'bg-muted',
-							]"
+							class="rounded-r1 px-1.5 py-0.5 text-xs font-medium"
+							:class="EVENT_TYPE_COLORS[node.label as TEventType] ?? 'bg-fill-1'"
 						>
 							{{ node.label }}
 						</span>
@@ -193,8 +170,8 @@ const EVENT_TYPE_BG: Record<string, string> = {
 								:href="node.url"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-muted-foreground hover:text-foreground block truncate
-									text-xs transition-colors"
+								class="text-fg-2 hover:text-fg-1 block truncate text-xs
+									transition-colors"
 								@click.stop="trackEvent('link_opened')"
 							>
 								{{ node.url }}
@@ -222,7 +199,7 @@ const EVENT_TYPE_BG: Record<string, string> = {
 							icon
 							size="sm"
 							variant="ghost"
-							class="text-destructive"
+							class="text-danger"
 							:aria-label="`Видалити посилання ${node.label}`"
 							@click.stop="onDeleteLink(node.id, node.subjectId, node.eventType)"
 						>

@@ -33,18 +33,18 @@ function resetFilters() {
 	>
 		<div
 			v-if="show"
-			class="bg-background/70 pointer-events-none absolute inset-0 flex items-center
-				justify-center backdrop-blur-sm"
+			class="bg-win/70 pointer-events-none absolute inset-0 flex items-center justify-center
+				backdrop-blur-sm"
 		>
 			<div
-				class="border-border bg-card pointer-events-auto mx-4 rounded-lg border p-6
-					shadow-lg"
+				class="border-line bg-card rounded-r3 shadow-el2 pointer-events-auto mx-4 border
+					p-6"
 			>
 				<div class="flex items-center gap-4">
 					<AppIcon :name="icon" class="shrink-0" />
 					<div>
 						<h3 class="text-lg font-semibold">{{ title }}</h3>
-						<p class="text-muted-foreground text-sm">{{ description }}</p>
+						<p class="text-fg-2 text-sm">{{ description }}</p>
 					</div>
 				</div>
 				<div v-if="filtersStore.hasActive" class="mt-4 flex justify-end">

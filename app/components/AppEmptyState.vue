@@ -27,10 +27,9 @@ withDefaults(defineProps<Props>(), {
 	>
 		<div
 			v-if="variant === 'overlay'"
-			class="bg-background/70 absolute inset-0 flex items-center justify-center
-				backdrop-blur-sm"
+			class="bg-win/70 absolute inset-0 flex items-center justify-center backdrop-blur-sm"
 		>
-			<div class="border-border bg-card mx-4 rounded-lg border p-6 shadow-lg">
+			<div class="border-line bg-card rounded-r3 shadow-el2 mx-4 border p-6">
 				<div class="flex items-center gap-4">
 					<AppIcon v-if="icon" :name="icon" class="shrink-0" />
 					<div>
@@ -45,7 +44,7 @@ withDefaults(defineProps<Props>(), {
 	<!-- Bordered card without backdrop -->
 	<div
 		v-else-if="variant === 'card'"
-		class="border-border bg-card rounded-lg border p-6 shadow-lg"
+		class="border-line bg-card rounded-r3 shadow-el2 border p-6"
 	>
 		<div class="flex items-center gap-4">
 			<AppIcon v-if="icon" :name="icon" class="shrink-0" />
@@ -62,8 +61,7 @@ withDefaults(defineProps<Props>(), {
 	<!-- Centered column with large faded icon — for sidebars -->
 	<div
 		v-else-if="variant === 'sidebar'"
-		class="text-muted-foreground flex flex-col items-center justify-center gap-2 p-6
-			text-center"
+		class="text-fg-2 flex flex-col items-center justify-center gap-2 p-6 text-center"
 	>
 		<AppIcon v-if="icon" :name="icon" size="xl" class="opacity-50" />
 		<p v-if="title || description" class="text-sm">
@@ -73,7 +71,7 @@ withDefaults(defineProps<Props>(), {
 	</div>
 
 	<!-- Minimal centered muted text — for lists/dialogs -->
-	<div v-else class="text-muted-foreground p-4 text-center text-sm">
+	<div v-else class="text-fg-2 p-4 text-center text-sm">
 		<slot>{{ title }}</slot>
 	</div>
 </template>

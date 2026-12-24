@@ -129,26 +129,23 @@ const copyAllSchedulesToClipboard = async () => {
 	<div class="overflow-y-auto pb-4">
 		<div class="space-y-4">
 			<!-- Version -->
-			<div class="bg-muted flex items-center justify-between rounded-lg px-3 py-2 text-xs">
-				<span class="text-muted-foreground">Версія</span>
+			<div class="bg-fill-1 rounded-r3 flex items-center justify-between px-3 py-2 text-xs">
+				<span class="text-fg-2">Версія</span>
 				<span class="font-mono font-medium">
 					v{{ $config.public.appVersion }} · {{ $config.public.commitSha }}
 				</span>
 			</div>
 
 			<!-- View info -->
-			<div class="bg-muted flex items-center justify-between rounded-lg px-3 py-2 text-xs">
-				<span class="text-muted-foreground">Вигляд</span>
+			<div class="bg-fill-1 rounded-r3 flex items-center justify-between px-3 py-2 text-xs">
+				<span class="text-fg-2">Вигляд</span>
 				<span class="font-medium">{{ viewLabel }}</span>
 			</div>
 
 			<!-- Schedules list -->
 			<div>
-				<h3 class="text-muted-foreground mb-2 text-sm font-medium">Збережені розклади</h3>
-				<div
-					v-if="allSchedules.length === 0"
-					class="text-muted-foreground py-4 text-center text-sm"
-				>
+				<h3 class="text-fg-2 mb-2 text-sm font-medium">Збережені розклади</h3>
+				<div v-if="allSchedules.length === 0" class="text-fg-2 py-4 text-center text-sm">
 					Немає збережених розкладів
 				</div>
 				<div v-else class="space-y-2">
@@ -156,21 +153,21 @@ const copyAllSchedulesToClipboard = async () => {
 						v-for="schedule in allSchedules"
 						:key="`${schedule.type}-${schedule.id}`"
 						:class="[
-							'bg-card flex items-center gap-3 rounded-lg border p-3',
+							'bg-card rounded-r3 flex items-center gap-3 border p-3',
 							selectedSchedule &&
 							String(selectedSchedule.id) === String(schedule.id) &&
 							selectedSchedule.type === schedule.type
-								? 'border-l-primary border-l-4'
-								: 'border-border',
+								? 'border-l-acc border-l-4'
+								: 'border-line',
 						]"
 					>
 						<AppIcon
 							:name="getScheduleIcon(schedule.type)"
-							class="text-muted-foreground shrink-0"
+							class="text-fg-2 shrink-0"
 						/>
 						<div class="min-w-0 flex-1">
 							<div class="text-sm font-medium">{{ schedule.name }}</div>
-							<div class="text-muted-foreground font-mono text-xs">
+							<div class="text-fg-2 font-mono text-xs">
 								{{ schedule.type }} • {{ schedule.id }}
 							</div>
 						</div>
@@ -180,7 +177,7 @@ const copyAllSchedulesToClipboard = async () => {
 								String(selectedSchedule.id) === String(schedule.id) &&
 								selectedSchedule.type === schedule.type
 							"
-							class="bg-primary/10 text-primary rounded px-1.5 py-0.5 font-mono
+							class="bg-acc-soft text-acc-text rounded-r1 px-1.5 py-0.5 font-mono
 								text-[0.625rem] font-medium tracking-wide"
 						>
 							active
@@ -191,25 +188,23 @@ const copyAllSchedulesToClipboard = async () => {
 
 			<!-- Timestamp range -->
 			<div>
-				<h3 class="text-muted-foreground mb-2 text-sm font-medium">
-					Часові мітки — {{ viewLabel }}
-				</h3>
-				<div class="bg-muted space-y-1 rounded-lg px-3 py-2 text-xs">
+				<h3 class="text-fg-2 mb-2 text-sm font-medium">Часові мітки — {{ viewLabel }}</h3>
+				<div class="bg-fill-1 rounded-r3 space-y-1 px-3 py-2 text-xs">
 					<div class="flex items-center justify-between gap-2">
-						<span class="text-muted-foreground shrink-0">Початок</span>
+						<span class="text-fg-2 shrink-0">Початок</span>
 						<span class="font-mono font-medium tabular-nums">{{
 							fmt(viewRange.start)
 						}}</span>
-						<span class="text-muted-foreground font-mono tabular-nums">
+						<span class="text-fg-2 font-mono tabular-nums">
 							{{ toUnix(viewRange.start) }}
 						</span>
 					</div>
 					<div class="flex items-center justify-between gap-2">
-						<span class="text-muted-foreground shrink-0">Кінець</span>
+						<span class="text-fg-2 shrink-0">Кінець</span>
 						<span class="font-mono font-medium tabular-nums">{{
 							fmt(viewRange.end)
 						}}</span>
-						<span class="text-muted-foreground font-mono tabular-nums">
+						<span class="text-fg-2 font-mono tabular-nums">
 							{{ toUnix(viewRange.end) }}
 						</span>
 					</div>

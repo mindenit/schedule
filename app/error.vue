@@ -73,7 +73,7 @@ const stackTrace = computed(() => {
 
 		<main class="relative z-10 flex flex-col items-center gap-6">
 			<!-- Hero icon -->
-			<Icon :name="meta.icon" class="text-muted-foreground/50 size-16! md:size-20!" />
+			<Icon :name="meta.icon" class="text-fg-3 size-16! md:size-20!" />
 
 			<!-- Status code -->
 			<span class="text-8xl font-bold tracking-tight select-none">{{ meta.code }}</span>
@@ -82,7 +82,7 @@ const stackTrace = computed(() => {
 			<h1 class="text-3xl font-semibold">{{ meta.title }}</h1>
 
 			<!-- Description -->
-			<p class="text-muted-foreground max-w-md text-base">{{ meta.description }}</p>
+			<p class="text-fg-2 max-w-md text-base">{{ meta.description }}</p>
 
 			<!-- CTAs -->
 			<div class="flex flex-col items-center gap-3 sm:flex-row">
@@ -107,13 +107,13 @@ const stackTrace = computed(() => {
 		<IsDevelopment>
 			<details class="w-full max-w-2xl text-left">
 				<summary
-					class="text-muted-foreground mb-2 cursor-pointer text-xs font-medium
-						tracking-wide uppercase select-none"
+					class="text-fg-2 mb-2 cursor-pointer text-xs font-medium tracking-wide uppercase
+						select-none"
 				>
 					Dev — Error details
 				</summary>
 				<pre
-					class="bg-muted border-border mt-2 max-h-96 overflow-auto rounded-md border p-4
+					class="bg-fill-1 border-line rounded-r2 mt-2 max-h-96 overflow-auto border p-4
 						font-mono text-xs leading-relaxed"
 					>{{ stackTrace }}</pre>
 			</details>

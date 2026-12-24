@@ -61,8 +61,8 @@ const WEEK_INITIALS = ["М", "П", "С", "Ч", "П", "С", "Н"]
 		visible benefit during navigation.
 	-->
 	<div
-		class="flex flex-col rounded-lg p-1.5 lg:min-h-0 lg:p-2"
-		:class="[month.isThisMonth ? 'bg-primary/8 ring-primary/30 ring-1' : 'bg-muted/30']"
+		class="rounded-r3 flex flex-col p-1.5 lg:min-h-0 lg:p-2"
+		:class="[month.isThisMonth ? 'bg-acc-soft ring-acc-ring ring-1' : 'bg-fill-1']"
 	>
 		<!-- Month header — click to navigate to month view (interactive only) -->
 		<component
@@ -72,11 +72,11 @@ const WEEK_INITIALS = ["М", "П", "С", "Ч", "П", "С", "Н"]
 				interactive ? 'cursor-pointer' : '',
 				month.isThisMonth
 					? interactive
-						? 'text-primary hover:text-primary/80'
-						: 'text-primary'
+						? 'text-acc-text hover:text-acc-hover'
+						: 'text-acc-text'
 					: interactive
-						? 'text-foreground hover:text-primary'
-						: 'text-foreground',
+						? 'text-fg-1 hover:text-acc-text'
+						: 'text-fg-1',
 			]"
 			@click="interactive && emit('monthClick', month.date)"
 		>
@@ -88,8 +88,8 @@ const WEEK_INITIALS = ["М", "П", "С", "Ч", "П", "С", "Н"]
 			<span
 				v-for="initial in WEEK_INITIALS"
 				:key="initial"
-				class="text-muted-foreground flex items-center justify-center text-[0.625rem]
-					leading-none font-medium"
+				class="text-fg-2 flex items-center justify-center text-[0.625rem] leading-none
+					font-medium"
 			>
 				{{ initial }}
 			</span>
@@ -113,26 +113,26 @@ const WEEK_INITIALS = ["М", "П", "С", "Ч", "П", "С", "Н"]
 				@click="interactive && cell.currentMonth && emit('dayClick', cell.date)"
 			>
 				<span
-					class="flex aspect-square w-3.5 items-center justify-center rounded-full
-						text-[0.438rem] font-medium lg:w-full lg:max-w-4.5 lg:rounded-sm
+					class="lg:rounded-r1 flex aspect-square w-3.5 items-center justify-center
+						rounded-full text-[0.438rem] font-medium lg:w-full lg:max-w-4.5
 						lg:text-[0.563rem]"
 					:class="[
 						interactive ? 'lg:group-hover:ring-1 lg:group-hover:ring-offset-0' : '',
 						todayKey !== null && cell.date.getTime() === todayKey
 							? [
-									'bg-primary text-primary-foreground',
-									interactive ? 'lg:group-hover:ring-primary/40' : '',
+									'bg-acc text-acc-fg',
+									interactive ? 'lg:group-hover:ring-acc-ring' : '',
 								]
 							: cell.colorClass
 								? [
 										cell.colorClass,
-										'text-white',
-										interactive ? 'lg:group-hover:ring-white/30' : '',
+										'text-fg-1',
+										interactive ? 'lg:group-hover:ring-line-2' : '',
 									]
 								: [
-										'text-muted-foreground',
+										'text-fg-2',
 										interactive
-											? 'lg:group-hover:bg-muted lg:group-hover:ring-border'
+											? 'lg:group-hover:bg-fill-1 lg:group-hover:ring-line-2'
 											: '',
 									],
 					]"

@@ -31,8 +31,8 @@ const { trackEvent } = useAnalytics()
 
 const blockClasses = computed(() => [
 	props.interactive
-		? "flex flex-col gap-0.5 select-none rounded-md px-1 text-[0.688rem] leading-tight focus-visible:outline-offset-2 transition-colors duration-200 cursor-pointer overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs"
-		: "flex flex-col gap-0.5 select-none rounded-md px-1 text-[0.688rem] leading-tight overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs",
+		? "flex flex-col gap-0.5 select-none rounded-r2 px-1 text-[0.688rem] leading-tight focus-visible:outline-offset-2 transition-colors duration-200 cursor-pointer overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs"
+		: "flex flex-col gap-0.5 select-none rounded-r2 px-1 text-[0.688rem] leading-tight overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs",
 	props.detailed ? "items-start justify-start pt-1.5" : "items-center justify-center",
 	getEventTypeColor(props.event.type),
 	props.class,
@@ -81,11 +81,11 @@ const teacherText = computed(() => {
 						</template>
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-							<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
+							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+							<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
 								{{ auditoriumText }}
 							</p>
-							<p v-if="teacherText" class="w-full truncate text-white/70">
+							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
 						</template>
@@ -120,11 +120,11 @@ const teacherText = computed(() => {
 						</template>
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-							<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
+							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+							<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
 								{{ auditoriumText }}
 							</p>
-							<p v-if="teacherText" class="w-full truncate text-white/70">
+							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
 						</template>
@@ -145,11 +145,11 @@ const teacherText = computed(() => {
 		</template>
 		<template v-else>
 			<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-			<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-			<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
+			<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+			<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
 				{{ auditoriumText }}
 			</p>
-			<p v-if="teacherText" class="w-full truncate text-white/70">{{ teacherText }}</p>
+			<p v-if="teacherText" class="w-full truncate opacity-70">{{ teacherText }}</p>
 		</template>
 	</div>
 </template>

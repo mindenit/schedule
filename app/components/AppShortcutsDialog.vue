@@ -20,7 +20,7 @@ const open = defineModel<boolean>("open", { required: true })
 				</span>
 			</div>
 		</div>
-		<p class="text-muted-foreground mt-4 text-center text-xs">
+		<p class="text-fg-2 mt-4 text-center text-xs">
 			Скорочення не працюють, коли відкрито діалог
 		</p>
 	</MiDialog>

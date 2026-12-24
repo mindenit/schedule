@@ -127,9 +127,7 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 					<template v-if="tab === 'runs'">
 						<!-- Filter bar -->
 						<div class="flex items-center gap-3 border-b px-4 py-3">
-							<p class="text-muted-foreground shrink-0 text-xs font-medium">
-								Статус:
-							</p>
+							<p class="text-fg-2 shrink-0 text-xs font-medium">Статус:</p>
 							<MiDropdown
 								v-model="statusFilter"
 								size="sm"
@@ -180,8 +178,8 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 						<template v-else>
 							<!-- Column headers -->
 							<div
-								class="text-muted-foreground bg-muted/30 flex items-center gap-3
-									border-b px-4 py-1.5 text-[11px] font-medium"
+								class="text-fg-2 bg-fill-1 flex items-center gap-3 border-b px-4
+									py-1.5 text-[11px] font-medium"
 							>
 								<span class="size-4 shrink-0" aria-hidden="true" />
 								<span class="min-w-0 shrink-0">Початок</span>
@@ -213,7 +211,7 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 					<template v-if="tab === 'failures'">
 						<p
 							v-if="failures && failureCount > failures.length"
-							class="text-muted-foreground mb-3 text-xs"
+							class="text-fg-2 mb-3 text-xs"
 						>
 							Показано {{ failures.length }} з {{ failureCount }}
 						</p>

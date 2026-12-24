@@ -262,11 +262,7 @@ const handleCardClick = (item: GenericScheduleItem) => {
 									scrollRefs[tabType].value = el as HTMLElement | undefined
 								}
 							"
-							class="custom-scrollbar h-100 overflow-y-auto"
-							style="
-								scrollbar-width: thin;
-								scrollbar-color: var(--border) transparent;
-							"
+							class="h-100 overflow-y-auto"
 							tabindex="0"
 							role="region"
 							:aria-label="`Список ${tabType === 'group' ? 'груп' : tabType === 'teacher' ? 'викладачів' : 'аудиторій'}`"
@@ -285,7 +281,7 @@ const handleCardClick = (item: GenericScheduleItem) => {
 									v-if="displayCounts[tabType] < getFilteredItems(tabType).length"
 									class="flex justify-center p-4"
 								>
-									<div class="text-muted-foreground text-sm">
+									<div class="text-fg-2 text-sm">
 										Показано {{ getDisplayedItems(tabType).length }} з
 										{{ getFilteredItems(tabType).length }}
 									</div>
@@ -305,24 +301,3 @@ const handleCardClick = (item: GenericScheduleItem) => {
 		</MiTabs>
 	</MiDialog>
 </template>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-	width: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-	background: var(--border);
-	border-radius: 9999px;
-	border-left: 1px solid transparent;
-	transition: background-color 0.2s;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-	background: color-mix(in oklch, var(--border) 80%, transparent);
-}
-</style>

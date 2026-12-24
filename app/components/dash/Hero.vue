@@ -20,17 +20,17 @@ defineProps<{
 				<span class="relative flex size-2.5 shrink-0">
 					<span
 						v-if="summary?.isRunning"
-						class="absolute inline-flex h-full w-full animate-ping rounded-full
-							bg-blue-400 opacity-75"
+						class="bg-acc absolute inline-flex h-full w-full animate-ping rounded-full
+							opacity-75"
 					/>
 					<span
 						class="relative inline-flex size-2.5 rounded-full"
 						:class="{
-							'bg-blue-500': summary?.isRunning,
-							'bg-green-500': summary?.currentStatus === 'success',
-							'bg-yellow-500': summary?.currentStatus === 'partial',
-							'bg-red-500': summary?.currentStatus === 'failed',
-							'bg-muted-foreground': !summary || summary.currentStatus === 'unknown',
+							'bg-acc': summary?.isRunning,
+							'bg-ok': summary?.currentStatus === 'success',
+							'bg-warn': summary?.currentStatus === 'partial',
+							'bg-danger': summary?.currentStatus === 'failed',
+							'bg-fg-4': !summary || summary.currentStatus === 'unknown',
 						}"
 					/>
 				</span>
@@ -73,7 +73,7 @@ defineProps<{
 			<!-- Progress bar (only while running) -->
 			<template v-if="summary?.isRunning && summary.progress">
 				<div class="space-y-1">
-					<div class="text-muted-foreground flex justify-between text-xs">
+					<div class="text-fg-2 flex justify-between text-xs">
 						<span>Прогрес</span>
 						<span class="font-mono">
 							{{ summary.progress.current }} / {{ summary.progress.total }} груп
@@ -90,17 +90,17 @@ defineProps<{
 			<!-- Meta row -->
 			<div
 				v-if="!isPending && summary"
-				class="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs"
+				class="text-fg-2 flex flex-wrap gap-x-4 gap-y-1 text-xs"
 			>
 				<span v-if="summary.lastSuccessfulRun">
 					Останній успіх:
-					<span class="text-foreground font-medium">
+					<span class="text-fg-1 font-medium">
 						{{ fmtRelative(summary.lastSuccessfulRun.finishedAt) }}
 					</span>
 				</span>
 				<span v-if="summary.nextCronAt">
 					Наступний cron:
-					<span class="text-foreground font-mono font-medium">
+					<span class="text-fg-1 font-mono font-medium">
 						{{ fmt(summary.nextCronAt) }}
 					</span>
 				</span>
@@ -119,7 +119,7 @@ defineProps<{
 			<div class="grid grid-cols-3 gap-3 sm:flex sm:gap-0 sm:divide-x">
 				<!-- Прогонів -->
 				<div class="sm:pr-4">
-					<p class="text-muted-foreground mb-0.5 text-xs">Прогонів</p>
+					<p class="text-fg-2 mb-0.5 text-xs">Прогонів</p>
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
 					<p v-else class="font-mono text-base font-semibold">
 						{{ summary?.totalRuns ?? "—" }}
@@ -127,19 +127,19 @@ defineProps<{
 				</div>
 				<!-- Провалів груп -->
 				<div class="sm:px-4">
-					<p class="text-muted-foreground mb-0.5 text-xs">Провалів груп</p>
+					<p class="text-fg-2 mb-0.5 text-xs">Провалів груп</p>
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
 					<p
 						v-else
 						class="font-mono text-base font-semibold"
-						:class="failuresCount ? 'text-destructive' : ''"
+						:class="failuresCount ? 'text-danger' : ''"
 					>
 						{{ failuresCount }}
 					</p>
 				</div>
 				<!-- Подій -->
 				<div class="sm:pl-4">
-					<p class="text-muted-foreground mb-0.5 text-xs">Подій</p>
+					<p class="text-fg-2 mb-0.5 text-xs">Подій</p>
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-16" />
 					<p v-else class="font-mono text-base font-semibold">
 						{{

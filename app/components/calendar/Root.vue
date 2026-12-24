@@ -75,7 +75,7 @@ const overlayContent = computed(() => {
 	</div>
 
 	<div
-		class="hide-scrollbar relative flex h-full flex-col overflow-x-hidden rounded-lg
+		class="hide-scrollbar rounded-r3 relative flex h-full flex-col overflow-x-hidden
 			max-md:rounded-t-none"
 	>
 		<div
@@ -140,7 +140,7 @@ const overlayContent = computed(() => {
 		>
 			<div
 				v-if="showOverlay"
-				class="bg-background/70 pointer-events-none absolute inset-0 flex items-center
+				class="bg-win/70 pointer-events-none absolute inset-0 flex items-center
 					justify-center backdrop-blur-sm"
 			>
 				<AppEmptyState

@@ -183,8 +183,8 @@ export default defineNuxtConfig({
 			twitterCard: "summary_large_image",
 			applicationName: "Mindenit Schedule",
 			themeColor: [
-				{ content: "#ffffff", media: "(prefers-color-scheme: light)" },
-				{ content: "#090f1f", media: "(prefers-color-scheme: dark)" },
+				{ content: "#f3f2ef", media: "(prefers-color-scheme: light)" },
+				{ content: "#1c1b1e", media: "(prefers-color-scheme: dark)" },
 			],
 		},
 	},
@@ -193,7 +193,14 @@ export default defineNuxtConfig({
 			{
 				name: "Inter",
 				provider: "google",
-				weights: [400, 600, 700],
+				weights: ["400 700"], // variable: the kit uses in-between weights (560, 640)
+				subsets: ["latin", "cyrillic"],
+				global: true,
+			},
+			{
+				name: "JetBrains Mono", // --font-mono of the kit
+				provider: "google",
+				weights: ["400 700"],
 				subsets: ["latin", "cyrillic"],
 				global: true,
 			},

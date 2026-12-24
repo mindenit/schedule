@@ -84,7 +84,7 @@ const hasEvents = computed(() => currentPanel.value.groupedEvents.length > 0)
 </script>
 
 <template>
-	<div ref="dayView" class="relative flex h-full rounded-lg">
+	<div ref="dayView" class="rounded-r3 relative flex h-full">
 		<div class="relative flex flex-1 flex-col overflow-hidden">
 			<!-- Incoming panel (behind / beside current during animation or drag) -->
 			<motion.div

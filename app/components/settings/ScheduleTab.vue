@@ -50,11 +50,11 @@ const handleIcsExportAcademicYear = async () => {
 
 <template>
 	<div>
-		<h3 class="text-muted-foreground mb-2 text-sm font-medium">Експорт розкладу</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
+		<h3 class="text-fg-2 mb-2 text-sm font-medium">Експорт розкладу</h3>
+		<div class="rounded-r3 flex items-center justify-between border p-4">
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Навчальний рік</div>
-				<div class="text-muted-foreground text-xs">
+				<div class="text-fg-2 text-xs">
 					Завантажте розклад у форматі .ics для Google Календар, Apple Calendar тощо
 				</div>
 			</div>
@@ -69,11 +69,11 @@ const handleIcsExportAcademicYear = async () => {
 			</MiButton>
 		</div>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Поведінка</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
+		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Поведінка</h3>
+		<div class="rounded-r3 flex items-center justify-between border p-4">
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Синхронізація з URL</div>
-				<div class="text-muted-foreground text-xs">
+				<div class="text-fg-2 text-xs">
 					Зберігати вигляд, дату та розклад у адресному рядку для обміну посиланнями
 				</div>
 			</div>
@@ -88,11 +88,11 @@ const handleIcsExportAcademicYear = async () => {
 
 		<div
 			v-if="isAnalyticsConfigured"
-			class="mt-3 flex items-center justify-between rounded-lg border p-4"
+			class="rounded-r3 mt-3 flex items-center justify-between border p-4"
 		>
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Аналітика використання</div>
-				<div class="text-muted-foreground text-xs">
+				<div class="text-fg-2 text-xs">
 					Надсилати анонімні дані про використання для покращення застосунку
 				</div>
 			</div>
@@ -105,10 +105,10 @@ const handleIcsExportAcademicYear = async () => {
 			/>
 		</div>
 
-		<div class="mt-3 flex flex-col gap-2 rounded-lg border p-4">
+		<div class="rounded-r3 mt-3 flex flex-col gap-2 border p-4">
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Часовий пояс</div>
-				<div class="text-muted-foreground text-xs">
+				<div class="text-fg-2 text-xs">
 					Відображення часу подій та експорт .ics у вибраному часовому поясі
 				</div>
 			</div>
@@ -132,16 +132,16 @@ const handleIcsExportAcademicYear = async () => {
 					</MiDropdownItem>
 				</MiDropdownGroup>
 			</MiDropdown>
-			<p v-if="timezone !== TIMEZONE_LOCAL" class="text-muted-foreground text-xs">
+			<p v-if="timezone !== TIMEZONE_LOCAL" class="text-fg-2 text-xs">
 				Активний: {{ effectiveTimezone }}
 			</p>
 		</div>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Зовнішній вигляд</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
+		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Зовнішній вигляд</h3>
+		<div class="rounded-r3 flex items-center justify-between border p-4">
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Снігопад</div>
-				<div class="text-muted-foreground text-xs">Зимовий ефект падаючого снігу</div>
+				<div class="text-fg-2 text-xs">Зимовий ефект падаючого снігу</div>
 			</div>
 			<MiSwitch
 				v-model="isSnowEnabled"
@@ -152,13 +152,11 @@ const handleIcsExportAcademicYear = async () => {
 			/>
 		</div>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Довідка</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
+		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Довідка</h3>
+		<div class="rounded-r3 flex items-center justify-between border p-4">
 			<div class="flex flex-col gap-1">
 				<div class="text-sm font-medium">Гарячі клавіші</div>
-				<div class="text-muted-foreground text-xs">
-					Швидка навігація по календарю без миші
-				</div>
+				<div class="text-fg-2 text-xs">Швидка навігація по календарю без миші</div>
 			</div>
 			<MiButton size="sm" variant="outline" @click="openShortcuts">
 				<AppIcon name="lucide:keyboard" />

@@ -35,7 +35,7 @@ const { isPending, acceptConsent, declineConsent } = useConsent()
 						<!-- Text block -->
 						<div class="min-w-0 flex-1">
 							<p class="text-sm font-medium">Аналітика використання</p>
-							<p class="text-muted-foreground mt-0.5 text-xs leading-relaxed">
+							<p class="text-fg-2 mt-0.5 text-xs leading-relaxed">
 								Ми використовуємо Google Analytics, щоб розуміти, як користуються
 								застосунком. Жодної реклами, жодного продажу даних. Відмова не
 								впливає на роботу.

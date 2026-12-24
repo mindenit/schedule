@@ -78,7 +78,7 @@ const getTimelineStyle = computed(() => {
 })
 
 const getTimelineClasses = computed(() => {
-	const baseClasses = "border-primary pointer-events-none absolute z-50 border-t"
+	const baseClasses = "border-acc pointer-events-none absolute z-50 border-t"
 
 	if (!props.weekDays || props.weekDays.length === 0) {
 		return `${baseClasses} inset-x-0`
@@ -102,6 +102,6 @@ onMounted(() => {
 
 <template>
 	<div v-if="shouldShowTimeline" :class="getTimelineClasses" :style="getTimelineStyle">
-		<div class="bg-primary absolute -top-1.5 -left-1.5 size-3 rounded-full" />
+		<div class="bg-acc absolute -top-1.5 -left-1.5 size-3 rounded-full" />
 	</div>
 </template>

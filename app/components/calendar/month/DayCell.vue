@@ -44,10 +44,10 @@ const { trackEvent } = useAnalytics()
 // SSR serializer puts object keys first; client patchClass appends them after static.
 const dayClasses = computed(() =>
 	cn("flex size-6 items-center justify-center rounded-full text-xs font-medium", {
-		"text-muted-foreground/50": !props.cell.currentMonth && !props.isDateToday,
-		"text-muted-foreground": props.cell.currentMonth && !props.isDateToday,
-		"bg-primary": props.isDateToday && props.cell.currentMonth,
-		"bg-primary/40": props.isDateToday && !props.cell.currentMonth,
+		"text-fg-3": !props.cell.currentMonth && !props.isDateToday,
+		"text-fg-2": props.cell.currentMonth && !props.isDateToday,
+		"bg-acc text-acc-fg": props.isDateToday && props.cell.currentMonth,
+		"bg-acc/40 text-acc-fg": props.isDateToday && !props.cell.currentMonth,
 	})
 )
 
@@ -198,8 +198,8 @@ const badgeMap = computed(() => {
 				<span
 					v-if="totalEventsCount > 0"
 					:aria-label="`${totalEventsCount} ${pluralUk(totalEventsCount, 'заняття', 'заняття', 'занять')}`"
-					class="bg-primary flex size-5 items-center justify-center rounded-full text-xs
-						font-semibold"
+					class="bg-acc text-acc-fg flex size-5 items-center justify-center rounded-full
+						text-xs font-semibold"
 				>
 					{{ totalEventsCount }}
 				</span>

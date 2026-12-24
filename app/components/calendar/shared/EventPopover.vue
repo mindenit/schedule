@@ -72,60 +72,50 @@ const deleteLink = (linkId: string) => {
 <template>
 	<div class="space-y-3">
 		<div class="flex items-start gap-2.5">
-			<div class="mt-1 h-3 w-3 shrink-0 rounded-full shadow-sm" :class="eventTypeColor" />
+			<div class="shadow-el1 mt-1 h-3 w-3 shrink-0 rounded-full" :class="eventTypeColor" />
 			<div class="min-w-0 flex-1">
 				<h3 class="text-sm leading-tight font-semibold tracking-tight">
 					{{ event.subject.title }}
 				</h3>
 				<div class="mt-1 flex items-center gap-1.5">
-					<span class="text-muted-foreground text-xs font-medium">{{
-						event.subject.brief
-					}}</span>
-					<span class="text-muted-foreground">·</span>
-					<span class="text-muted-foreground text-xs">{{ eventTypeLabel }}</span>
+					<span class="text-fg-2 text-xs font-medium">{{ event.subject.brief }}</span>
+					<span class="text-fg-2">·</span>
+					<span class="text-fg-2 text-xs">{{ eventTypeLabel }}</span>
 				</div>
 			</div>
 		</div>
 
-		<div class="bg-muted/50 space-y-1.5 rounded-lg p-2.5 text-xs">
+		<div class="bg-fill-1 rounded-r3 space-y-1.5 p-2.5 text-xs">
 			<div class="flex items-center gap-2">
-				<AppIcon name="lucide:clock" size="3.5" class="text-muted-foreground shrink-0" />
+				<AppIcon name="lucide:clock" size="3.5" class="text-fg-2 shrink-0" />
 				<span class="font-medium">{{ formattedTimeRange }}</span>
-				<span class="text-muted-foreground">·</span>
-				<span class="text-muted-foreground">{{ pairNumber }}</span>
+				<span class="text-fg-2">·</span>
+				<span class="text-fg-2">{{ pairNumber }}</span>
 			</div>
 
 			<div class="flex items-center gap-2">
-				<AppIcon name="lucide:calendar" size="3.5" class="text-muted-foreground shrink-0" />
+				<AppIcon name="lucide:calendar" size="3.5" class="text-fg-2 shrink-0" />
 				<span>{{ formattedDate }}</span>
-				<span class="text-muted-foreground">·</span>
-				<span class="text-muted-foreground">{{ pairIndexText }}</span>
+				<span class="text-fg-2">·</span>
+				<span class="text-fg-2">{{ pairIndexText }}</span>
 			</div>
 		</div>
 
 		<div class="space-y-2 text-xs">
 			<div class="grid grid-cols-2 gap-3">
 				<div class="flex items-start gap-2">
-					<AppIcon
-						name="lucide:map-pin"
-						size="3.5"
-						class="text-muted-foreground mt-0.5 shrink-0"
-					/>
+					<AppIcon name="lucide:map-pin" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<div class="truncate font-medium">{{ auditoriumText }}</div>
-						<div class="text-muted-foreground text-[0.688rem]">Аудиторія</div>
+						<div class="text-fg-2 text-[0.688rem]">Аудиторія</div>
 					</div>
 				</div>
 
 				<div class="flex items-start gap-2">
-					<AppIcon
-						name="lucide:user"
-						size="3.5"
-						class="text-muted-foreground mt-0.5 shrink-0"
-					/>
+					<AppIcon name="lucide:user" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<div class="truncate">{{ teachersText }}</div>
-						<div class="text-muted-foreground text-[0.688rem]">
+						<div class="text-fg-2 text-[0.688rem]">
 							{{ event.teachers.length === 1 ? "Викладач" : "Викладачі" }}
 						</div>
 					</div>
@@ -133,14 +123,10 @@ const deleteLink = (linkId: string) => {
 			</div>
 
 			<div class="flex items-start gap-2">
-				<AppIcon
-					name="lucide:users"
-					size="3.5"
-					class="text-muted-foreground mt-0.5 shrink-0"
-				/>
+				<AppIcon name="lucide:users" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 				<div class="flex-1">
 					<div>{{ groupsText }}</div>
-					<div class="text-muted-foreground text-[0.688rem]">
+					<div class="text-fg-2 text-[0.688rem]">
 						{{ event.groups.length === 1 ? "Група" : "Групи" }}
 					</div>
 				</div>
@@ -168,13 +154,13 @@ const deleteLink = (linkId: string) => {
 				<div
 					v-for="link in eventLinks"
 					:key="link.id"
-					class="bg-muted/30 hover:bg-muted/50 group flex items-center justify-between
-						gap-2 rounded-md px-2 py-1.5 transition-colors"
+					class="bg-fill-1 hover:bg-fill-2 group rounded-r2 flex items-center
+						justify-between gap-2 px-2 py-1.5 transition-colors"
 				>
 					<a
 						:href="link.url"
 						target="_blank"
-						class="text-primary truncate text-xs font-medium hover:underline"
+						class="text-acc-text truncate text-xs font-medium hover:underline"
 						@click="trackEvent('link_opened')"
 					>
 						{{ link.name }}
@@ -193,7 +179,7 @@ const deleteLink = (linkId: string) => {
 							icon
 							size="sm"
 							variant="ghost"
-							class="text-destructive"
+							class="text-danger"
 							aria-label="Видалити посилання"
 							@click="deleteLink(link.id)"
 						>

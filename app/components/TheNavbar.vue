@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="bg-muted/50 flex w-full items-center gap-0.5 px-1 py-2 md:hidden [&_button]:size-8
+		class="bg-fill-1 flex w-full items-center gap-0.5 px-1 py-2 md:hidden [&_button]:size-8
 			[&_button_svg]:size-3.5"
 	>
 		<MiSheet side="left" title="Меню">

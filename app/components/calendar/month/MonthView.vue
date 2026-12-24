@@ -68,7 +68,7 @@ interface MonthPanel {
 	weeksCount: number
 }
 
-const FALLBACK_COLOR = "bg-muted text-muted-foreground"
+const FALLBACK_COLOR = "bg-fill-1 text-fg-2"
 
 // ---------------------------------------------------------------------------
 // Panel memo: key = "YYYY-M" + allEvents reference.
@@ -164,8 +164,8 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 				:key="day"
 				role="columnheader"
 				:aria-label="day"
-				class="bg-muted/50 text-muted-foreground flex items-center justify-center py-2
-					text-xs font-medium md:first:rounded-tl-2xl md:last:rounded-tr-2xl"
+				class="bg-fill-1 text-fg-2 flex items-center justify-center py-2 text-xs font-medium
+					md:first:rounded-tl-2xl md:last:rounded-tr-2xl"
 			>
 				{{ day }}
 			</div>

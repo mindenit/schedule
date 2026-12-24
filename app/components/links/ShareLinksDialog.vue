@@ -61,7 +61,7 @@ const handleClose = () => {
 		description="Створіть посилання для передачі іншим користувачам"
 	>
 		<div v-if="!sharableUrl" class="space-y-4">
-			<p class="text-muted-foreground text-sm">
+			<p class="text-fg-2 text-sm">
 				Буде створено посилання для {{ selectedLinkIds.length }}
 				{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
 			</p>
@@ -77,16 +77,16 @@ const handleClose = () => {
 		</div>
 
 		<div v-else class="space-y-4">
-			<div class="bg-muted space-y-2 rounded-lg p-3">
-				<p class="text-muted-foreground text-xs">Ваше посилання:</p>
+			<div class="bg-fill-1 rounded-r3 space-y-2 p-3">
+				<p class="text-fg-2 text-xs">Ваше посилання:</p>
 				<div class="flex items-center gap-2">
-					<code class="bg-background flex-1 rounded p-2 text-xs break-all">
+					<code class="bg-win rounded-r1 flex-1 p-2 text-xs break-all">
 						{{ sharableUrl }}
 					</code>
 					<MiButton
 						icon
 						variant="outline"
-						:class="{ 'bg-green-100': copied }"
+						:class="{ 'bg-ok-soft': copied }"
 						:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
 						@click="copyToClipboard"
 					>
@@ -95,7 +95,7 @@ const handleClose = () => {
 				</div>
 			</div>
 
-			<p class="text-muted-foreground text-xs">
+			<p class="text-fg-2 text-xs">
 				Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
 			</p>
 

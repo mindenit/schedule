@@ -72,7 +72,7 @@ async function handleRefetch(g: SyncRunGroup) {
 		<div class="flex flex-wrap items-center gap-2 border-b px-4 py-3">
 			<!-- Run selector -->
 			<div class="flex w-full items-center gap-2 sm:w-auto">
-				<p class="text-muted-foreground shrink-0 text-xs font-medium">Прогін:</p>
+				<p class="text-fg-2 shrink-0 text-xs font-medium">Прогін:</p>
 				<template v-if="runsPending">
 					<MiSkeleton animation="pulse" class="h-8 flex-1 sm:w-48" />
 				</template>
@@ -116,7 +116,7 @@ async function handleRefetch(g: SyncRunGroup) {
 				/>
 
 				<!-- Count -->
-				<p class="text-muted-foreground ml-auto shrink-0 text-xs">
+				<p class="text-fg-2 ml-auto shrink-0 text-xs">
 					{{ visibleGroups.length }} / {{ groups?.length ?? "…" }}
 				</p>
 			</div>
@@ -148,8 +148,8 @@ async function handleRefetch(g: SyncRunGroup) {
 		<!-- Column headers -->
 		<div
 			v-else
-			class="text-muted-foreground bg-muted/30 flex items-center gap-3 border-b px-4 py-1.5
-				text-[11px] font-medium"
+			class="text-fg-2 bg-fill-1 flex items-center gap-3 border-b px-4 py-1.5 text-[11px]
+				font-medium"
 		>
 			<span class="size-3.5 shrink-0" />
 			<span class="min-w-0 flex-1">Група</span>
@@ -170,7 +170,7 @@ async function handleRefetch(g: SyncRunGroup) {
 				<AppIcon
 					:name="g.status === 'success' ? 'ph:check-circle-fill' : 'ph:x-circle-fill'"
 					class="size-3.5 shrink-0"
-					:class="g.status === 'success' ? 'text-green-500' : 'text-destructive'"
+					:class="g.status === 'success' ? 'text-ok' : 'text-danger'"
 				/>
 
 				<!-- Group name -->
@@ -185,23 +185,19 @@ async function handleRefetch(g: SyncRunGroup) {
 				</span>
 
 				<!-- Updated at -->
-				<span class="text-muted-foreground w-24 shrink-0 text-right font-mono">
+				<span class="text-fg-2 w-24 shrink-0 text-right font-mono">
 					{{ fmtShort(g.finishedAt) }}
 				</span>
 
 				<!-- Error (failed groups only) -->
-				<span
-					v-if="g.error"
-					class="text-destructive max-w-[200px] truncate"
-					:title="g.error"
-				>
+				<span v-if="g.error" class="text-danger max-w-[200px] truncate" :title="g.error">
 					{{ g.error }}
 				</span>
 
 				<!-- Refetch -->
 				<button
-					class="text-muted-foreground hover:text-foreground flex size-6 shrink-0
-						items-center justify-center rounded transition-colors disabled:opacity-50"
+					class="text-fg-2 hover:text-fg-1 rounded-r1 flex size-6 shrink-0 items-center
+						justify-center transition-colors disabled:opacity-50"
 					:disabled="busyIds.has(g.groupId)"
 					:aria-label="`Перезапит групи ${groupLabel(g)}`"
 					:title="`Перезапит групи ${groupLabel(g)}`"

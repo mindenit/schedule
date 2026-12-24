@@ -51,16 +51,16 @@ const removeActiveSchedule = () => {
 				<AppIcon name="lucide:trash" />
 			</MiButton>
 		</template>
-		<div v-if="selectedSchedule" class="bg-muted rounded-lg p-4">
+		<div v-if="selectedSchedule" class="bg-fill-1 rounded-r3 p-4">
 			<div class="flex items-center gap-3">
 				<AppIcon
 					:name="getScheduleIcon(selectedSchedule.type)"
-					class="text-muted-foreground shrink-0"
+					class="text-fg-2 shrink-0"
 				/>
 
 				<div>
 					<p class="font-medium">{{ selectedSchedule.name }}</p>
-					<p class="text-muted-foreground text-sm">
+					<p class="text-fg-2 text-sm">
 						{{ getScheduleTypeLabel(selectedSchedule.type) }}
 					</p>
 				</div>
