@@ -284,7 +284,7 @@ watch(isOpen, (open) => {
 						() => {
 							filtersStore.clearAll()
 							trackEvent('filters_reset')
-							useSonner.info('Фільтри скинуто')
+							toast.info('Фільтри скинуто')
 						}
 					"
 				>

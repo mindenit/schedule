@@ -63,19 +63,19 @@ const handleImportLinks = (file: File) => {
 			const countBefore = totalLinkCount.value
 			const result = linksStore.importLinks(raw)
 			if (!result.success) {
-				useSonner.error("Помилка імпорту", {
+				toast.error("Помилка імпорту", {
 					description: result.error || "Не вдалося імпортувати посилання",
 				})
 			} else {
 				// Diff against pre-import count — works for both array and object backup formats.
 				const count = totalLinkCount.value - countBefore
 				trackEvent("links_imported", { count })
-				useSonner.success("Імпорт завершено", {
+				toast.success("Імпорт завершено", {
 					description: "Посилання успішно імпортовані",
 				})
 			}
 		} catch {
-			useSonner.error("Помилка імпорту", {
+			toast.error("Помилка імпорту", {
 				description: "Файл має неправильний формат",
 			})
 		}

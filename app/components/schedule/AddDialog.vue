@@ -204,11 +204,11 @@ const handleCardClick = (item: GenericScheduleItem) => {
 	scheduleStore.addSchedule(item)
 	trackEvent("schedule_added", { type: item.type })
 	if (alreadyExists) {
-		useSonner.info("Розклад вже збережено", {
+		toast.info("Розклад вже збережено", {
 			description: `«${item.name}» вже є у вашому списку — переключено на нього`,
 		})
 	} else {
-		useSonner.success("Розклад додано", {
+		toast.success("Розклад додано", {
 			description: `«${item.name}» збережено`,
 		})
 	}

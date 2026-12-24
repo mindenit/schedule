@@ -87,7 +87,7 @@ const overlayContent = computed(() => {
 					(err) => {
 						console.error('[Calendar] render error:', err)
 						trackEvent('app_error', { status: 0, source: 'calendar' })
-						useSonner.error('Помилка відображення', {
+						toast.error('Помилка відображення', {
 							description: err?.message || 'Не вдалося відрендерити календар',
 						})
 					}

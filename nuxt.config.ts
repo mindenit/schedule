@@ -30,11 +30,7 @@ export default defineNuxtConfig({
 		imports: [
 			{ from: "tailwind-variants", name: "tv" },
 			{ from: "tailwind-variants", name: "VariantProps", type: true },
-			{
-				from: "vue-sonner",
-				name: "toast",
-				as: "useSonner",
-			},
+			{ from: "@mindenit/ui-vue", name: "toast" },
 		],
 	},
 	runtimeConfig: {
@@ -80,7 +76,6 @@ export default defineNuxtConfig({
 		"@nuxt/fonts",
 		"@nuxtjs/seo",
 		"@yuta-inoue-ph/nuxt-vcalendar",
-		"vue-sonner/nuxt",
 		// @nuxt/hints installs PerformanceObservers and an overlay in the browser.
 		// Limit to dev so production builds do not carry the runtime overhead.
 		...(process.env.NODE_ENV !== "production" ? ["@nuxt/hints" as const] : []),

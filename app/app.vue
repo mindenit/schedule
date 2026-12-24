@@ -20,7 +20,7 @@ const { isSnowEnabled, isShortcutsOpen } = useAppShell()
 	<ClientOnly>
 		<SnowEffect v-if="isSnowEnabled" />
 	</ClientOnly>
-	<UiSonner />
+	<MiToaster :visible-toasts="5" :duration="3000" close-button />
 	<AppShortcutsDialog v-model:open="isShortcutsOpen" />
 	<ScheduleAddDialog />
 	<ConsentBanner />

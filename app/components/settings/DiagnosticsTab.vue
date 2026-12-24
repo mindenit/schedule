@@ -55,7 +55,7 @@ const toUnix = (date: Date) => Math.floor(date.getTime() / 1000)
 
 const copyAllSchedulesToClipboard = async () => {
 	if (allSchedules.value.length === 0) {
-		useSonner.warning("Немає даних для копіювання", {
+		toast.warning("Немає даних для копіювання", {
 			description: "Додайте розклади перед копіюванням",
 		})
 		return
@@ -114,11 +114,11 @@ const copyAllSchedulesToClipboard = async () => {
 			if (!ok) throw new Error("execCommand copy failed")
 		}
 		trackEvent("diagnostics_copied")
-		useSonner.success("Інформацію скопійовано", {
+		toast.success("Інформацію скопійовано", {
 			description: "Дані про розклад та часові мітки скопійовано у буфер обміну",
 		})
 	} catch {
-		useSonner.error("Помилка копіювання", {
+		toast.error("Помилка копіювання", {
 			description: "Не вдалося скопіювати дані у буфер обміну",
 		})
 	}

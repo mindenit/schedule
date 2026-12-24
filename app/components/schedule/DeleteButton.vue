@@ -25,7 +25,7 @@ const removeActiveSchedule = () => {
 			type: removed.type,
 			total_remaining: allSchedules.value.length,
 		})
-		useSonner.info("Розклад видалено", {
+		toast.info("Розклад видалено", {
 			description: `«${removed.name}» більше не відстежується`,
 		})
 	}

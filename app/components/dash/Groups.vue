@@ -51,14 +51,14 @@ async function handleRefetch(g: SyncRunGroup) {
 	try {
 		const result = await refetchGroup(g.groupId)
 		if (result?.ok) {
-			useSonner.success("Перезапит виконано", {
+			toast.success("Перезапит виконано", {
 				description: `${groupLabel(g)} — ${result.eventsCount} подій`,
 			})
 		} else {
-			useSonner.error("Перезапит не вдався", { description: result?.error ?? groupLabel(g) })
+			toast.error("Перезапит не вдався", { description: result?.error ?? groupLabel(g) })
 		}
 	} catch {
-		useSonner.error("Перезапит не вдався", { description: groupLabel(g) })
+		toast.error("Перезапит не вдався", { description: groupLabel(g) })
 	} finally {
 		busyIds.value.delete(g.groupId)
 		await queryClient.invalidateQueries({ queryKey: ["dash"] })

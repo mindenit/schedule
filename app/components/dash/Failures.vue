@@ -31,10 +31,10 @@ async function handleDismiss(f: FailedGroupEntry) {
 	try {
 		const result = await dismissFailure(f.runId, f.groupId)
 		if (result?.dismissed) {
-			useSonner.success("Приховано", { description: groupLabel(f) })
+			toast.success("Приховано", { description: groupLabel(f) })
 		}
 	} catch {
-		useSonner.error("Не вдалося приховати", {
+		toast.error("Не вдалося приховати", {
 			description: "Запис уже міг змінитися. Оновлюємо список.",
 		})
 	} finally {
@@ -49,14 +49,14 @@ async function handleRefetch(f: FailedGroupEntry) {
 	try {
 		const result = await refetchGroup(f.groupId)
 		if (result?.ok) {
-			useSonner.success("Перезапит виконано", {
+			toast.success("Перезапит виконано", {
 				description: `${groupLabel(f)} — ${result.eventsCount} подій`,
 			})
 		} else {
-			useSonner.error("Перезапит не вдався", { description: result?.error ?? groupLabel(f) })
+			toast.error("Перезапит не вдався", { description: result?.error ?? groupLabel(f) })
 		}
 	} catch {
-		useSonner.error("Перезапит не вдався", { description: groupLabel(f) })
+		toast.error("Перезапит не вдався", { description: groupLabel(f) })
 	} finally {
 		busyKeys.value.delete(key)
 		await queryClient.invalidateQueries({ queryKey: ["dash"] })

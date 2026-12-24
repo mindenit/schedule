@@ -42,7 +42,7 @@ const copyToClipboard = async () => {
 			copied.value = false
 		}, 2000)
 	} catch {
-		useSonner.error("Помилка", {
+		toast.error("Помилка", {
 			description: "Не вдалося скопіювати посилання у буфер обміну",
 		})
 	}

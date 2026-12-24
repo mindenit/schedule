@@ -18,7 +18,7 @@ const { trackEvent } = useAnalytics()
 function resetFilters() {
 	filtersStore.clearAll()
 	trackEvent("empty_state_filters_reset")
-	useSonner.info("Фільтри скинуто")
+	toast.info("Фільтри скинуто")
 }
 </script>
 

@@ -34,7 +34,7 @@ async function openShortcuts() {
 
 const handleIcsExportAcademicYear = async () => {
 	if (!selectedSchedule.value) {
-		useSonner.warning("Оберіть розклад", {
+		toast.warning("Оберіть розклад", {
 			description: "Спочатку оберіть групу, викладача або аудиторію",
 		})
 		return

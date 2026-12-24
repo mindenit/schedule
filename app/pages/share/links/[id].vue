@@ -54,7 +54,7 @@ const handleImport = () => {
 	linksStore.mergeBlobIntoLinks(sharableData.value.links)
 	accepted.value = true
 	trackEvent("links_share_accepted", { count: totalLinks.value })
-	useSonner.success("Успішно", { description: "Посилання імпортовано до вашого розпорядження" })
+	toast.success("Успішно", { description: "Посилання імпортовано до вашого розпорядження" })
 }
 </script>
 
