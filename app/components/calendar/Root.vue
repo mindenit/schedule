@@ -146,7 +146,7 @@ const overlayContent = computed(() => {
 				<AppEmptyState
 					v-if="overlayContent === 'no-schedule'"
 					variant="card"
-					icon="lucide:alert-circle"
+					icon="ph:warning-circle"
 					title="Розклад не обрано"
 					description="Оберіть або додайте розклад"
 					class="pointer-events-auto"
@@ -158,7 +158,7 @@ const overlayContent = computed(() => {
 							size="sm"
 							@click="isAddDialogOpen = true"
 						>
-							<AppIcon name="lucide:plus" />
+							<AppIcon name="ph:plus" />
 							Додати розклад
 						</MiButton>
 					</template>
@@ -173,7 +173,7 @@ const overlayContent = computed(() => {
 				<AppEmptyState
 					v-else-if="overlayContent === 'offline-no-data'"
 					variant="card"
-					icon="lucide:wifi-off"
+					icon="ph:wifi-slash"
 					title="Немає з'єднання"
 					description="Збережених даних для цього розкладу немає"
 					class="pointer-events-auto"

@@ -87,14 +87,14 @@ const deleteLink = (linkId: string) => {
 
 		<div class="bg-fill-1 rounded-r3 space-y-1.5 p-2.5 text-xs">
 			<div class="flex items-center gap-2">
-				<AppIcon name="lucide:clock" size="3.5" class="text-fg-2 shrink-0" />
+				<AppIcon name="ph:clock" size="3.5" class="text-fg-2 shrink-0" />
 				<span class="font-medium">{{ formattedTimeRange }}</span>
 				<span class="text-fg-2">·</span>
 				<span class="text-fg-2">{{ pairNumber }}</span>
 			</div>
 
 			<div class="flex items-center gap-2">
-				<AppIcon name="lucide:calendar" size="3.5" class="text-fg-2 shrink-0" />
+				<AppIcon name="ph:calendar-blank" size="3.5" class="text-fg-2 shrink-0" />
 				<span>{{ formattedDate }}</span>
 				<span class="text-fg-2">·</span>
 				<span class="text-fg-2">{{ pairIndexText }}</span>
@@ -104,7 +104,7 @@ const deleteLink = (linkId: string) => {
 		<div class="space-y-2 text-xs">
 			<div class="grid grid-cols-2 gap-3">
 				<div class="flex items-start gap-2">
-					<AppIcon name="lucide:map-pin" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
+					<AppIcon name="ph:map-pin" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<div class="truncate font-medium">{{ auditoriumText }}</div>
 						<div class="text-fg-2 text-[0.688rem]">Аудиторія</div>
@@ -112,7 +112,7 @@ const deleteLink = (linkId: string) => {
 				</div>
 
 				<div class="flex items-start gap-2">
-					<AppIcon name="lucide:user" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
+					<AppIcon name="ph:user" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<div class="truncate">{{ teachersText }}</div>
 						<div class="text-fg-2 text-[0.688rem]">
@@ -123,7 +123,7 @@ const deleteLink = (linkId: string) => {
 			</div>
 
 			<div class="flex items-start gap-2">
-				<AppIcon name="lucide:users" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
+				<AppIcon name="ph:users" size="3.5" class="text-fg-2 mt-0.5 shrink-0" />
 				<div class="flex-1">
 					<div>{{ groupsText }}</div>
 					<div class="text-fg-2 text-[0.688rem]">
@@ -137,7 +137,7 @@ const deleteLink = (linkId: string) => {
 		<div class="border-t pt-3">
 			<div class="mb-2 flex items-center justify-between">
 				<h4 class="flex items-center gap-1.5 text-xs font-semibold">
-					<AppIcon name="lucide:link" size="3.5" />
+					<AppIcon name="ph:link" size="3.5" />
 					Посилання
 				</h4>
 				<MiButton
@@ -147,7 +147,7 @@ const deleteLink = (linkId: string) => {
 					aria-label="Додати посилання"
 					@click="addLink"
 				>
-					<AppIcon name="lucide:plus" size="3.5" />
+					<AppIcon name="ph:plus" size="3.5" />
 				</MiButton>
 			</div>
 			<div v-if="eventLinks.length" class="max-h-35 space-y-1 overflow-auto">
@@ -173,7 +173,7 @@ const deleteLink = (linkId: string) => {
 							aria-label="Редагувати посилання"
 							@click="editLink(link)"
 						>
-							<AppIcon name="lucide:pencil" size="xs" />
+							<AppIcon name="ph:pencil-simple" size="xs" />
 						</MiButton>
 						<MiButton
 							icon
@@ -183,7 +183,7 @@ const deleteLink = (linkId: string) => {
 							aria-label="Видалити посилання"
 							@click="deleteLink(link.id)"
 						>
-							<AppIcon name="lucide:trash" size="xs" />
+							<AppIcon name="ph:trash" size="xs" />
 						</MiButton>
 					</div>
 				</div>

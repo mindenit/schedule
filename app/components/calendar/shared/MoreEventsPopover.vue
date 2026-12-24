@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 							transition-colors"
 						@click="collapseEvent"
 					>
-						<AppIcon name="lucide:chevron-left" size="3.5" />
+						<AppIcon name="ph:caret-left" size="3.5" />
 						Назад
 					</button>
 					<BigCalendarEventPopover :event="expandedEvent" />
@@ -141,11 +141,7 @@ onBeforeUnmount(() => {
 									{{ getEventTimeRange(event) }}
 								</p>
 							</div>
-							<AppIcon
-								name="lucide:chevron-right"
-								size="3.5"
-								class="text-fg-2 shrink-0"
-							/>
+							<AppIcon name="ph:caret-right" size="3.5" class="text-fg-2 shrink-0" />
 						</button>
 					</div>
 				</motion.div>

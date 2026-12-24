@@ -114,7 +114,7 @@ const handleMainImport = (event: Event) => {
 				variant="outline"
 				@click="showShareDialog = true"
 			>
-				<AppIcon name="lucide:share-2" />
+				<AppIcon name="ph:share-network" />
 				Поділитися ({{ selectedLinkIds.length }})
 			</MiButton>
 			<MiButton
@@ -136,7 +136,7 @@ const handleMainImport = (event: Event) => {
 					}
 				"
 			>
-				<AppIcon name="lucide:download" />
+				<AppIcon name="ph:download-simple" />
 				{{
 					selectedLinkIds.length > 0
 						? `Експортувати (${selectedLinkIds.length})`
@@ -144,7 +144,7 @@ const handleMainImport = (event: Event) => {
 				}}
 			</MiButton>
 			<MiButton size="sm" variant="outline" @click="triggerImport">
-				<AppIcon name="lucide:upload" />
+				<AppIcon name="ph:upload-simple" />
 				Імпортувати
 			</MiButton>
 		</div>

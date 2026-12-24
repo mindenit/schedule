@@ -19,7 +19,7 @@ function onOpenChange(open: boolean) {
 	>
 		<template #trigger>
 			<MiButton icon variant="ghost" aria-label="Налаштування">
-				<AppIcon name="lucide:settings" />
+				<AppIcon name="ph:gear" />
 			</MiButton>
 		</template>
 		<SettingsMainView />

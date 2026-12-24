@@ -71,7 +71,7 @@ const handleClose = () => {
 				:disabled="isLoading || selectedLinkIds.length === 0"
 				@click="handleCreateLink"
 			>
-				<AppIcon name="lucide:share-2" />
+				<AppIcon name="ph:share-network" />
 				Створити посилання для поділу
 			</MiButton>
 		</div>
@@ -90,7 +90,7 @@ const handleClose = () => {
 						:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
 						@click="copyToClipboard"
 					>
-						<AppIcon :name="copied ? 'lucide:check' : 'lucide:copy'" />
+						<AppIcon :name="copied ? 'ph:check' : 'ph:copy'" />
 					</MiButton>
 				</div>
 			</div>

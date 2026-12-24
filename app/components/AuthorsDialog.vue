@@ -6,7 +6,7 @@ import { AUTHORS } from "~/constants"
 	<MiDialog title="Про авторів" description="Інформація про розробників цього застосунку">
 		<template #trigger>
 			<MiButton variant="ghost" size="sm" block class="justify-start">
-				<AppIcon name="lucide:info" />
+				<AppIcon name="ph:info" />
 				Про авторів
 			</MiButton>
 		</template>
@@ -56,7 +56,7 @@ import { AUTHORS } from "~/constants"
 
 		<template #footer>
 			<div class="text-fg-2 flex w-full items-center justify-center gap-2 text-sm">
-				<AppIcon name="lucide:heart" class="text-danger" />
+				<AppIcon name="ph:heart" class="text-danger" />
 				Зроблено з любов'ю
 			</div>
 		</template>

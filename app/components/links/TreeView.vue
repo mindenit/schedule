@@ -192,7 +192,7 @@ defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
 								)
 							"
 						>
-							<AppIcon name="lucide:pencil" />
+							<AppIcon name="ph:pencil-simple" />
 						</MiButton>
 						<MiButton
 							v-if="onDeleteLink"
@@ -203,7 +203,7 @@ defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
 							:aria-label="`Видалити посилання ${node.label}`"
 							@click.stop="onDeleteLink(node.id, node.subjectId, node.eventType)"
 						>
-							<AppIcon name="lucide:trash" />
+							<AppIcon name="ph:trash" />
 						</MiButton>
 					</span>
 				</template>

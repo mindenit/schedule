@@ -116,7 +116,7 @@ export default defineNuxtConfig({
 		serverBundle: false,
 		clientBundle: {
 			// Scan .ts too — SCHEDULE_ICONS in app/constants/schedule.ts has
-			// lucide:building and lucide:user-check as string literals.
+			// ph:buildings and ph:chalkboard-teacher as string literals.
 			scan: { globInclude: ["app/**/*.{vue,ts}"] },
 		},
 	},

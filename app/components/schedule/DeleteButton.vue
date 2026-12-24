@@ -48,7 +48,7 @@ const removeActiveSchedule = () => {
 				:disabled="!hasActiveSchedule"
 				aria-label="Видалити розклад"
 			>
-				<AppIcon name="lucide:trash" />
+				<AppIcon name="ph:trash" />
 			</MiButton>
 		</template>
 		<div v-if="selectedSchedule" class="bg-fill-1 rounded-r3 p-4">

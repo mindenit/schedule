@@ -50,7 +50,7 @@ function dismiss() {
 			tone="warn"
 			:heading="selectedSchedule?.name"
 		>
-			<template #icon><AppIcon name="lucide:link" /></template>
+			<template #icon><AppIcon name="ph:link" /></template>
 			Відкрито за посиланням — не збережено до вашого списку
 			<template #actions>
 				<MiButton size="sm" variant="ghost" @click="dismiss">Не зберігати</MiButton>
@@ -64,7 +64,7 @@ function dismiss() {
 			class="bg-warn-soft flex items-center gap-3 px-4 py-2 text-sm"
 			role="status"
 		>
-			<AppIcon name="lucide:link" class="text-fg-2 shrink-0" aria-hidden="true" />
+			<AppIcon name="ph:link" class="text-fg-2 shrink-0" aria-hidden="true" />
 			<span class="min-w-0 flex-1 leading-tight">
 				<strong class="text-fg-1 block truncate">{{ selectedSchedule?.name }}</strong>
 				<span class="text-fg-2 text-xs">не збережено до списку</span>
@@ -78,7 +78,7 @@ function dismiss() {
 				aria-label="Закрити"
 				@click="dismiss"
 			>
-				<AppIcon name="lucide:x" size="3.5" aria-hidden="true" />
+				<AppIcon name="ph:x" size="3.5" aria-hidden="true" />
 			</MiButton>
 		</div>
 	</Transition>

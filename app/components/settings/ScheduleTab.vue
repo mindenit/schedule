@@ -64,7 +64,7 @@ const handleIcsExportAcademicYear = async () => {
 				:disabled="isLoading"
 				@click="handleIcsExportAcademicYear"
 			>
-				<AppIcon name="lucide:calendar-arrow-down" />
+				<AppIcon name="ph:download-simple" />
 				Експорт
 			</MiButton>
 		</div>
@@ -159,7 +159,7 @@ const handleIcsExportAcademicYear = async () => {
 				<div class="text-fg-2 text-xs">Швидка навігація по календарю без миші</div>
 			</div>
 			<MiButton size="sm" variant="outline" @click="openShortcuts">
-				<AppIcon name="lucide:keyboard" />
+				<AppIcon name="ph:keyboard" />
 				Переглянути
 			</MiButton>
 		</div>

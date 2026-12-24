@@ -6,7 +6,7 @@
 		<div class="flex items-center justify-center gap-4">
 			<div class="flex items-center gap-3">
 				<div class="bg-acc-hover flex h-6 w-6 items-center justify-center rounded-full">
-					<AppIcon name="lucide:briefcase" size="xs" />
+					<AppIcon name="ph:briefcase" size="xs" />
 				</div>
 
 				<span class="text-sm font-medium"> Шукаємо людей в команду </span>
@@ -19,7 +19,7 @@
 				size="sm"
 			>
 				Долучитися
-				<AppIcon name="lucide:arrow-right" size="xs" />
+				<AppIcon name="ph:arrow-right" size="xs" />
 			</MiButton>
 		</div>
 	</div>

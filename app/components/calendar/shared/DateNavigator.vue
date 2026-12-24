@@ -46,13 +46,13 @@ function handleNext() {
 
 		<div class="flex shrink-0 items-center gap-0.5 md:gap-1">
 			<MiButton variant="outline" icon aria-label="Попередній" @click="handlePrevious">
-				<AppIcon name="lucide:chevron-left" />
+				<AppIcon name="ph:caret-left" />
 			</MiButton>
 
 			<BigCalendarTodayButton />
 
 			<MiButton variant="outline" icon aria-label="Наступний" @click="handleNext">
-				<AppIcon name="lucide:chevron-right" />
+				<AppIcon name="ph:caret-right" />
 			</MiButton>
 		</div>
 	</div>

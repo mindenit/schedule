@@ -15,7 +15,7 @@ function handleClick() {
 
 <template>
 	<MiButton variant="outline" icon class="md:hidden" aria-label="Сьогодні" @click="handleClick">
-		<AppIcon name="lucide:calendar-days" />
+		<AppIcon name="ph:calendar-dots" />
 	</MiButton>
 
 	<MiButton variant="outline" class="max-md:hidden" @click="handleClick"> Сьогодні </MiButton>

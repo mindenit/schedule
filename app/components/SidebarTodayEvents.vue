@@ -69,7 +69,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 						aria-label="Попередній день"
 						@click="previewDate = subDays(previewDate, 1)"
 					>
-						<AppIcon name="lucide:chevron-left" size="xs" />
+						<AppIcon name="ph:caret-left" size="xs" />
 					</MiButton>
 					<MiButton
 						v-if="!isPreviewToday"
@@ -79,7 +79,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 						aria-label="Сьогодні"
 						@click="previewDate = new Date()"
 					>
-						<AppIcon name="lucide:rotate-ccw" size="xs" />
+						<AppIcon name="ph:arrow-counter-clockwise" size="xs" />
 					</MiButton>
 					<MiButton
 						icon
@@ -88,7 +88,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 						aria-label="Наступний день"
 						@click="previewDate = addDays(previewDate, 1)"
 					>
-						<AppIcon name="lucide:chevron-right" size="xs" />
+						<AppIcon name="ph:caret-right" size="xs" />
 					</MiButton>
 				</template>
 			</div>
@@ -154,7 +154,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 						>
 							<AppEmptyState
 								variant="sidebar"
-								icon="lucide:smile"
+								icon="ph:smiley"
 								title="Пар на сьогодні немає"
 							/>
 						</motion.div>
@@ -170,7 +170,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 						>
 							<AppEmptyState
 								variant="sidebar"
-								icon="lucide:calendar-plus"
+								icon="ph:calendar-plus"
 								title="Оберіть розклад для перегляду пар"
 							/>
 						</motion.div>

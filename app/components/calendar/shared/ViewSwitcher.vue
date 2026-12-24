@@ -29,7 +29,7 @@ function updateView(newView: unknown) {
 	<MiMenu v-if="props.variant === 'iconOnly'">
 		<MiMenuTrigger>
 			<MiButton variant="ghost" icon :aria-label="`Вид: ${viewLabel}`">
-				<AppIcon name="lucide:layout-grid" />
+				<AppIcon name="ph:squares-four" />
 			</MiButton>
 		</MiMenuTrigger>
 		<MiMenuContent align="end" class="min-w-40">

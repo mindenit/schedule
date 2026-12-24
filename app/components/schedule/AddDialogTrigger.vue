@@ -15,7 +15,7 @@ const isDialogOpen = useState(DIALOG_KEYS.scheduleAdd, () => false)
 		class="min-w-0 flex-1"
 		@click="isDialogOpen = true"
 	>
-		<AppIcon name="lucide:plus" /> Додати розклад
+		<AppIcon name="ph:plus" /> Додати розклад
 	</MiButton>
 
 	<MiButton
@@ -26,6 +26,6 @@ const isDialogOpen = useState(DIALOG_KEYS.scheduleAdd, () => false)
 		aria-label="Додати розклад"
 		@click="isDialogOpen = true"
 	>
-		<AppIcon name="lucide:plus" size="lg" />
+		<AppIcon name="ph:plus" size="lg" />
 	</MiButton>
 </template>

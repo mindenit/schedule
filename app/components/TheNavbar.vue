@@ -6,7 +6,7 @@
 		<MiSheet side="left" title="Меню">
 			<template #trigger>
 				<MiButton variant="ghost" icon class="shrink-0" aria-label="Відкрити меню">
-					<AppIcon name="lucide:menu" />
+					<AppIcon name="ph:list" />
 				</MiButton>
 			</template>
 			<TheSidebar :show-add-dialog="false" />

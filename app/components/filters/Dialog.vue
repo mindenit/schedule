@@ -133,7 +133,7 @@ function resetFilters() {
 		>
 			<template #trigger>
 				<MiButton :variant="props.variant ?? 'primary'" icon aria-label="Фільтри">
-					<AppIcon name="lucide:filter" />
+					<AppIcon name="ph:funnel" />
 				</MiButton>
 			</template>
 
@@ -234,11 +234,11 @@ function resetFilters() {
 
 			<template v-if="selectedSchedule" #footer="{ close }">
 				<MiButton variant="outline" @click="resetFilters">
-					<AppIcon name="lucide:rotate-ccw" />
+					<AppIcon name="ph:arrow-counter-clockwise" />
 					Скинути
 				</MiButton>
 				<MiButton variant="primary" @click="close">
-					<AppIcon name="lucide:check" />
+					<AppIcon name="ph:check" />
 					Зберегти
 				</MiButton>
 			</template>

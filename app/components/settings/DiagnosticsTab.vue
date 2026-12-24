@@ -218,7 +218,7 @@ const copyAllSchedulesToClipboard = async () => {
 				:disabled="allSchedules.length === 0"
 				@click="copyAllSchedulesToClipboard"
 			>
-				<AppIcon name="lucide:copy" />
+				<AppIcon name="ph:copy" />
 				Скопіювати для звіту
 			</MiButton>
 		</div>

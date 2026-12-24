@@ -72,27 +72,27 @@ const handleImport = () => {
 
 		<!-- Generic error -->
 		<div v-else-if="error" class="py-16 text-center">
-			<AppIcon name="lucide:alert-circle" class="text-danger mx-auto mb-3" size="lg" />
+			<AppIcon name="ph:warning-circle" class="text-danger mx-auto mb-3" size="lg" />
 			<h2 class="text-danger font-semibold">Помилка</h2>
 			<p class="text-fg-2 mt-1 text-sm">{{ error }}</p>
 		</div>
 
 		<!-- Expired / not found -->
 		<div v-else-if="expired" class="py-16 text-center">
-			<AppIcon name="lucide:link-2-off" class="text-fg-2 mx-auto mb-3" size="lg" />
+			<AppIcon name="ph:link-break" class="text-fg-2 mx-auto mb-3" size="lg" />
 			<h2 class="font-semibold">Посилання недоступне</h2>
 			<p class="text-fg-2 mt-1 text-sm">
 				Термін дії цього посилання закінчився або воно не існує.
 			</p>
 			<MiButton :as="NuxtLink" to="/" class="mt-6" variant="outline" size="sm">
-				<AppIcon name="lucide:arrow-left" />
+				<AppIcon name="ph:arrow-left" />
 				На головну
 			</MiButton>
 		</div>
 
 		<!-- Success -->
 		<div v-else-if="accepted" class="py-16 text-center">
-			<AppIcon name="lucide:check-circle-2" class="text-ok mx-auto mb-3" size="lg" />
+			<AppIcon name="ph:check-circle" class="text-ok mx-auto mb-3" size="lg" />
 			<h2 class="font-semibold">Імпорт завершено</h2>
 			<p class="text-fg-2 mt-1 text-sm">
 				{{ totalLinks }}
@@ -100,7 +100,7 @@ const handleImport = () => {
 				розпорядження
 			</p>
 			<MiButton :as="NuxtLink" to="/" variant="primary" class="mt-6" size="sm">
-				<AppIcon name="lucide:arrow-left" />
+				<AppIcon name="ph:arrow-left" />
 				На головну
 			</MiButton>
 		</div>
@@ -166,7 +166,7 @@ const handleImport = () => {
 										icon
 										:aria-label="`Відкрити ${link.name}`"
 									>
-										<AppIcon name="lucide:external-link" />
+										<AppIcon name="ph:arrow-square-out" />
 									</MiButton>
 								</div>
 							</div>
@@ -177,7 +177,7 @@ const handleImport = () => {
 
 			<div class="flex gap-2">
 				<MiButton variant="primary" :disabled="isLoading" @click="handleImport">
-					<AppIcon name="lucide:download" />
+					<AppIcon name="ph:download-simple" />
 					Імпортувати
 				</MiButton>
 				<MiButton :as="NuxtLink" to="/" variant="ghost">Скасувати</MiButton>
