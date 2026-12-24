@@ -99,7 +99,7 @@ async function handleRefetch(f: FailedGroupEntry) {
 								{{ groupLabel(f) }}
 							</span>
 						</div>
-						<div class="text-fg-2 flex shrink-0 items-center gap-3 text-xs">
+						<div class="text-fg-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
 							<span
 								>Прогін <span class="font-mono">#{{ f.runId }}</span></span
 							>
