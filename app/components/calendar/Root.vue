@@ -143,26 +143,27 @@ const overlayContent = computed(() => {
 				class="bg-win/70 pointer-events-none absolute inset-0 flex items-center
 					justify-center backdrop-blur-sm"
 			>
-				<AppEmptyState
+				<MiCard
 					v-if="overlayContent === 'no-schedule'"
-					variant="card"
-					icon="ph:warning-circle"
-					title="Розклад не обрано"
-					description="Оберіть або додайте розклад"
-					class="pointer-events-auto"
+					flush
+					class="shadow-el2 pointer-events-auto mx-4"
 				>
-					<template #actions>
-						<MiButton
-							variant="primary"
-							class="max-md:hidden"
-							size="sm"
-							@click="isAddDialogOpen = true"
-						>
-							<AppIcon name="ph:plus" />
-							Додати розклад
-						</MiButton>
-					</template>
-				</AppEmptyState>
+					<MiEmptyState heading="Розклад не обрано" :heading-level="2">
+						<template #icon><AppIcon name="ph:warning-circle" size="xl" /></template>
+						Оберіть або додайте розклад
+						<template #actions>
+							<MiButton
+								variant="primary"
+								class="max-md:hidden"
+								size="sm"
+								@click="isAddDialogOpen = true"
+							>
+								<AppIcon name="ph:plus" />
+								Додати розклад
+							</MiButton>
+						</template>
+					</MiEmptyState>
+				</MiCard>
 
 				<MiSpinner
 					v-else-if="overlayContent === 'loading'"
@@ -170,14 +171,16 @@ const overlayContent = computed(() => {
 					label="Завантаження розкладу"
 				/>
 
-				<AppEmptyState
+				<MiCard
 					v-else-if="overlayContent === 'offline-no-data'"
-					variant="card"
-					icon="ph:wifi-slash"
-					title="Немає з'єднання"
-					description="Збережених даних для цього розкладу немає"
-					class="pointer-events-auto"
-				/>
+					flush
+					class="shadow-el2 pointer-events-auto mx-4"
+				>
+					<MiEmptyState heading="Немає з'єднання" :heading-level="2">
+						<template #icon><AppIcon name="ph:wifi-slash" size="xl" /></template>
+						Збережених даних для цього розкладу немає
+					</MiEmptyState>
+				</MiCard>
 
 				<MiAlert
 					v-else-if="overlayContent === 'error'"

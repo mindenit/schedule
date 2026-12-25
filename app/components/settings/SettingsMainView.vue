@@ -8,11 +8,12 @@ watch(tab, (value) =>
 </script>
 
 <template>
-	<MiTabs v-model="tab" variant="segmented">
+	<MiTabs v-model="tab" variant="segmented" block>
+		<!-- flex-auto: equal thirds cut the longest label on phones, though all three fit. -->
 		<MiTabsList aria-label="Розділи налаштувань">
-			<MiTabsTab value="schedule">Загальні</MiTabsTab>
-			<MiTabsTab value="links">Посилання</MiTabsTab>
-			<MiTabsTab value="bug">Діагностика</MiTabsTab>
+			<MiTabsTab value="schedule" class="max-sm:flex-auto">Загальні</MiTabsTab>
+			<MiTabsTab value="links" class="max-sm:flex-auto">Посилання</MiTabsTab>
+			<MiTabsTab value="bug" class="max-sm:flex-auto">Діагностика</MiTabsTab>
 		</MiTabsList>
 
 		<!-- MiTabs keeps every panel mounted; v-if mounts only the open one. -->

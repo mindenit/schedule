@@ -49,119 +49,138 @@ const handleIcsExportAcademicYear = async () => {
 </script>
 
 <template>
-	<div>
-		<h3 class="text-fg-2 mb-2 text-sm font-medium">Експорт розкладу</h3>
-		<div class="rounded-r3 flex items-center justify-between border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Навчальний рік</div>
-				<div class="text-fg-2 text-xs">
-					Завантажте розклад у форматі .ics для Google Календар, Apple Calendar тощо
-				</div>
-			</div>
-			<MiButton
-				variant="primary"
-				size="sm"
-				:disabled="isLoading"
-				@click="handleIcsExportAcademicYear"
-			>
-				<AppIcon name="ph:download-simple" />
-				Експорт
-			</MiButton>
-		</div>
+	<div class="space-y-6">
+		<MiSection heading="Експорт розкладу" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Навчальний рік</span>
+						<span class="mi-list__sub">
+							Завантажте розклад у форматі .ics для Google Календар, Apple Calendar
+							тощо
+						</span>
+					</span>
+					<MiButton
+						variant="primary"
+						size="sm"
+						:loading="isLoading"
+						@click="handleIcsExportAcademicYear"
+					>
+						<AppIcon name="ph:download-simple" />
+						Експорт
+					</MiButton>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Поведінка</h3>
-		<div class="rounded-r3 flex items-center justify-between border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Синхронізація з URL</div>
-				<div class="text-fg-2 text-xs">
-					Зберігати вигляд, дату та розклад у адресному рядку для обміну посиланнями
-				</div>
-			</div>
-			<MiSwitch
-				v-model="isUrlSyncEnabled"
-				aria-label="Синхронізація з URL"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'url_sync', value: $event })
-				"
-			/>
-		</div>
+		<MiSection heading="Поведінка" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Синхронізація з URL</span>
+						<span class="mi-list__sub">
+							Зберігати вигляд, дату та розклад у адресному рядку для обміну
+							посиланнями
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isUrlSyncEnabled"
+						aria-label="Синхронізація з URL"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'url_sync', value: $event })
+						"
+					/>
+				</MiListRow>
 
-		<div
-			v-if="isAnalyticsConfigured"
-			class="rounded-r3 mt-3 flex items-center justify-between border p-4"
-		>
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Аналітика використання</div>
-				<div class="text-fg-2 text-xs">
-					Надсилати анонімні дані про використання для покращення застосунку
-				</div>
-			</div>
-			<MiSwitch
-				v-model="isAnalyticsEnabled"
-				aria-label="Аналітика використання"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'analytics', value: $event })
-				"
-			/>
-		</div>
+				<MiListRow v-if="isAnalyticsConfigured" as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Аналітика використання</span>
+						<span class="mi-list__sub">
+							Надсилати анонімні дані про використання для покращення застосунку
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isAnalyticsEnabled"
+						aria-label="Аналітика використання"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'analytics', value: $event })
+						"
+					/>
+				</MiListRow>
 
-		<div class="rounded-r3 mt-3 flex flex-col gap-2 border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Часовий пояс</div>
-				<div class="text-fg-2 text-xs">
-					Відображення часу подій та експорт .ics у вибраному часовому поясі
-				</div>
-			</div>
-			<MiDropdown
-				v-model="timezone"
-				aria-label="Часовий пояс"
-				placeholder="Оберіть часовий пояс..."
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'timezone', value: $event as string })
-				"
-			>
-				<MiDropdownItem :value="TIMEZONE_LOCAL">Локальний (браузер)</MiDropdownItem>
-				<MiDropdownGroup
-					v-for="group in CURATED_TIMEZONES"
-					:key="group.group"
-					:label="group.group"
-				>
-					<MiDropdownItem v-for="zone in group.zones" :key="zone.iana" :value="zone.iana">
-						{{ zone.label }}
-						<template #tail>{{ getUtcOffsetLabel(zone.iana) }}</template>
-					</MiDropdownItem>
-				</MiDropdownGroup>
-			</MiDropdown>
-			<p v-if="timezone !== TIMEZONE_LOCAL" class="text-fg-2 text-xs">
-				Активний: {{ effectiveTimezone }}
-			</p>
-		</div>
+				<MiListRow wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Часовий пояс</span>
+						<span class="mi-list__sub">
+							Відображення часу подій та експорт .ics у вибраному часовому поясі
+						</span>
+					</span>
+					<MiDropdown
+						v-model="timezone"
+						class="mi-list__full"
+						aria-label="Часовий пояс"
+						placeholder="Оберіть часовий пояс..."
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'timezone',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem :value="TIMEZONE_LOCAL">Локальний (браузер)</MiDropdownItem>
+						<MiDropdownGroup
+							v-for="group in CURATED_TIMEZONES"
+							:key="group.group"
+							:label="group.group"
+						>
+							<MiDropdownItem
+								v-for="zone in group.zones"
+								:key="zone.iana"
+								:value="zone.iana"
+							>
+								{{ zone.label }}
+								<template #tail>{{ getUtcOffsetLabel(zone.iana) }}</template>
+							</MiDropdownItem>
+						</MiDropdownGroup>
+					</MiDropdown>
+					<span v-if="timezone !== TIMEZONE_LOCAL" class="mi-list__sub mi-list__full">
+						Активний: {{ effectiveTimezone }}
+					</span>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Зовнішній вигляд</h3>
-		<div class="rounded-r3 flex items-center justify-between border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Снігопад</div>
-				<div class="text-fg-2 text-xs">Зимовий ефект падаючого снігу</div>
-			</div>
-			<MiSwitch
-				v-model="isSnowEnabled"
-				aria-label="Снігопад"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'snow', value: $event })
-				"
-			/>
-		</div>
+		<MiSection heading="Зовнішній вигляд" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Снігопад</span>
+						<span class="mi-list__sub">Зимовий ефект падаючого снігу</span>
+					</span>
+					<MiSwitch
+						v-model="isSnowEnabled"
+						aria-label="Снігопад"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'snow', value: $event })
+						"
+					/>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-		<h3 class="text-fg-2 mt-6 mb-2 text-sm font-medium">Довідка</h3>
-		<div class="rounded-r3 flex items-center justify-between border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Гарячі клавіші</div>
-				<div class="text-fg-2 text-xs">Швидка навігація по календарю без миші</div>
-			</div>
-			<MiButton size="sm" variant="outline" @click="openShortcuts">
-				<AppIcon name="ph:keyboard" />
-				Переглянути
-			</MiButton>
-		</div>
+		<MiSection heading="Довідка" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Гарячі клавіші</span>
+						<span class="mi-list__sub">Швидка навігація по календарю без миші</span>
+					</span>
+					<MiButton size="sm" variant="outline" @click="openShortcuts">
+						<AppIcon name="ph:keyboard" />
+						Переглянути
+					</MiButton>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 	</div>
 </template>

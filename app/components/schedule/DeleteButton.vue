@@ -9,14 +9,6 @@ const { trackEvent } = useAnalytics()
 // Wait for the store to hydrate from localStorage before enabling the button.
 const hasActiveSchedule = computed(() => isInitialized.value && !!selectedSchedule.value)
 
-// Move focus to the Delete button when the dialog opens so Enter confirms deletion.
-// MiAlertDialog focuses Cancel in the same event, hence the tick.
-const onOpenAutoFocus = async (e: Event) => {
-	const panel = e.target as HTMLElement
-	await nextTick()
-	panel.querySelector<HTMLElement>(".mi-btn--danger")?.focus()
-}
-
 const removeActiveSchedule = () => {
 	if (selectedSchedule.value) {
 		const removed = selectedSchedule.value
@@ -38,18 +30,29 @@ const removeActiveSchedule = () => {
 		description="Ви впевнені, що хочете видалити цей розклад зі збережених?"
 		confirm-label="Видалити"
 		destructive
-		@open-auto-focus="onOpenAutoFocus"
+		initial-focus="confirm"
 		@confirm="removeActiveSchedule"
 	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:warning" class="text-danger" />
+				Видалити розклад
+			</span>
+		</template>
+
 		<template #trigger>
-			<MiButton
-				icon
-				variant="danger"
-				:disabled="!hasActiveSchedule"
-				aria-label="Видалити розклад"
+			<MiTooltip
+				><MiTooltipTrigger>
+					<MiButton
+						icon
+						variant="danger"
+						:disabled="!hasActiveSchedule"
+						aria-label="Видалити розклад"
+					>
+						<AppIcon name="ph:trash" />
+					</MiButton> </MiTooltipTrigger
+				><MiTooltipContent>Видалити розклад</MiTooltipContent></MiTooltip
 			>
-				<AppIcon name="ph:trash" />
-			</MiButton>
 		</template>
 		<div v-if="selectedSchedule" class="bg-fill-1 rounded-r3 p-4">
 			<div class="flex items-center gap-3">

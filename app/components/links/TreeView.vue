@@ -124,11 +124,9 @@ defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
 </script>
 
 <template>
-	<AppEmptyState
-		v-if="isEmpty"
-		title="Немає збережених посилань"
-		description="Додайте посилання до занять через календар"
-	/>
+	<MiEmptyState v-if="isEmpty" heading="Немає збережених посилань">
+		Додайте посилання до занять через календар
+	</MiEmptyState>
 
 	<MiTree
 		v-else
@@ -177,34 +175,46 @@ defineExpose({ selectAll, clearSelection, allSelected, isEmpty })
 								{{ node.url }}
 							</a>
 						</span>
-						<MiButton
-							v-if="onEditLink"
-							icon
-							size="sm"
-							variant="ghost"
-							:aria-label="`Редагувати посилання ${node.label}`"
-							@click.stop="
-								onEditLink(
-									{ id: node.id, name: node.label, url: node.url },
-									node.subjectId,
-									node.eventType,
-									node.subject
-								)
-							"
-						>
-							<AppIcon name="ph:pencil-simple" />
-						</MiButton>
-						<MiButton
-							v-if="onDeleteLink"
-							icon
-							size="sm"
-							variant="ghost"
-							class="text-danger"
-							:aria-label="`Видалити посилання ${node.label}`"
-							@click.stop="onDeleteLink(node.id, node.subjectId, node.eventType)"
-						>
-							<AppIcon name="ph:trash" />
-						</MiButton>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									v-if="onEditLink"
+									icon
+									size="sm"
+									variant="ghost"
+									:aria-label="`Редагувати посилання ${node.label}`"
+									@click.stop="
+										onEditLink(
+											{ id: node.id, name: node.label, url: node.url },
+											node.subjectId,
+											node.eventType,
+											node.subject
+										)
+									"
+								>
+									<AppIcon name="ph:pencil-simple" />
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Редагувати</MiTooltipContent>
+						</MiTooltip>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									v-if="onDeleteLink"
+									icon
+									size="sm"
+									variant="ghost"
+									class="text-danger"
+									:aria-label="`Видалити посилання ${node.label}`"
+									@click.stop="
+										onDeleteLink(node.id, node.subjectId, node.eventType)
+									"
+								>
+									<AppIcon name="ph:trash" />
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Видалити</MiTooltipContent>
+						</MiTooltip>
 					</span>
 				</template>
 			</MiTreeItem>

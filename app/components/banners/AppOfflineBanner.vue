@@ -34,19 +34,11 @@ watch(isOnline, (online) => {
 		leave-from-class="translate-y-0 opacity-100"
 		leave-to-class="-translate-y-2 opacity-0"
 	>
-		<div
-			v-if="!isOnline"
-			class="bg-warn-soft text-fg-1 flex items-center justify-center gap-2 px-4 py-2 text-sm
-				font-medium"
-			role="alert"
-			aria-live="assertive"
-		>
-			<AppIcon name="ph:wifi-slash" class="shrink-0" aria-hidden="true" />
-			<span>
-				Без з'єднання —
-				<template v-if="lastFetchTime">дані від {{ lastFetchTime }}</template>
-				<template v-else>показано збережені дані</template>
-			</span>
-		</div>
+		<MiAlert v-if="!isOnline" tone="warn" class="rounded-none">
+			<template #icon><AppIcon name="ph:wifi-slash" /></template>
+			Без з'єднання —
+			<template v-if="lastFetchTime">дані від {{ lastFetchTime }}</template>
+			<template v-else>показано збережені дані</template>
+		</MiAlert>
 	</Transition>
 </template>

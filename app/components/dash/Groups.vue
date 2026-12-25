@@ -133,83 +133,66 @@ async function handleRefetch(g: SyncRunGroup) {
 			</div>
 		</template>
 
-		<!-- Empty state -->
-		<template v-else-if="!visibleGroups.length">
-			<div class="py-10">
-				<AppEmptyState
-					icon="ph:users"
-					title="Немає груп"
-					description="Жодної групи не відповідає фільтру."
-					variant="inline"
-				/>
-			</div>
-		</template>
+		<MiEmptyState v-else-if="!visibleGroups.length" heading="Немає груп">
+			<template #icon><AppIcon name="ph:users" size="xl" /></template>
+			Жодної групи не відповідає фільтру.
+		</MiEmptyState>
 
-		<!-- Column headers -->
-		<div
-			v-else
-			class="text-fg-2 bg-fill-1 flex items-center gap-3 border-b px-4 py-1.5 text-[11px]
-				font-medium"
-		>
-			<span class="size-3.5 shrink-0" />
-			<span class="min-w-0 flex-1">Група</span>
-			<span class="font-sans">Подій</span>
-			<span class="w-24 shrink-0 text-right">Оновлено</span>
-			<span class="size-6 shrink-0" />
-		</div>
-
-		<!-- Group rows — content-visibility:auto for 1000+ rows -->
-		<div class="divide-y">
-			<div
-				v-for="g in visibleGroups"
-				:key="g.groupId"
-				class="flex items-center gap-3 px-4 py-2 text-xs"
-				style="content-visibility: auto; contain-intrinsic-size: auto 36px"
-			>
-				<!-- Status dot -->
-				<AppIcon
-					:name="g.status === 'success' ? 'ph:check-circle-fill' : 'ph:x-circle-fill'"
-					class="size-3.5 shrink-0"
-					:class="g.status === 'success' ? 'text-ok' : 'text-danger'"
-				/>
-
-				<!-- Group name -->
-				<span class="min-w-0 flex-1 truncate font-medium">{{ groupLabel(g) }}</span>
-
-				<!-- Events + delta -->
-				<span class="font-mono" :class="deltaClass(g.eventsCount, g.prevEventsCount)">
-					{{ g.eventsCount }}
-					<span v-if="deltaLabel(g.eventsCount, g.prevEventsCount) !== '='">
-						{{ deltaLabel(g.eventsCount, g.prevEventsCount) }}
-					</span>
-				</span>
-
-				<!-- Updated at -->
-				<span class="text-fg-2 w-24 shrink-0 text-right font-mono">
-					{{ fmtShort(g.finishedAt) }}
-				</span>
-
-				<!-- Error (failed groups only) -->
-				<span v-if="g.error" class="text-danger max-w-[200px] truncate" :title="g.error">
-					{{ g.error }}
-				</span>
-
-				<!-- Refetch -->
-				<button
-					class="text-fg-2 hover:text-fg-1 rounded-r1 flex size-6 shrink-0 items-center
-						justify-center transition-colors disabled:opacity-50"
-					:disabled="busyIds.has(g.groupId)"
-					:aria-label="`Перезапит групи ${groupLabel(g)}`"
-					:title="`Перезапит групи ${groupLabel(g)}`"
-					@click="handleRefetch(g)"
-				>
-					<AppIcon
-						name="ph:arrows-clockwise"
-						class="size-3.5"
-						:class="{ 'animate-spin': busyIds.has(g.groupId) }"
-					/>
-				</button>
-			</div>
-		</div>
+		<MiTableWrap v-else label="Групи прогону" class="[--mi-table-min-inline-size:21rem]">
+			<MiTable aria-label="Групи прогону" class="max-sm:text-xs max-sm:[&_:is(th,td)]:px-2">
+				<thead>
+					<tr>
+						<th>Група</th>
+						<th class="mi-table__end w-19 sm:w-28">Подій</th>
+						<th class="mi-table__end w-25 sm:w-32">Оновлено</th>
+						<th class="w-11 sm:w-14"><span class="sr-only">Дії</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="g in visibleGroups" :key="g.groupId">
+						<td class="mi-table__name" :title="g.error ?? undefined">
+							<AppIcon
+								:name="
+									g.status === 'success'
+										? 'ph:check-circle-fill'
+										: 'ph:x-circle-fill'
+								"
+								size="3.5"
+								class="mr-2 align-[-2px]"
+								:class="g.status === 'success' ? 'text-ok' : 'text-danger'"
+							/>
+							{{ groupLabel(g) }}
+							<span v-if="g.error" class="text-danger ml-2 text-xs">{{
+								g.error
+							}}</span>
+						</td>
+						<td
+							class="mi-table__num mi-table__end"
+							:class="deltaClass(g.eventsCount, g.prevEventsCount)"
+						>
+							{{ g.eventsCount }}
+							<template v-if="deltaLabel(g.eventsCount, g.prevEventsCount) !== '='">
+								{{ deltaLabel(g.eventsCount, g.prevEventsCount) }}
+							</template>
+						</td>
+						<td class="mi-table__num mi-table__end">{{ fmtShort(g.finishedAt) }}</td>
+						<td>
+							<!-- title, not MiTooltip: a run has 1000+ rows -->
+							<MiButton
+								icon
+								size="sm"
+								variant="ghost"
+								:loading="busyIds.has(g.groupId)"
+								:aria-label="`Перезапит групи ${groupLabel(g)}`"
+								:title="`Перезапит групи ${groupLabel(g)}`"
+								@click="handleRefetch(g)"
+							>
+								<AppIcon name="ph:arrows-clockwise" size="3.5" />
+							</MiButton>
+						</td>
+					</tr>
+				</tbody>
+			</MiTable>
+		</MiTableWrap>
 	</div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from "@tanstack/vue-query"
-import type { SyncRun, StepResult, ManualRefetchStep } from "~/queries/dash"
+import type { ProgressChecklistStep } from "@mindenit/ui-vue"
+import type { SyncRun } from "~/queries/dash"
 import { dashRunGroupsOptions } from "~/queries/dash"
 import {
 	TRIGGER_LABELS,
@@ -38,25 +39,33 @@ const sparkWidth = computed(() => {
 	return Math.max(2, Math.round((ms / props.maxDurationMs) * 100))
 })
 
-// Steps timeline — discriminate the three shapes that can appear in run.steps
-// (fixed StepResult keys, optional phantomSkip count-only, optional manualRefetch)
-type StepEntry =
-	| { kind: "standard"; key: string; label: string; step: StepResult }
-	| { kind: "phantomSkip"; count: number }
-	| { kind: "manualRefetch"; step: ManualRefetchStep }
-
-const stepEntries = computed<StepEntry[]>(() => {
-	const s = props.run.steps
-	const entries: StepEntry[] = (["auditoriums", "groups", "teachers"] as const)
-		.filter((key) => s[key])
+// Fixed StepResult keys, then the optional count-only phantomSkip and manualRefetch
+const steps = computed(() => {
+	const { phantomSkip, manualRefetch, ...standard } = props.run.steps
+	const entries: ProgressChecklistStep[] = (["auditoriums", "groups", "teachers"] as const)
+		.filter((key) => standard[key])
 		.map((key) => ({
-			kind: "standard",
-			key,
 			label: STEP_LABELS[key] ?? key,
-			step: s[key]!,
+			state: standard[key].ok ? "done" : "failed",
+			count: `${standard[key].count} оброблено`,
+			error: standard[key].error,
 		}))
-	if (s.phantomSkip) entries.push({ kind: "phantomSkip", count: s.phantomSkip.count })
-	if (s.manualRefetch) entries.push({ kind: "manualRefetch", step: s.manualRefetch })
+	if (phantomSkip) {
+		entries.push({
+			label: STEP_LABELS.phantomSkip!,
+			state: "done",
+			count: `${phantomSkip.count} пропущено`,
+		})
+	}
+	if (manualRefetch) {
+		const type = manualRefetch.entityType === "group" ? "Група" : "Викладач"
+		entries.push({
+			label: `${STEP_LABELS.manualRefetch}: ${type} #${manualRefetch.entityId}`,
+			state: manualRefetch.ok ? "done" : "failed",
+			count: `${manualRefetch.eventsCount} подій`,
+			error: manualRefetch.error,
+		})
+	}
 	return entries
 })
 
@@ -98,11 +107,7 @@ const { copy, copied } = useClipboard({ legacy: true })
 					name="ph:check-circle-fill"
 					class="text-ok size-4"
 				/>
-				<AppIcon
-					v-else-if="run.status === 'running'"
-					name="ph:spinner"
-					class="text-acc-text size-4 animate-spin"
-				/>
+				<MiSpinner v-else-if="run.status === 'running'" size="sm" />
 				<AppIcon
 					v-else-if="run.status === 'partial'"
 					name="ph:warning-fill"
@@ -204,69 +209,9 @@ const { copy, copied } = useClipboard({ legacy: true })
 				</span>
 			</div>
 
-			<!-- Steps timeline -->
-			<div class="bg-fill-1 rounded-r3 space-y-2 border p-3">
-				<p class="text-fg-2 mb-2 text-xs font-medium">Кроки синхронізації</p>
-				<div v-for="(entry, i) in stepEntries" :key="i" class="flex items-start gap-2.5">
-					<!-- Standard step (auditoriums / groups / teachers) -->
-					<template v-if="entry.kind === 'standard'">
-						<AppIcon
-							:name="entry.step.ok ? 'ph:check-circle-fill' : 'ph:x-circle-fill'"
-							class="mt-0.5 size-4 shrink-0"
-							:class="entry.step.ok ? 'text-ok' : 'text-danger'"
-						/>
-						<div class="min-w-0">
-							<span class="text-sm font-medium">{{ entry.label }}</span>
-							<span class="text-fg-2 ml-1.5 text-xs">
-								{{ entry.step.count }} оброблено
-							</span>
-							<span
-								v-if="!entry.step.ok && entry.step.error"
-								class="text-danger mt-0.5 block text-xs"
-							>
-								{{ entry.step.error }}
-							</span>
-						</div>
-					</template>
-
-					<!-- Phantom-skip (count only, no ok/error) -->
-					<template v-else-if="entry.kind === 'phantomSkip'">
-						<AppIcon name="ph:skip-forward" class="text-fg-2 mt-0.5 size-4 shrink-0" />
-						<div class="min-w-0">
-							<span class="text-sm font-medium">
-								{{ STEP_LABELS.phantomSkip }}
-							</span>
-							<span class="text-fg-2 ml-1.5 text-xs">
-								{{ entry.count }} пропущено
-							</span>
-						</div>
-					</template>
-
-					<!-- Manual refetch (single group/teacher, triggered outside cron) -->
-					<template v-else>
-						<AppIcon
-							:name="entry.step.ok ? 'ph:check-circle-fill' : 'ph:x-circle-fill'"
-							class="mt-0.5 size-4 shrink-0"
-							:class="entry.step.ok ? 'text-ok' : 'text-danger'"
-						/>
-						<div class="min-w-0">
-							<span class="text-sm font-medium">
-								{{ STEP_LABELS.manualRefetch }}
-							</span>
-							<span class="text-fg-2 ml-1.5 text-xs">
-								{{ entry.step.entityType === "group" ? "Група" : "Викладач" }}
-								#{{ entry.step.entityId }} — {{ entry.step.eventsCount }} подій
-							</span>
-							<span
-								v-if="!entry.step.ok && entry.step.error"
-								class="text-danger mt-0.5 block text-xs"
-							>
-								{{ entry.step.error }}
-							</span>
-						</div>
-					</template>
-				</div>
-			</div>
+			<MiSection heading="Кроки синхронізації" :level="3" :landmark="false">
+				<MiProgressChecklist :steps="steps" label="Кроки синхронізації" />
+			</MiSection>
 
 			<!-- Groups section -->
 			<template v-if="groupsPending">
@@ -297,22 +242,30 @@ const { copy, copied } = useClipboard({ legacy: true })
 							</div>
 							<div
 								v-if="g.error"
-								class="bg-fill-1 text-danger rounded-r1 relative border p-2
+								class="bg-fill-1 text-danger rounded-r1 relative border p-2 pr-10
 									font-mono text-xs leading-relaxed"
 							>
 								<pre class="break-all whitespace-pre-wrap">{{ g.error }}</pre>
-								<button
-									class="text-fg-2 hover:text-fg-1 absolute top-1.5 right-1.5
-										transition-colors"
-									:title="copied ? 'Скопійовано!' : 'Копіювати'"
-									:aria-label="copied ? 'Скопійовано!' : 'Копіювати помилку'"
-									@click="copy(g.error ?? '')"
-								>
-									<AppIcon
-										:name="copied ? 'ph:check' : 'ph:copy'"
-										class="size-3.5"
-									/>
-								</button>
+								<MiTooltip>
+									<MiTooltipTrigger>
+										<MiButton
+											icon
+											size="sm"
+											variant="ghost"
+											class="absolute top-1 right-1"
+											:aria-label="
+												copied ? 'Скопійовано!' : 'Копіювати помилку'
+											"
+											@click="copy(g.error ?? '')"
+										>
+											<AppIcon
+												:name="copied ? 'ph:check' : 'ph:copy'"
+												size="3.5"
+											/>
+										</MiButton>
+									</MiTooltipTrigger>
+									<MiTooltipContent>Копіювати помилку</MiTooltipContent>
+								</MiTooltip>
 							</div>
 						</div>
 					</div>
@@ -349,37 +302,39 @@ const { copy, copied } = useClipboard({ legacy: true })
 								Нічого не знайдено
 							</div>
 							<template v-else>
-								<!-- Header -->
-								<div
-									class="text-fg-2 bg-fill-1 flex items-center justify-between
-										border-b px-3 py-1.5 text-[11px] font-medium"
-								>
-									<span>Група</span>
-									<span>Подій</span>
-								</div>
-								<div class="divide-y">
-									<div
-										v-for="g in filteredSuccess"
-										:key="g.groupId"
-										class="flex items-center justify-between px-3 py-2 text-xs"
-									>
-										<span class="font-medium">{{ groupLabel(g) }}</span>
-										<span
-											class="font-mono"
-											:class="deltaClass(g.eventsCount, g.prevEventsCount)"
-										>
-											{{ g.eventsCount }}
-											<span
-												v-if="
-													deltaLabel(g.eventsCount, g.prevEventsCount) !==
-													'='
+								<MiTable aria-label="Успішні групи">
+									<thead>
+										<tr>
+											<th>Група</th>
+											<th class="mi-table__end">Подій</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-for="g in filteredSuccess" :key="g.groupId">
+											<td class="mi-table__name">{{ groupLabel(g) }}</td>
+											<td
+												class="mi-table__num mi-table__end"
+												:class="
+													deltaClass(g.eventsCount, g.prevEventsCount)
 												"
 											>
-												{{ deltaLabel(g.eventsCount, g.prevEventsCount) }}
-											</span>
-										</span>
-									</div>
-								</div>
+												{{ g.eventsCount }}
+												<template
+													v-if="
+														deltaLabel(
+															g.eventsCount,
+															g.prevEventsCount
+														) !== '='
+													"
+												>
+													{{
+														deltaLabel(g.eventsCount, g.prevEventsCount)
+													}}
+												</template>
+											</td>
+										</tr>
+									</tbody>
+								</MiTable>
 							</template>
 						</div>
 					</template>

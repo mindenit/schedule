@@ -72,7 +72,10 @@ const deleteLink = (linkId: string) => {
 <template>
 	<div class="space-y-3">
 		<div class="flex items-start gap-2.5">
-			<div class="shadow-el1 mt-1 h-3 w-3 shrink-0 rounded-full" :class="eventTypeColor" />
+			<div
+				class="event-mark shadow-el1 mt-1 h-3 w-3 shrink-0 rounded-full dark:shadow-none"
+				:class="eventTypeColor"
+			/>
 			<div class="min-w-0 flex-1">
 				<h3 class="text-sm leading-tight font-semibold tracking-tight">
 					{{ event.subject.title }}
@@ -140,15 +143,18 @@ const deleteLink = (linkId: string) => {
 					<AppIcon name="ph:link" size="3.5" />
 					Посилання
 				</h4>
-				<MiButton
-					icon
-					size="sm"
-					variant="ghost"
-					aria-label="Додати посилання"
-					@click="addLink"
+				<MiTooltip
+					><MiTooltipTrigger
+						><MiButton
+							icon
+							size="sm"
+							variant="ghost"
+							aria-label="Додати посилання"
+							@click="addLink"
+						>
+							<AppIcon name="ph:plus" size="3.5" /> </MiButton></MiTooltipTrigger
+					><MiTooltipContent>Додати посилання</MiTooltipContent></MiTooltip
 				>
-					<AppIcon name="ph:plus" size="3.5" />
-				</MiButton>
 			</div>
 			<div v-if="eventLinks.length" class="max-h-35 space-y-1 overflow-auto">
 				<div
@@ -166,29 +172,39 @@ const deleteLink = (linkId: string) => {
 						{{ link.name }}
 					</a>
 					<div class="flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-						<MiButton
-							icon
-							size="sm"
-							variant="ghost"
-							aria-label="Редагувати посилання"
-							@click="editLink(link)"
-						>
-							<AppIcon name="ph:pencil-simple" size="xs" />
-						</MiButton>
-						<MiButton
-							icon
-							size="sm"
-							variant="ghost"
-							class="text-danger"
-							aria-label="Видалити посилання"
-							@click="deleteLink(link.id)"
-						>
-							<AppIcon name="ph:trash" size="xs" />
-						</MiButton>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									icon
+									size="sm"
+									variant="ghost"
+									aria-label="Редагувати посилання"
+									@click="editLink(link)"
+								>
+									<AppIcon name="ph:pencil-simple" size="xs" />
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Редагувати посилання</MiTooltipContent>
+						</MiTooltip>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									icon
+									size="sm"
+									variant="ghost"
+									class="text-danger"
+									aria-label="Видалити посилання"
+									@click="deleteLink(link.id)"
+								>
+									<AppIcon name="ph:trash" size="xs" />
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Видалити посилання</MiTooltipContent>
+						</MiTooltip>
 					</div>
 				</div>
 			</div>
-			<AppEmptyState v-else title="Немає збережених посилань" />
+			<MiEmptyState v-else>Немає збережених посилань</MiEmptyState>
 		</div>
 
 		<LinksAddDialog v-model="showLinkDialog" :link="editingLink" @save="saveLink" />

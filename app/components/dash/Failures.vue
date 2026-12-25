@@ -75,12 +75,10 @@ async function handleRefetch(f: FailedGroupEntry) {
 
 		<!-- Empty state -->
 		<template v-else-if="!failures.length">
-			<AppEmptyState
-				icon="ph:check-circle"
-				title="Помилок немає"
-				description="За останні прогони провалів груп не зафіксовано."
-				variant="card"
-			/>
+			<MiEmptyState heading="Помилок немає">
+				<template #icon><AppIcon name="ph:check-circle" size="xl" /></template>
+				За останні прогони провалів груп не зафіксовано.
+			</MiEmptyState>
 		</template>
 
 		<!-- Failure cards -->
@@ -107,16 +105,10 @@ async function handleRefetch(f: FailedGroupEntry) {
 							<MiButton
 								variant="outline"
 								size="sm"
-								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
+								:loading="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleRefetch(f)"
 							>
-								<AppIcon
-									name="ph:arrows-clockwise"
-									class="size-3"
-									:class="{
-										'animate-spin': busyKeys.has(`${f.runId}-${f.groupId}`),
-									}"
-								/>
+								<AppIcon name="ph:arrows-clockwise" />
 								Перезапит
 							</MiButton>
 							<MiButton
@@ -125,7 +117,7 @@ async function handleRefetch(f: FailedGroupEntry) {
 								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleDismiss(f)"
 							>
-								<AppIcon name="ph:eye-slash" class="size-3" />
+								<AppIcon name="ph:eye-slash" />
 								Приховати
 							</MiButton>
 						</div>
@@ -133,32 +125,36 @@ async function handleRefetch(f: FailedGroupEntry) {
 
 					<div
 						v-if="f.error"
-						class="bg-fill-1 text-danger rounded-r1 relative border p-2 font-mono
+						class="bg-fill-1 text-danger rounded-r1 relative border p-2 pr-10 font-mono
 							text-xs leading-relaxed"
 					>
 						<pre class="break-all whitespace-pre-wrap">{{ f.error }}</pre>
-						<button
-							class="text-fg-2 hover:text-fg-1 absolute top-1.5 right-1.5
-								transition-colors"
-							:title="
-								copiedId === `${f.runId}-${f.groupId}`
-									? 'Скопійовано!'
-									: 'Копіювати'
-							"
-							:aria-label="
-								copiedId === `${f.runId}-${f.groupId}`
-									? 'Скопійовано!'
-									: 'Копіювати помилку'
-							"
-							@click="copyError(`${f.runId}-${f.groupId}`, f.error ?? '')"
-						>
-							<AppIcon
-								:name="
-									copiedId === `${f.runId}-${f.groupId}` ? 'ph:check' : 'ph:copy'
-								"
-								class="size-3.5"
-							/>
-						</button>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									icon
+									size="sm"
+									variant="ghost"
+									class="absolute top-1 right-1"
+									:aria-label="
+										copiedId === `${f.runId}-${f.groupId}`
+											? 'Скопійовано!'
+											: 'Копіювати помилку'
+									"
+									@click="copyError(`${f.runId}-${f.groupId}`, f.error ?? '')"
+								>
+									<AppIcon
+										:name="
+											copiedId === `${f.runId}-${f.groupId}`
+												? 'ph:check'
+												: 'ph:copy'
+										"
+										size="3.5"
+									/>
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Копіювати помилку</MiTooltipContent>
+						</MiTooltip>
 					</div>
 					<p v-else class="text-fg-2 text-xs">Повідомлення про помилку відсутнє</p>
 				</div>

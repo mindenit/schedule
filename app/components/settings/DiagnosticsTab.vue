@@ -25,6 +25,9 @@ const VIEW_LABELS: Record<string, string> = {
 }
 
 const typeLabel = (type: string) => TYPE_LABELS[type] ?? type
+const isActive = (schedule: GenericScheduleItem) =>
+	String(selectedSchedule.value?.id) === String(schedule.id) &&
+	selectedSchedule.value?.type === schedule.type
 const viewLabel = computed(() => VIEW_LABELS[view.value] ?? view.value)
 
 const viewRange = computed(() => {
@@ -67,10 +70,8 @@ const copyAllSchedulesToClipboard = async () => {
 
 	const schedulesText = allSchedules.value
 		.map((schedule) => {
-			const isActive =
-				active && String(active.id) === String(schedule.id) && active.type === schedule.type
-			const marker = isActive ? " [active]" : ""
-			const bullet = isActive ? "[*]" : "[ ]"
+			const marker = isActive(schedule) ? " [active]" : ""
+			const bullet = isActive(schedule) ? "[*]" : "[ ]"
 			return `${bullet} ${typeLabel(schedule.type)} • ID: ${schedule.id} • ${schedule.name}${marker}`
 		})
 		.join("\n")
@@ -126,101 +127,66 @@ const copyAllSchedulesToClipboard = async () => {
 </script>
 
 <template>
-	<div class="overflow-y-auto pb-4">
-		<div class="space-y-4">
-			<!-- Version -->
-			<div class="bg-fill-1 rounded-r3 flex items-center justify-between px-3 py-2 text-xs">
-				<span class="text-fg-2">Версія</span>
-				<span class="font-mono font-medium">
+	<div class="space-y-4 pb-4">
+		<MiCard>
+			<MiFacts>
+				<dt>Версія</dt>
+				<dd class="mi-facts__num">
 					v{{ $config.public.appVersion }} · {{ $config.public.commitSha }}
-				</span>
-			</div>
+				</dd>
+				<dt>Вигляд</dt>
+				<dd>{{ viewLabel }}</dd>
+			</MiFacts>
+		</MiCard>
 
-			<!-- View info -->
-			<div class="bg-fill-1 rounded-r3 flex items-center justify-between px-3 py-2 text-xs">
-				<span class="text-fg-2">Вигляд</span>
-				<span class="font-medium">{{ viewLabel }}</span>
-			</div>
-
-			<!-- Schedules list -->
-			<div>
-				<h3 class="text-fg-2 mb-2 text-sm font-medium">Збережені розклади</h3>
-				<div v-if="allSchedules.length === 0" class="text-fg-2 py-4 text-center text-sm">
-					Немає збережених розкладів
-				</div>
-				<div v-else class="space-y-2">
-					<div
-						v-for="schedule in allSchedules"
-						:key="`${schedule.type}-${schedule.id}`"
-						:class="[
-							'bg-card rounded-r2 flex items-center gap-3 border p-3',
-							selectedSchedule &&
-							String(selectedSchedule.id) === String(schedule.id) &&
-							selectedSchedule.type === schedule.type
-								? 'border-l-acc border-l-[3px]'
-								: 'border-line',
-						]"
-					>
-						<AppIcon
-							:name="getScheduleIcon(schedule.type)"
-							class="text-fg-2 shrink-0"
-						/>
-						<div class="min-w-0 flex-1">
-							<div class="text-sm font-medium">{{ schedule.name }}</div>
-							<div class="text-fg-2 font-mono text-xs">
-								{{ schedule.type }} • {{ schedule.id }}
-							</div>
-						</div>
-						<span
-							v-if="
-								selectedSchedule &&
-								String(selectedSchedule.id) === String(schedule.id) &&
-								selectedSchedule.type === schedule.type
-							"
-							class="bg-acc-soft text-acc-text rounded-r1 px-1.5 py-0.5 font-mono
-								text-[0.625rem] font-medium tracking-wide"
-						>
-							active
+		<MiSection heading="Збережені розклади" :level="3" :landmark="false">
+			<MiEmptyState v-if="allSchedules.length === 0" heading="Немає збережених розкладів" />
+			<MiList v-else as="ul">
+				<MiListRow
+					v-for="schedule in allSchedules"
+					:key="`${schedule.type}-${schedule.id}`"
+					as="li"
+					:aria-current="isActive(schedule) || undefined"
+				>
+					<span class="mi-list__icon" aria-hidden="true">
+						<AppIcon :name="getScheduleIcon(schedule.type)" />
+					</span>
+					<span class="mi-list__text">
+						<span class="mi-list__title">{{ schedule.name }}</span>
+						<span class="mi-list__sub font-mono">
+							{{ schedule.type }} • {{ schedule.id }}
 						</span>
-					</div>
-				</div>
-			</div>
+					</span>
+					<MiBadge v-if="isActive(schedule)" variant="acc" size="sm">active</MiBadge>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-			<!-- Timestamp range -->
-			<div>
-				<h3 class="text-fg-2 mb-2 text-sm font-medium">Часові мітки — {{ viewLabel }}</h3>
-				<div class="bg-fill-1 rounded-r3 space-y-1 px-3 py-2 text-xs">
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-fg-2 shrink-0">Початок</span>
-						<span class="font-mono font-medium tabular-nums">{{
-							fmt(viewRange.start)
-						}}</span>
-						<span class="text-fg-2 font-mono tabular-nums">
-							{{ toUnix(viewRange.start) }}
-						</span>
-					</div>
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-fg-2 shrink-0">Кінець</span>
-						<span class="font-mono font-medium tabular-nums">{{
-							fmt(viewRange.end)
-						}}</span>
-						<span class="text-fg-2 font-mono tabular-nums">
-							{{ toUnix(viewRange.end) }}
-						</span>
-					</div>
-				</div>
-			</div>
+		<MiSection :heading="`Часові мітки — ${viewLabel}`" :level="3" :landmark="false">
+			<MiCard>
+				<MiFacts>
+					<dt>Початок</dt>
+					<dd class="mi-facts__num">
+						{{ fmt(viewRange.start) }}
+						<span class="text-fg-2">({{ toUnix(viewRange.start) }})</span>
+					</dd>
+					<dt>Кінець</dt>
+					<dd class="mi-facts__num">
+						{{ fmt(viewRange.end) }}
+						<span class="text-fg-2">({{ toUnix(viewRange.end) }})</span>
+					</dd>
+				</MiFacts>
+			</MiCard>
+		</MiSection>
 
-			<!-- Copy button -->
-			<MiButton
-				variant="outline"
-				block
-				:disabled="allSchedules.length === 0"
-				@click="copyAllSchedulesToClipboard"
-			>
-				<AppIcon name="ph:copy" />
-				Скопіювати для звіту
-			</MiButton>
-		</div>
+		<MiButton
+			variant="outline"
+			block
+			:disabled="allSchedules.length === 0"
+			@click="copyAllSchedulesToClipboard"
+		>
+			<AppIcon name="ph:copy" />
+			Скопіювати для звіту
+		</MiButton>
 	</div>
 </template>

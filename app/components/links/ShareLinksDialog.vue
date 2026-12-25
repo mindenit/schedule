@@ -57,9 +57,15 @@ const handleClose = () => {
 <template>
 	<MiDialog
 		v-model:open="isOpen"
-		title="Поділіться посиланнями"
 		description="Створіть посилання для передачі іншим користувачам"
 	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:share-network" />
+				Поділіться посиланнями
+			</span>
+		</template>
+
 		<div v-if="!sharableUrl" class="space-y-4">
 			<p class="text-fg-2 text-sm">
 				Буде створено посилання для {{ selectedLinkIds.length }}
@@ -68,7 +74,8 @@ const handleClose = () => {
 			<MiButton
 				variant="primary"
 				block
-				:disabled="isLoading || selectedLinkIds.length === 0"
+				:loading="isLoading"
+				:disabled="selectedLinkIds.length === 0"
 				@click="handleCreateLink"
 			>
 				<AppIcon name="ph:share-network" />
@@ -77,27 +84,30 @@ const handleClose = () => {
 		</div>
 
 		<div v-else class="space-y-4">
-			<div class="bg-fill-1 rounded-r3 space-y-2 p-3">
-				<p class="text-fg-2 text-xs">Ваше посилання:</p>
+			<MiFormField
+				label="Ваше посилання"
+				hint="Відправте це посилання тій особі, яка хоче імпортувати ваші посилання"
+			>
 				<div class="flex items-center gap-2">
-					<code class="bg-win rounded-r1 flex-1 p-2 text-xs break-all">
-						{{ sharableUrl }}
-					</code>
-					<MiButton
-						icon
-						variant="outline"
-						:class="{ 'bg-ok-soft': copied }"
-						:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
-						@click="copyToClipboard"
-					>
-						<AppIcon :name="copied ? 'ph:check' : 'ph:copy'" />
-					</MiButton>
+					<MiTextField :model-value="sharableUrl" readonly class="flex-1" />
+					<MiTooltip>
+						<MiTooltipTrigger>
+							<MiButton
+								icon
+								variant="outline"
+								:class="{ 'bg-ok-soft': copied }"
+								:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
+								@click="copyToClipboard"
+							>
+								<AppIcon :name="copied ? 'ph:check' : 'ph:copy'" />
+							</MiButton>
+						</MiTooltipTrigger>
+						<MiTooltipContent>
+							{{ copied ? "Скопійовано" : "Копіювати посилання" }}
+						</MiTooltipContent>
+					</MiTooltip>
 				</div>
-			</div>
-
-			<p class="text-fg-2 text-xs">
-				Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
-			</p>
+			</MiFormField>
 
 			<MiButton variant="outline" block @click="handleClose"> Готово </MiButton>
 		</div>

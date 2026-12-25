@@ -5,7 +5,7 @@ import { groupsOptions } from "~/queries/groups"
 import { teachersOptions } from "~/queries/teachers"
 import { auditoriumsOptions } from "~/queries/auditoriums"
 import type { Group, Teacher, Auditorium } from "@mindenit/nurekit"
-import { ITEMS_PER_PAGE } from "~/constants/schedule"
+import { ITEMS_PER_PAGE, getScheduleIcon } from "~/constants/schedule"
 import type { ScheduleTabType, GenericScheduleItem } from "~/types/schedule"
 
 const scheduleStore = useScheduleStore()
@@ -51,7 +51,6 @@ interface TabConfig<T> {
 	isLoading: Ref<boolean>
 	isError: Ref<boolean>
 	error: Ref<Error | null>
-	icon: "group" | "teacher" | "auditorium"
 	emptyMessage: string
 	searchEmptyMessage: string
 	mapper: (item: T) => GenericScheduleItem
@@ -63,7 +62,6 @@ const tabConfig = {
 		isLoading: isGroupsLoading,
 		isError: isGroupsError,
 		error: groupsError,
-		icon: "group" as const,
 		emptyMessage: "Групи не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Group): GenericScheduleItem => ({
@@ -77,7 +75,6 @@ const tabConfig = {
 		isLoading: isTeachersLoading,
 		isError: isTeachersError,
 		error: teachersError,
-		icon: "teacher" as const,
 		emptyMessage: "Викладачів не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Teacher): GenericScheduleItem => ({
@@ -91,7 +88,6 @@ const tabConfig = {
 		isLoading: isAuditoriumsLoading,
 		isError: isAuditoriumsError,
 		error: auditoriumsError,
-		icon: "auditorium" as const,
 		emptyMessage: "Аудиторій не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Auditorium): GenericScheduleItem => ({
@@ -220,10 +216,21 @@ const handleCardClick = (item: GenericScheduleItem) => {
 	<MiDialog
 		v-model:open="isDialogOpen"
 		size="md-wide"
-		title="Оберіть розклад"
 		description="Оберіть групу, викладача або аудиторію"
 	>
-		<MiTabs variant="segmented" :model-value="activeTab" @update:model-value="handleTabChange">
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:calendar-plus" />
+				Оберіть розклад
+			</span>
+		</template>
+
+		<MiTabs
+			variant="segmented"
+			block
+			:model-value="activeTab"
+			@update:model-value="handleTabChange"
+		>
 			<MiTabsList aria-label="Тип розкладу">
 				<MiTabsTab value="group">Групи</MiTabsTab>
 				<MiTabsTab value="teacher">Викладачі</MiTabsTab>
@@ -268,14 +275,24 @@ const handleCardClick = (item: GenericScheduleItem) => {
 							:aria-label="`Список ${tabType === 'group' ? 'груп' : tabType === 'teacher' ? 'викладачів' : 'аудиторій'}`"
 						>
 							<template v-if="getDisplayedItems(tabType).length > 0">
-								<ScheduleDialogCard
-									v-for="item in getDisplayedItems(tabType)"
-									:id="item.id"
-									:key="item.id"
-									:icon="config.icon"
-									:name="item.name"
-									@click="handleCardClick(item)"
-								/>
+								<MiList>
+									<MiListRow
+										v-for="item in getDisplayedItems(tabType)"
+										:key="item.id"
+										as="button"
+										@click="handleCardClick(item)"
+									>
+										<span
+											class="mi-list__icon mi-list__icon--acc"
+											aria-hidden="true"
+										>
+											<AppIcon :name="getScheduleIcon(tabType)" />
+										</span>
+										<span class="mi-list__text">
+											<span class="mi-list__title">{{ item.name }}</span>
+										</span>
+									</MiListRow>
+								</MiList>
 
 								<div
 									v-if="displayCounts[tabType] < getFilteredItems(tabType).length"
@@ -287,15 +304,15 @@ const handleCardClick = (item: GenericScheduleItem) => {
 									</div>
 								</div>
 							</template>
-							<AppEmptyState
+							<MiEmptyState
 								v-else
-								:title="
+								:heading="
 									searchQuery ? config.searchEmptyMessage : config.emptyMessage
 								"
 							/>
 						</div>
 					</template>
-					<AppEmptyState v-else :title="config.emptyMessage" />
+					<MiEmptyState v-else :heading="config.emptyMessage" />
 				</template>
 			</MiTabsPanel>
 		</MiTabs>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { startOfDay } from "date-fns"
 import { useResizeObserver } from "@vueuse/core"
-import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import type { Schedule } from "@mindenit/nurekit"
 import type { ICalendarCell, TCalendarView } from "~/types/calendar"
 
@@ -53,7 +52,7 @@ const dayClasses = computed(() => [
 ])
 
 const containerClasses = computed(() => [
-	"bg-card flex h-full flex-col overflow-hidden p-2.5",
+	"bg-card rounded-r2 flex h-full flex-col overflow-hidden p-2.5 pt-1.5",
 	{
 		"opacity-80": !props.cell.currentMonth,
 	},
@@ -185,7 +184,7 @@ const badgeMap = computed(() => {
 		:aria-selected="isDateToday"
 		:class="containerClasses"
 	>
-		<div class="flex h-8 w-full shrink-0 items-center justify-center">
+		<div class="mb-1 flex h-6 w-full shrink-0 items-center justify-center">
 			<span :class="dayClasses">
 				{{ cell.day }}
 			</span>
@@ -272,30 +271,25 @@ const badgeMap = computed(() => {
 			<!-- One shared popover per cell, anchored to the last-clicked badge element -->
 			<!-- v-if="interactive": skip mounting the Popover tree entirely on the incoming -->
 			<!-- (non-interactive) panel — this is the primary cost saving for animation lag. -->
-			<!-- Reka directly, with the mi-popover look: MiPopover cannot take an external anchor. -->
-			<PopoverRoot v-if="interactive" v-model:open="popoverOpen">
-				<PopoverAnchor :reference="anchorEl ?? undefined" />
-				<PopoverPortal>
-					<PopoverContent
-						class="mi-popover w-80 p-4
-							[--_avail-h:var(--reka-popover-content-available-height)]
-							[--_origin:var(--reka-popover-content-transform-origin)]"
-						:side-offset="4"
-						:collision-padding="8"
-						:aria-label="popoverMode === 'event' ? 'Деталі заняття' : 'Список занять'"
-					>
-						<BigCalendarEventPopover
-							v-if="popoverMode === 'event' && activeEvent"
-							:event="activeEvent"
-						/>
-						<BigCalendarMoreEventsPopover
-							v-else-if="popoverMode === 'overflow'"
-							:events="activeHiddenEvents"
-							:date="cell.date"
-						/>
-					</PopoverContent>
-				</PopoverPortal>
-			</PopoverRoot>
+			<MiPopover v-if="interactive" v-model:open="popoverOpen">
+				<MiPopoverAnchor :reference="anchorEl ?? undefined" />
+				<MiPopoverContent
+					class="w-80 p-4"
+					align="center"
+					:side-offset="4"
+					:aria-label="popoverMode === 'event' ? 'Деталі заняття' : 'Список занять'"
+				>
+					<BigCalendarEventPopover
+						v-if="popoverMode === 'event' && activeEvent"
+						:event="activeEvent"
+					/>
+					<BigCalendarMoreEventsPopover
+						v-else-if="popoverMode === 'overflow'"
+						:events="activeHiddenEvents"
+						:date="cell.date"
+					/>
+				</MiPopoverContent>
+			</MiPopover>
 		</div>
 	</div>
 </template>

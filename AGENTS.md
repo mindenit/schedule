@@ -105,7 +105,7 @@ Beyond Nuxt's defaults, `nuxt.config` adds:
 
 - **Dirs**: `~/types`, `~/constants`, `~/queries` — everything exported from these is globally available without an import statement.
 - **Named**: `toast` (from `@mindenit/ui-vue`).
-- **Components**: every `Mi*` export of `@mindenit/ui-vue` (inline module in `nuxt.config`; `@mindenit/ui-nuxt` registers none itself).
+- **Components**: every `Mi*` export of `@mindenit/ui-vue`, registered by `@mindenit/ui-nuxt`.
 
 ---
 
@@ -146,10 +146,10 @@ Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for br
 - Docs ship in the package: `node_modules/@mindenit/ui/AGENTS.md` and `node_modules/@mindenit/ui/docs/<component>.md`. Read them before using a component.
 - `<MiButton>` renders an `<a>` when it has `href`; for a router link use `:as="NuxtLink"` (import it from `#components`).
 - `<MiTabs>` keeps every panel mounted. Put `v-if` on the panel content when it fetches or is heavy.
-- Dialogs and sheets take `title` / `description` strings; there is no icon in the title.
-- `calendar/month/DayCell.vue` uses Reka's popover with `class="mi-popover"`: `<MiPopover>` cannot take an external anchor.
+- For an icon in a `<MiDialog>` or `<MiAlertDialog>` title use the `#title` slot (the slot text is the accessible name; the alert dialog still needs the `title` prop). `<MiSheet>` takes only a `title` string.
+- Icon-only buttons shown on desktop get a `<MiTooltip>`. For a dialog trigger put it inside the `#trigger` slot. Exception: the `/dash` groups table uses `title`, a run has 1000+ rows.
+- `calendar/month/DayCell.vue` has one popover per cell, placed against the clicked badge with `<MiPopoverAnchor :reference>`.
 - `SidebarCalendar.vue` wraps **v-calendar** (the kit has no calendar), themed through `--vc-*` variables in that file.
-- `.mi-dialog__overlay` in `tailwind.css` has a workaround for a dialog that grows wider than a phone screen (1.0.0-next.1). Drop it when the library fixes it.
 
 ---
 
@@ -158,7 +158,7 @@ Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for br
 - **Tailwind v4** (CSS-first). No `tailwind.config.js`. All theme tokens live in `@theme` / `@theme inline` blocks inside the CSS files.
 - **Use the token utilities** from `@mindenit/ui/tailwind.css`: `bg-win`, `bg-card`, `bg-fill-1`, `text-fg-1`, `text-fg-2`, `border-line`, `bg-acc`, `text-acc-text`, `bg-acc-soft`, `text-ok` / `text-warn` / `text-danger`, `rounded-r1`…`r4`, `shadow-el1`…`el3`. They follow the theme, so `dark:` is rarely needed.
 - **Single CSS file:** `~/assets/css/tailwind.css`. The only colours of our own are the lesson types (`--event-*`).
-- Dark mode: `data-theme="dark"` on `<html>`, set by `@nuxtjs/color-mode`. The preference stays in localStorage under `nuxt-color-mode`, so `mindenitUi.bootstrap` is off: its script reads the `mi-theme` cookie instead and would ignore the saved choice.
+- Dark mode: `data-theme="dark"` on `<html>`, set by `@nuxtjs/color-mode`. The preference stays in localStorage under `nuxt-color-mode`; the `@mindenit/ui-nuxt` head script reads the same `colorMode.storage` / `storageKey`. Do not change those two: users would lose their saved theme.
 - `.prettierrc`: **tabs**, no semis, double quotes, `printWidth: 100`.
 
 ---

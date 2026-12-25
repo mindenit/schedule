@@ -25,6 +25,7 @@ const link = {
 		v-if="variant === 'button'"
 		v-bind="link"
 		variant="outline"
+		size="sm"
 		class="[@media(max-height:650px)]:hidden"
 	>
 		<AppIcon name="mingcute:google-play-fill" />

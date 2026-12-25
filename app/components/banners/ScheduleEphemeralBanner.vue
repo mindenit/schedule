@@ -44,42 +44,21 @@ function dismiss() {
 		leave-from-class="translate-y-0 opacity-100"
 		leave-to-class="-translate-y-2 opacity-0"
 	>
-		<!-- Desktop sidebar card -->
 		<MiAlert
-			v-if="isVisible && variant === 'card'"
+			v-if="isVisible"
 			tone="warn"
+			role="status"
+			:class="{ 'rounded-none': variant === 'banner' }"
 			:heading="selectedSchedule?.name"
 		>
 			<template #icon><AppIcon name="ph:link" /></template>
-			Відкрито за посиланням — не збережено до вашого списку
+			не збережено до списку
 			<template #actions>
-				<MiButton size="sm" variant="ghost" @click="dismiss">Не зберігати</MiButton>
-				<MiButton size="sm" variant="primary" @click="save">Зберегти до списку</MiButton>
+				<MiButton variant="primary" size="sm" @click="save">Зберегти</MiButton>
+				<MiButton icon size="sm" variant="ghost" aria-label="Закрити" @click="dismiss">
+					<AppIcon name="ph:x" />
+				</MiButton>
 			</template>
 		</MiAlert>
-
-		<!-- Mobile top banner -->
-		<div
-			v-else-if="isVisible && variant === 'banner'"
-			class="bg-warn-soft flex items-center gap-3 px-4 py-2 text-sm"
-			role="status"
-		>
-			<AppIcon name="ph:link" class="text-fg-2 shrink-0" aria-hidden="true" />
-			<span class="min-w-0 flex-1 leading-tight">
-				<strong class="text-fg-1 block truncate">{{ selectedSchedule?.name }}</strong>
-				<span class="text-fg-2 text-xs">не збережено до списку</span>
-			</span>
-			<MiButton variant="primary" size="sm" class="shrink-0" @click="save">Зберегти</MiButton>
-			<MiButton
-				icon
-				size="sm"
-				variant="ghost"
-				class="shrink-0"
-				aria-label="Закрити"
-				@click="dismiss"
-			>
-				<AppIcon name="ph:x" size="3.5" aria-hidden="true" />
-			</MiButton>
-		</div>
 	</Transition>
 </template>

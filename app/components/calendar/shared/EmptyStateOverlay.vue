@@ -36,24 +36,18 @@ function resetFilters() {
 			class="bg-win/70 pointer-events-none absolute inset-0 flex items-center justify-center
 				backdrop-blur-sm"
 		>
-			<div
-				class="border-line bg-card rounded-r3 shadow-el2 pointer-events-auto mx-4 border
-					p-6"
-			>
-				<div class="flex items-center gap-4">
-					<AppIcon :name="icon" class="shrink-0" />
-					<div>
-						<h3 class="text-lg font-semibold">{{ title }}</h3>
-						<p class="text-fg-2 text-sm">{{ description }}</p>
-					</div>
-				</div>
-				<div v-if="filtersStore.hasActive" class="mt-4 flex justify-end">
-					<MiButton size="sm" variant="outline" @click="resetFilters">
-						<AppIcon name="ph:arrow-counter-clockwise" />
-						Скинути фільтри
-					</MiButton>
-				</div>
-			</div>
+			<MiCard flush class="shadow-el2 pointer-events-auto mx-4">
+				<MiEmptyState :heading="title" :heading-level="2">
+					<template #icon><AppIcon :name="icon" size="xl" /></template>
+					{{ description }}
+					<template v-if="filtersStore.hasActive" #actions>
+						<MiButton size="sm" variant="outline" @click="resetFilters">
+							<AppIcon name="ph:arrow-counter-clockwise" />
+							Скинути фільтри
+						</MiButton>
+					</template>
+				</MiEmptyState>
+			</MiCard>
 		</div>
 	</Transition>
 </template>

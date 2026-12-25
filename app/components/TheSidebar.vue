@@ -36,19 +36,24 @@ defineProps<Props>()
 			</div>
 		</div>
 
-		<SidebarCalendar />
-		<SidebarTodayEvents />
+		<!-- Scrolls as one, so short screens keep the lessons readable and the footer in view. -->
+		<!-- overflow-x-hidden: the hit area of a small MiButton reaches past the edge and would add a scrollbar. -->
+		<div class="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto">
+			<SidebarCalendar />
+			<SidebarTodayEvents />
+		</div>
 
 		<ClientOnly>
 			<ScheduleEphemeralBanner variant="card" />
 		</ClientOnly>
 
 		<TelegramButton />
-		<div class="mt-auto flex items-center justify-between gap-2">
+		<div class="flex items-center justify-between gap-1">
 			<div class="min-w-0 flex-1">
 				<AuthorsDialog />
 			</div>
-			<div class="flex shrink-0 items-center gap-2">
+			<div class="flex shrink-0 items-center gap-1">
+				<PlayMarketButton variant="button" class="max-md:hidden" />
 				<SettingsDialog />
 			</div>
 		</div>

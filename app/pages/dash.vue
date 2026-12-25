@@ -165,14 +165,12 @@ const failureCount = computed(() => summary.value?.failingGroups ?? failures.val
 						</template>
 
 						<template v-else-if="!filteredRuns.length">
-							<div class="py-6">
-								<AppEmptyState
-									icon="ph:list-dashes"
-									title="Немає прогонів"
-									description="Жодного прогону не відповідає фільтру."
-									variant="inline"
-								/>
-							</div>
+							<MiEmptyState heading="Немає прогонів">
+								<template #icon
+									><AppIcon name="ph:list-dashes" size="xl"
+								/></template>
+								Жодного прогону не відповідає фільтру.
+							</MiEmptyState>
 						</template>
 
 						<template v-else>

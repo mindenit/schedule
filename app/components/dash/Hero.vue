@@ -50,15 +50,11 @@ defineProps<{
 			<MiButton
 				variant="outline"
 				size="sm"
-				:disabled="isFetching"
+				:loading="isFetching"
 				class="shrink-0"
 				@click="onRefresh"
 			>
-				<AppIcon
-					name="ph:arrows-clockwise"
-					class="size-4 transition-transform"
-					:class="{ 'animate-spin': isFetching }"
-				/>
+				<AppIcon name="ph:arrows-clockwise" />
 				Оновити
 			</MiButton>
 		</div>
@@ -114,42 +110,34 @@ defineProps<{
 				</div>
 			</template>
 		</div>
-		<!-- Stats footer -->
-		<div class="border-t pt-4">
-			<div class="grid grid-cols-3 gap-3 sm:flex sm:gap-0 sm:divide-x">
-				<!-- Прогонів -->
-				<div class="sm:pr-4">
-					<p class="text-fg-2 mb-0.5 text-xs">Прогонів</p>
+		<MiFacts variant="grid" class="-mx-4 -mb-4 border-t">
+			<div class="mi-facts__cell">
+				<dt>Прогонів</dt>
+				<dd class="mi-facts__num">
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
-					<p v-else class="font-mono text-base font-semibold">
-						{{ summary?.totalRuns ?? "—" }}
-					</p>
-				</div>
-				<!-- Провалів груп -->
-				<div class="sm:px-4">
-					<p class="text-fg-2 mb-0.5 text-xs">Провалів груп</p>
+					<template v-else>{{ summary?.totalRuns ?? "—" }}</template>
+				</dd>
+			</div>
+			<div class="mi-facts__cell">
+				<dt>Провалів груп</dt>
+				<dd class="mi-facts__num" :class="{ 'text-danger': failuresCount }">
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-10" />
-					<p
-						v-else
-						class="font-mono text-base font-semibold"
-						:class="failuresCount ? 'text-danger' : ''"
-					>
-						{{ failuresCount }}
-					</p>
-				</div>
-				<!-- Подій -->
-				<div class="sm:pl-4">
-					<p class="text-fg-2 mb-0.5 text-xs">Подій</p>
+					<template v-else>{{ failuresCount }}</template>
+				</dd>
+			</div>
+			<div class="mi-facts__cell">
+				<dt>Подій</dt>
+				<dd class="mi-facts__num">
 					<MiSkeleton v-if="isPending" animation="pulse" class="h-5 w-16" />
-					<p v-else class="font-mono text-base font-semibold">
+					<template v-else>
 						{{
 							(summary?.totalEvents ?? summary?.lastRun?.totalEvents)?.toLocaleString(
 								"uk-UA"
 							) ?? "—"
 						}}
-					</p>
-				</div>
+					</template>
+				</dd>
 			</div>
-		</div>
+		</MiFacts>
 	</MiCard>
 </template>

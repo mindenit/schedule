@@ -128,18 +128,28 @@ function resetFilters() {
 		<MiDialog
 			v-model:open="isOpen"
 			size="md-wide"
-			title="Фільтри"
 			description="Налаштуйте фільтри для відображення розкладу."
 		>
-			<template #trigger>
-				<MiButton :variant="props.variant ?? 'primary'" icon aria-label="Фільтри">
+			<template #title>
+				<span class="flex items-center gap-2">
 					<AppIcon name="ph:funnel" />
-				</MiButton>
+					Фільтри
+				</span>
 			</template>
 
-			<AppEmptyState
+			<template #trigger>
+				<MiTooltip
+					><MiTooltipTrigger>
+						<MiButton :variant="props.variant ?? 'primary'" icon aria-label="Фільтри">
+							<AppIcon name="ph:funnel" />
+						</MiButton> </MiTooltipTrigger
+					><MiTooltipContent>Фільтри</MiTooltipContent></MiTooltip
+				>
+			</template>
+
+			<MiEmptyState
 				v-if="!selectedSchedule"
-				title="Оберіть розклад для налаштування фільтрів"
+				heading="Оберіть розклад для налаштування фільтрів"
 			/>
 
 			<MiAccordion v-else>
@@ -243,6 +253,7 @@ function resetFilters() {
 				</MiButton>
 			</template>
 		</MiDialog>
+
 		<Transition
 			enter-active-class="transition-[transform,opacity] duration-200 ease-out"
 			enter-from-class="scale-0 opacity-0"
@@ -251,14 +262,14 @@ function resetFilters() {
 			leave-from-class="scale-100 opacity-100"
 			leave-to-class="scale-0 opacity-0"
 		>
-			<span
+			<MiBadge
 				v-if="filtersStore.activeCount > 0"
-				class="bg-inverse text-inverse-fg ring-win absolute -top-1.5 -right-1.5 flex h-4
-					min-w-4 items-center justify-center rounded-full p-0.5 text-[0.625rem]
-					font-medium ring-2"
+				count
+				variant="acc"
+				class="ring-win absolute -top-2 -right-2 ring-2"
 			>
 				{{ filtersStore.activeCount }}
-			</span>
+			</MiBadge>
 		</Transition>
 	</div>
 </template>

@@ -33,9 +33,15 @@ const save = () => {
 <template>
 	<MiDialog
 		v-model:open="isOpen"
-		:title="`${link ? 'Редагувати' : 'Додати'} посилання`"
 		description="Вставте посилання та, за бажанням, вкажіть його назву."
 	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon :name="link ? 'ph:pencil-simple' : 'ph:link'" />
+				{{ link ? "Редагувати" : "Додати" }} посилання
+			</span>
+		</template>
+
 		<div class="grid gap-4">
 			<MiFormField label="URL">
 				<MiTextField v-model="internalLink.url" placeholder="https://..." />

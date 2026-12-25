@@ -19,12 +19,10 @@ const sorted = computed(() => [...props.tableSizes].sort((a, b) => b.sizeBytes -
 		</template>
 
 		<template v-else-if="!tableSizes.length">
-			<AppEmptyState
-				icon="ph:database"
-				title="Немає даних"
-				description="Інформація про розміри таблиць недоступна."
-				variant="card"
-			/>
+			<MiEmptyState heading="Немає даних">
+				<template #icon><AppIcon name="ph:database" size="xl" /></template>
+				Інформація про розміри таблиць недоступна.
+			</MiEmptyState>
 		</template>
 
 		<template v-else>

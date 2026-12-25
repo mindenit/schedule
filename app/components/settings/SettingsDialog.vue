@@ -13,14 +13,24 @@ function onOpenChange(open: boolean) {
 	<MiDialog
 		:open="isOpen"
 		size="lg"
-		title="Налаштування"
 		description="Керуйте розкладами, посиланнями та зовнішнім виглядом"
 		@update:open="onOpenChange"
 	>
-		<template #trigger>
-			<MiButton icon variant="ghost" aria-label="Налаштування">
+		<template #title>
+			<span class="flex items-center gap-2">
 				<AppIcon name="ph:gear" />
-			</MiButton>
+				Налаштування
+			</span>
+		</template>
+
+		<template #trigger>
+			<MiTooltip
+				><MiTooltipTrigger>
+					<MiButton icon variant="ghost" aria-label="Налаштування">
+						<AppIcon name="ph:gear" />
+					</MiButton> </MiTooltipTrigger
+				><MiTooltipContent>Налаштування</MiTooltipContent></MiTooltip
+			>
 		</template>
 		<SettingsMainView />
 	</MiDialog>

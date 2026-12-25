@@ -23,13 +23,12 @@
 		</div>
 	</div>
 
-	<div class="hidden w-full grid-cols-3 items-center md:grid">
+	<div class="hidden w-full grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">
 		<TheLogo />
 		<div class="flex items-center justify-center">
 			<BigCalendarDateNavigator />
 		</div>
 		<div class="flex items-center justify-end gap-3">
-			<PlayMarketButton variant="button" />
 			<BigCalendarViewSwitcher />
 			<ThemeSwitcher />
 		</div>

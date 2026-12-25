@@ -61,49 +61,51 @@ const handleImport = () => {
 
 <template>
 	<div class="mx-auto w-full max-w-2xl pt-6">
-		<!-- Loading -->
-		<div
-			v-if="loadingData"
-			class="flex min-h-[70dvh] flex-col items-center justify-center gap-3"
+		<MiEmptyState v-if="loadingData" class="min-h-[70dvh]">
+			<template #icon><MiSpinner /></template>
+			Завантаження посилань...
+		</MiEmptyState>
+
+		<MiEmptyState v-else-if="error" class="min-h-[70dvh]" heading="Помилка" :heading-level="2">
+			<template #icon>
+				<AppIcon name="ph:warning-circle" class="text-danger" size="xl" />
+			</template>
+			{{ error }}
+		</MiEmptyState>
+
+		<MiEmptyState
+			v-else-if="expired"
+			class="min-h-[70dvh]"
+			heading="Посилання недоступне"
+			:heading-level="2"
 		>
-			<MiSpinner />
-			<p class="text-fg-2 text-sm">Завантаження посилань...</p>
-		</div>
+			<template #icon><AppIcon name="ph:link-break" size="xl" /></template>
+			Термін дії цього посилання закінчився або воно не існує.
+			<template #actions>
+				<MiButton :as="NuxtLink" to="/" variant="outline" size="sm">
+					<AppIcon name="ph:arrow-left" />
+					На головну
+				</MiButton>
+			</template>
+		</MiEmptyState>
 
-		<!-- Generic error -->
-		<div v-else-if="error" class="py-16 text-center">
-			<AppIcon name="ph:warning-circle" class="text-danger mx-auto mb-3" size="lg" />
-			<h2 class="text-danger font-semibold">Помилка</h2>
-			<p class="text-fg-2 mt-1 text-sm">{{ error }}</p>
-		</div>
-
-		<!-- Expired / not found -->
-		<div v-else-if="expired" class="py-16 text-center">
-			<AppIcon name="ph:link-break" class="text-fg-2 mx-auto mb-3" size="lg" />
-			<h2 class="font-semibold">Посилання недоступне</h2>
-			<p class="text-fg-2 mt-1 text-sm">
-				Термін дії цього посилання закінчився або воно не існує.
-			</p>
-			<MiButton :as="NuxtLink" to="/" class="mt-6" variant="outline" size="sm">
-				<AppIcon name="ph:arrow-left" />
-				На головну
-			</MiButton>
-		</div>
-
-		<!-- Success -->
-		<div v-else-if="accepted" class="py-16 text-center">
-			<AppIcon name="ph:check-circle" class="text-ok mx-auto mb-3" size="lg" />
-			<h2 class="font-semibold">Імпорт завершено</h2>
-			<p class="text-fg-2 mt-1 text-sm">
-				{{ totalLinks }}
-				{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
-				розпорядження
-			</p>
-			<MiButton :as="NuxtLink" to="/" variant="primary" class="mt-6" size="sm">
-				<AppIcon name="ph:arrow-left" />
-				На головну
-			</MiButton>
-		</div>
+		<MiEmptyState
+			v-else-if="accepted"
+			class="min-h-[70dvh]"
+			heading="Імпорт завершено"
+			:heading-level="2"
+		>
+			<template #icon><AppIcon name="ph:check-circle" class="text-ok" size="xl" /></template>
+			{{ totalLinks }}
+			{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
+			розпорядження
+			<template #actions>
+				<MiButton :as="NuxtLink" to="/" variant="primary" size="sm">
+					<AppIcon name="ph:arrow-left" />
+					На головну
+				</MiButton>
+			</template>
+		</MiEmptyState>
 
 		<!-- Preview -->
 		<div v-else-if="sharableData" class="space-y-5">
@@ -116,47 +118,25 @@ const handleImport = () => {
 				</p>
 			</div>
 
-			<!-- Nested: subject → event type → links -->
-			<div class="space-y-3">
-				<div
-					v-for="(subjectData, subjectKey) in sharableData.links"
-					:key="subjectKey"
-					class="bg-card rounded-r3 overflow-hidden border"
-				>
-					<!-- Subject header -->
-					<div class="border-b px-4 py-2.5">
-						<p class="text-sm leading-tight font-medium">
-							{{ subjectData.subject.title }}
-						</p>
-						<p class="text-fg-2 text-xs">{{ subjectData.subject.brief }}</p>
-					</div>
-
-					<!-- Event types -->
-					<div class="divide-y">
-						<div
-							v-for="(eventLinks, eventType) in subjectData.events"
-							:key="eventType"
-							class="px-4 py-3"
-						>
-							<p class="text-fg-2 mb-2 text-xs font-medium tracking-wide uppercase">
-								{{ eventType }}
-							</p>
-
-							<!-- Links -->
-							<div class="space-y-1.5">
-								<div
-									v-for="link in eventLinks"
-									:key="link.id"
-									class="flex items-center gap-3"
-								>
-									<div class="min-w-0 flex-1">
-										<p class="line-clamp-1 text-sm font-medium">
-											{{ link.name }}
-										</p>
-										<p class="text-fg-2 line-clamp-1 text-xs">
-											{{ link.url }}
-										</p>
-									</div>
+			<MiSection
+				v-for="(subjectData, subjectKey) in sharableData.links"
+				:key="subjectKey"
+				:heading="subjectData.subject.title"
+				:description="subjectData.subject.brief"
+			>
+				<MiList>
+					<template
+						v-for="(eventLinks, eventType) in subjectData.events"
+						:key="eventType"
+					>
+						<MiListRow v-for="link in eventLinks" :key="link.id">
+							<MiBadge>{{ eventType }}</MiBadge>
+							<span class="mi-list__text">
+								<span class="mi-list__title truncate">{{ link.name }}</span>
+								<span class="mi-list__sub truncate">{{ link.url }}</span>
+							</span>
+							<MiTooltip>
+								<MiTooltipTrigger>
 									<MiButton
 										:href="link.url"
 										target="_blank"
@@ -168,12 +148,13 @@ const handleImport = () => {
 									>
 										<AppIcon name="ph:arrow-square-out" />
 									</MiButton>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+								</MiTooltipTrigger>
+								<MiTooltipContent>Відкрити посилання</MiTooltipContent>
+							</MiTooltip>
+						</MiListRow>
+					</template>
+				</MiList>
+			</MiSection>
 
 			<div class="flex gap-2">
 				<MiButton variant="primary" :disabled="isLoading" @click="handleImport">

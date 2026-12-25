@@ -7,7 +7,7 @@ interface Props {
 	variant?: "default" | "iconOnly"
 }
 
-const props = withDefaults(defineProps<Props>(), { variant: "default" })
+withDefaults(defineProps<Props>(), { variant: "default" })
 
 const calendarStore = useCalendarStore()
 const { view } = storeToRefs(calendarStore)
@@ -26,10 +26,24 @@ function updateView(newView: unknown) {
 </script>
 
 <template>
-	<MiMenu v-if="props.variant === 'iconOnly'">
+	<MiMenu>
 		<MiMenuTrigger>
-			<MiButton variant="ghost" icon :aria-label="`Вид: ${viewLabel}`">
+			<MiButton
+				v-if="variant === 'iconOnly'"
+				variant="ghost"
+				icon
+				:aria-label="`Вид: ${viewLabel}`"
+			>
 				<AppIcon name="ph:squares-four" />
+			</MiButton>
+			<MiButton
+				v-else
+				variant="outline"
+				class="min-w-28 justify-between"
+				:aria-label="`Вид: ${viewLabel}`"
+			>
+				{{ viewLabel }}
+				<AppIcon name="ph:caret-down" size="3.5" />
 			</MiButton>
 		</MiMenuTrigger>
 		<MiMenuContent align="end" class="min-w-40">
@@ -48,16 +62,4 @@ function updateView(newView: unknown) {
 			</MiMenuRadioGroup>
 		</MiMenuContent>
 	</MiMenu>
-
-	<MiDropdown
-		v-else
-		:model-value="view"
-		class="w-auto"
-		aria-label="Вид календаря"
-		@update:model-value="updateView"
-	>
-		<MiDropdownItem v-for="option in VIEW_OPTIONS" :key="option.value" :value="option.value">
-			{{ option.label }}
-		</MiDropdownItem>
-	</MiDropdown>
 </template>

@@ -57,7 +57,7 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 </script>
 
 <template>
-	<div class="flex min-h-0 flex-1 flex-col gap-4">
+	<div class="flex flex-col gap-4">
 		<ClientOnly>
 			<div class="flex items-center gap-1">
 				<span class="flex-1 text-base font-semibold">{{ formattedDate }}</span>
@@ -103,12 +103,12 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
 			</template>
-			<div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+			<div>
 				<!-- Loading skeleton while today's query is in-flight -->
 				<div v-if="isLoading" class="flex flex-col gap-3">
 					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
-				<div v-else class="min-h-0 flex-1 overflow-y-auto">
+				<div v-else>
 					<AnimatePresence mode="wait">
 						<!-- Event list state — keyed by dayKey so the outer mode="wait" triggers
 						     a full sequential swap: old list exits completely, then new list enters.
@@ -152,11 +152,9 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 							:exit="{ opacity: 0, y: -6 }"
 							:transition="{ duration: 0.18 }"
 						>
-							<AppEmptyState
-								variant="sidebar"
-								icon="ph:smiley"
-								title="Пар на сьогодні немає"
-							/>
+							<MiEmptyState heading="Пар на сьогодні немає">
+								<template #icon><AppIcon name="ph:smiley" size="xl" /></template>
+							</MiEmptyState>
 						</motion.div>
 
 						<!-- No schedule state -->
@@ -168,11 +166,11 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 							:exit="{ opacity: 0, y: -6 }"
 							:transition="{ duration: 0.18 }"
 						>
-							<AppEmptyState
-								variant="sidebar"
-								icon="ph:calendar-plus"
-								title="Оберіть розклад для перегляду пар"
-							/>
+							<MiEmptyState heading="Оберіть розклад для перегляду пар">
+								<template #icon
+									><AppIcon name="ph:calendar-plus" size="xl"
+								/></template>
+							</MiEmptyState>
 						</motion.div>
 					</AnimatePresence>
 				</div>

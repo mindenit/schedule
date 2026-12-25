@@ -3,44 +3,46 @@ import { AUTHORS } from "~/constants"
 </script>
 
 <template>
-	<MiDialog title="Про авторів" description="Інформація про розробників цього застосунку">
+	<MiDialog description="Інформація про розробників цього застосунку">
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:users" />
+				Про авторів
+			</span>
+		</template>
+
 		<template #trigger>
 			<MiButton variant="ghost" size="sm" block class="justify-start">
-				<AppIcon name="ph:info" />
+				<AppIcon name="ph:info" class="shrink-0" />
 				Про авторів
 			</MiButton>
 		</template>
 
 		<div class="space-y-4">
-			<div
-				v-for="author in AUTHORS"
-				:key="author.name"
-				class="bg-fill-1 rounded-r3 flex items-center gap-3 p-3"
-			>
-				<img
-					:src="author.avatar"
-					:alt="author.name"
-					width="40"
-					height="40"
-					class="pointer-events-none size-10 rounded-full object-cover"
-					loading="lazy"
-				/>
-				<div>
-					<p class="font-medium">{{ author.name }}</p>
-					<p class="text-fg-2 text-sm">{{ author.role }}</p>
-				</div>
-				<MiButton
-					:href="author.linkedin"
-					target="_blank"
-					rel="noopener noreferrer"
-					variant="ghost"
-					icon
-					:aria-label="`Профіль ${author.name} в LinkedIn`"
-					class="ml-auto shrink-0"
-				>
-					<AppIcon name="brandico:linkedin-rect" />
-				</MiButton>
-			</div>
+			<MiList as="ul">
+				<MiListRow v-for="author in AUTHORS" :key="author.name" as="li">
+					<MiAvatar :name="author.name" :src="author.avatar" />
+					<span class="mi-list__text">
+						<span class="mi-list__title">{{ author.name }}</span>
+						<span class="mi-list__sub">{{ author.role }}</span>
+					</span>
+					<MiTooltip
+						><MiTooltipTrigger
+							><MiButton
+								:href="author.linkedin"
+								target="_blank"
+								rel="noopener noreferrer"
+								variant="ghost"
+								icon
+								:aria-label="`Профіль ${author.name} в LinkedIn`"
+							>
+								<AppIcon
+									name="brandico:linkedin-rect"
+								/> </MiButton></MiTooltipTrigger
+						><MiTooltipContent>Профіль у LinkedIn</MiTooltipContent></MiTooltip
+					>
+				</MiListRow>
+			</MiList>
 
 			<div class="text-fg-2 text-center text-base">
 				<p>Застосунок розроблено за підтримки</p>
