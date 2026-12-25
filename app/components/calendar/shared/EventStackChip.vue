@@ -50,14 +50,14 @@ const ariaLabel = computed(() => {
 </script>
 
 <template>
-	<!-- Interactive: drawer slides up with event list (chip is mobile-only anyway) -->
-	<UiDrawer v-if="interactive">
-		<UiDrawerTrigger as-child>
+	<!-- Interactive: sheet slides up with event list (chip is mobile-only anyway) -->
+	<MiSheet v-if="interactive" side="bottom" title="Список занять">
+		<template #trigger>
 			<div
 				role="button"
 				tabindex="0"
 				:aria-label="ariaLabel"
-				class="relative flex h-full w-full min-w-0 cursor-pointer overflow-hidden rounded-md
+				class="rounded-r2 relative flex h-full w-full min-w-0 cursor-pointer overflow-hidden
 					transition-transform duration-100 select-none active:scale-[0.97]"
 				@click="trackEvent('event_opened', { lesson_type: uniqueTypes.join('+') })"
 				@keydown.enter.prevent="
@@ -76,30 +76,22 @@ const ariaLabel = computed(() => {
 				<!-- Centered count pill -->
 				<span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
 					<span
-						class="rounded-sm bg-black/30 px-1 py-0.5 text-[0.625rem] leading-none
+						class="rounded-r1 bg-black/30 px-1 py-0.5 text-[0.625rem] leading-none
 							font-semibold text-white"
 					>
 						{{ count }}
 					</span>
 				</span>
 			</div>
-		</UiDrawerTrigger>
-		<UiDrawerContent>
-			<UiDrawerTitle class="sr-only">{{ count }} занять</UiDrawerTitle>
-			<UiDrawerDescription class="sr-only"
-				>Список занять у цьому часовому слоті</UiDrawerDescription
-			>
-			<div class="mx-auto w-full max-w-md overflow-y-auto px-4 pt-2 pb-8">
-				<BigCalendarMoreEventsPopover :events="events" :date="day" />
-			</div>
-		</UiDrawerContent>
-	</UiDrawer>
+		</template>
+		<BigCalendarMoreEventsPopover :events="events" :date="day" />
+	</MiSheet>
 
 	<!-- Static (non-interactive) render during animation — no Popover overhead -->
 	<div
 		v-else
 		aria-hidden="true"
-		class="relative flex h-full w-full min-w-0 overflow-hidden rounded-md"
+		class="rounded-r2 relative flex h-full w-full min-w-0 overflow-hidden"
 	>
 		<span
 			v-for="type in uniqueTypes"
@@ -109,7 +101,7 @@ const ariaLabel = computed(() => {
 		/>
 		<span class="absolute inset-0 flex items-center justify-center">
 			<span
-				class="rounded-sm bg-black/30 px-1 py-0.5 text-[0.625rem] leading-none font-semibold
+				class="rounded-r1 bg-black/30 px-1 py-0.5 text-[0.625rem] leading-none font-semibold
 					text-white"
 			>
 				{{ count }}

@@ -6,7 +6,7 @@ interface Props {
 	class?: string
 	/**
 	 * When false (incoming panel during slide animation), interactive affordances
-	 * are stripped: no UiPopover, no click/keydown handlers, no cursor-pointer,
+	 * are stripped: no popover, no click/keydown handlers, no cursor-pointer,
 	 * no transition. Markup and sizing stay pixel-identical to the live block.
 	 * Defaults to true.
 	 */
@@ -31,8 +31,8 @@ const { trackEvent } = useAnalytics()
 
 const blockClasses = computed(() => [
 	props.interactive
-		? "flex flex-col gap-0.5 select-none rounded-md px-1 text-[0.688rem] leading-tight focus-visible:outline-offset-2 transition-colors duration-200 cursor-pointer overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs"
-		: "flex flex-col gap-0.5 select-none rounded-md px-1 text-[0.688rem] leading-tight overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs",
+		? "flex flex-col gap-0.5 select-none rounded-r2 px-1 text-[0.688rem] leading-tight focus-visible:outline-offset-2 transition-colors duration-200 cursor-pointer overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs"
+		: "flex flex-col gap-0.5 select-none rounded-r2 px-1 text-[0.688rem] leading-tight overflow-hidden min-w-0 h-full lg:px-2 lg:text-xs",
 	props.detailed ? "items-start justify-start pt-1.5" : "items-center justify-center",
 	getEventTypeColor(props.event.type),
 	props.class,
@@ -42,6 +42,10 @@ const formattedTimeRange = computed(() => formatTimeRange(props.event))
 
 const auditoriumText = computed(() => props.event.auditorium?.name ?? null)
 
+const metaText = computed(() =>
+	[props.event.type, auditoriumText.value].filter(Boolean).join(" · ")
+)
+
 const teacherText = computed(() => {
 	if (!props.event.teachers || props.event.teachers.length === 0) return null
 	return props.event.teachers.map((t) => t.shortName).join(", ")
@@ -50,19 +54,19 @@ const teacherText = computed(() => {
 
 <template>
 	<!--
-		Interactive path: dual-render Drawer (mobile) + Popover (desktop).
+		Interactive path: dual-render Sheet (mobile) + Popover (desktop).
 		Both wrappers use CSS display:contents so they don't affect layout.
 		Only one trigger is tappable per breakpoint — overlays portal to body
 		so class="hidden" on the wrapper cannot suppress them; instead we split
 		into two fully independent interactive trees.
 		v-if="interactive": skip both trees entirely on the non-interactive
-		incoming animation panel (no Popover/Drawer mount overhead).
+		incoming animation panel (no Popover/Sheet mount overhead).
 	-->
 	<template v-if="interactive">
-		<!-- Mobile (< lg): Drawer slides up from bottom -->
+		<!-- Mobile (< lg): Sheet slides up from bottom -->
 		<div class="contents lg:hidden">
-			<UiDrawer>
-				<UiDrawerTrigger as-child>
+			<MiSheet side="bottom" title="Деталі заняття">
+				<template #trigger>
 					<div
 						role="button"
 						tabindex="0"
@@ -81,30 +85,22 @@ const teacherText = computed(() => {
 						</template>
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-							<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
-								{{ auditoriumText }}
-							</p>
-							<p v-if="teacherText" class="w-full truncate text-white/70">
+							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+							<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
+							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
 						</template>
 					</div>
-				</UiDrawerTrigger>
-				<UiDrawerContent>
-					<UiDrawerTitle class="sr-only">{{ event.subject.title }}</UiDrawerTitle>
-					<UiDrawerDescription class="sr-only">Деталі заняття</UiDrawerDescription>
-					<div class="mx-auto w-full max-w-md overflow-y-auto px-4 pt-2 pb-8">
-						<BigCalendarEventPopover :event />
-					</div>
-				</UiDrawerContent>
-			</UiDrawer>
+				</template>
+				<BigCalendarEventPopover :event />
+			</MiSheet>
 		</div>
 
 		<!-- Desktop (lg+): anchored Popover -->
 		<div class="hidden lg:contents">
-			<UiPopover>
-				<UiPopoverTrigger as-child>
+			<MiPopover>
+				<MiPopoverTrigger>
 					<div
 						role="button"
 						tabindex="0"
@@ -123,39 +119,39 @@ const teacherText = computed(() => {
 							<p class="hidden w-full truncate text-center lg:block">
 								{{ formattedTimeRange }}
 							</p>
+							<p class="hidden w-full truncate text-center opacity-80 lg:block">
+								{{ metaText }}
+							</p>
 						</template>
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-							<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
-								{{ auditoriumText }}
-							</p>
-							<p v-if="teacherText" class="w-full truncate text-white/70">
+							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+							<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
+							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
 						</template>
 					</div>
-				</UiPopoverTrigger>
-				<UiPopoverContent class="w-80">
+				</MiPopoverTrigger>
+				<MiPopoverContent align="center" class="w-80 p-4">
 					<BigCalendarEventPopover :event />
-				</UiPopoverContent>
-			</UiPopover>
+				</MiPopoverContent>
+			</MiPopover>
 		</div>
 	</template>
 
-	<!-- Static (non-interactive) render — same markup, no Drawer/Popover overhead. -->
+	<!-- Static (non-interactive) render — same markup, no Sheet/Popover overhead. -->
 	<div v-else :class="blockClasses" aria-hidden="true">
 		<template v-if="!detailed">
 			<p class="w-full truncate text-center font-semibold">{{ event.subject.brief }}</p>
 			<p class="hidden w-full truncate text-center lg:block">{{ formattedTimeRange }}</p>
+			<p class="hidden w-full truncate text-center opacity-80 lg:block">{{ metaText }}</p>
 		</template>
 		<template v-else>
 			<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
-			<p class="w-full truncate text-white/85">{{ formattedTimeRange }}</p>
-			<p v-if="auditoriumText" class="mt-0.5 w-full truncate text-white/70">
-				{{ auditoriumText }}
-			</p>
-			<p v-if="teacherText" class="w-full truncate text-white/70">{{ teacherText }}</p>
+			<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
+			<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
+			<p v-if="teacherText" class="w-full truncate opacity-70">{{ teacherText }}</p>
 		</template>
 	</div>
 </template>

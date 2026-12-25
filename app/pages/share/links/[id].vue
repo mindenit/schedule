@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SharableLink } from "@mindenit/nurekit"
+import { NuxtLink } from "#components"
 
 useSeo({
 	title: "Імпорт спільних посилань",
@@ -54,148 +55,113 @@ const handleImport = () => {
 	linksStore.mergeBlobIntoLinks(sharableData.value.links)
 	accepted.value = true
 	trackEvent("links_share_accepted", { count: totalLinks.value })
-	useSonner.success("Успішно", { description: "Посилання імпортовано до вашого розпорядження" })
+	toast.success("Успішно", { description: "Посилання імпортовано до вашого розпорядження" })
 }
 </script>
 
 <template>
 	<div class="mx-auto w-full max-w-2xl pt-6">
-		<!-- Loading -->
-		<div
-			v-if="loadingData"
-			class="flex min-h-[70dvh] flex-col items-center justify-center gap-3"
+		<MiEmptyState v-if="loadingData" class="min-h-[70dvh]">
+			<template #icon><MiSpinner /></template>
+			Завантаження посилань...
+		</MiEmptyState>
+
+		<MiEmptyState v-else-if="error" class="min-h-[70dvh]" heading="Помилка" :heading-level="2">
+			<template #icon>
+				<AppIcon name="ph:warning-circle" class="text-danger" size="xl" />
+			</template>
+			{{ error }}
+		</MiEmptyState>
+
+		<MiEmptyState
+			v-else-if="expired"
+			class="min-h-[70dvh]"
+			heading="Посилання недоступне"
+			:heading-level="2"
 		>
-			<TheLoader />
-			<p class="text-muted-foreground text-sm">Завантаження посилань...</p>
-		</div>
-
-		<!-- Generic error -->
-		<div v-else-if="error" class="py-16 text-center">
-			<AppIcon name="lucide:alert-circle" class="text-destructive mx-auto mb-3" size="lg" />
-			<h2 class="text-destructive font-semibold">Помилка</h2>
-			<p class="text-muted-foreground mt-1 text-sm">{{ error }}</p>
-		</div>
-
-		<!-- Expired / not found -->
-		<div v-else-if="expired" class="py-16 text-center">
-			<AppIcon
-				name="lucide:link-2-off"
-				class="text-muted-foreground mx-auto mb-3"
-				size="lg"
-			/>
-			<h2 class="font-semibold">Посилання недоступне</h2>
-			<p class="text-muted-foreground mt-1 text-sm">
-				Термін дії цього посилання закінчився або воно не існує.
-			</p>
-			<NuxtLink to="/">
-				<UiButton class="mt-6" variant="outline" size="sm">
-					<AppIcon name="lucide:arrow-left" />
+			<template #icon><AppIcon name="ph:link-break" size="xl" /></template>
+			Термін дії цього посилання закінчився або воно не існує.
+			<template #actions>
+				<MiButton :as="NuxtLink" to="/" variant="outline" size="sm">
+					<AppIcon name="ph:arrow-left" />
 					На головну
-				</UiButton>
-			</NuxtLink>
-		</div>
+				</MiButton>
+			</template>
+		</MiEmptyState>
 
-		<!-- Success -->
-		<div v-else-if="accepted" class="py-16 text-center">
-			<AppIcon
-				name="lucide:check-circle-2"
-				class="mx-auto mb-3 text-green-500 dark:text-green-400"
-				size="lg"
-			/>
-			<h2 class="font-semibold">Імпорт завершено</h2>
-			<p class="text-muted-foreground mt-1 text-sm">
-				{{ totalLinks }}
-				{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
-				розпорядження
-			</p>
-			<NuxtLink to="/">
-				<UiButton class="mt-6" size="sm">
-					<AppIcon name="lucide:arrow-left" />
+		<MiEmptyState
+			v-else-if="accepted"
+			class="min-h-[70dvh]"
+			heading="Імпорт завершено"
+			:heading-level="2"
+		>
+			<template #icon><AppIcon name="ph:check-circle" class="text-ok" size="xl" /></template>
+			{{ totalLinks }}
+			{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} додано до вашого
+			розпорядження
+			<template #actions>
+				<MiButton :as="NuxtLink" to="/" variant="primary" size="sm">
+					<AppIcon name="ph:arrow-left" />
 					На головну
-				</UiButton>
-			</NuxtLink>
-		</div>
+				</MiButton>
+			</template>
+		</MiEmptyState>
 
 		<!-- Preview -->
 		<div v-else-if="sharableData" class="space-y-5">
 			<div>
 				<h1 class="text-xl font-semibold">Імпорт посилань</h1>
-				<p class="text-muted-foreground mt-0.5 text-sm">
+				<p class="text-fg-2 mt-0.5 text-sm">
 					{{ totalLinks }}
 					{{ pluralUk(totalLinks, "посилання", "посилання", "посилань") }} від іншого
 					користувача
 				</p>
 			</div>
 
-			<!-- Nested: subject → event type → links -->
-			<div class="space-y-3">
-				<div
-					v-for="(subjectData, subjectKey) in sharableData.links"
-					:key="subjectKey"
-					class="bg-card overflow-hidden rounded-lg border"
-				>
-					<!-- Subject header -->
-					<div class="border-b px-4 py-2.5">
-						<p class="text-sm leading-tight font-medium">
-							{{ subjectData.subject.title }}
-						</p>
-						<p class="text-muted-foreground text-xs">{{ subjectData.subject.brief }}</p>
-					</div>
-
-					<!-- Event types -->
-					<div class="divide-y">
-						<div
-							v-for="(eventLinks, eventType) in subjectData.events"
-							:key="eventType"
-							class="px-4 py-3"
-						>
-							<p
-								class="text-muted-foreground mb-2 text-xs font-medium tracking-wide
-									uppercase"
-							>
-								{{ eventType }}
-							</p>
-
-							<!-- Links -->
-							<div class="space-y-1.5">
-								<div
-									v-for="link in eventLinks"
-									:key="link.id"
-									class="flex items-center gap-3"
-								>
-									<div class="min-w-0 flex-1">
-										<p class="line-clamp-1 text-sm font-medium">
-											{{ link.name }}
-										</p>
-										<p class="text-muted-foreground line-clamp-1 text-xs">
-											{{ link.url }}
-										</p>
-									</div>
-									<a
+			<MiSection
+				v-for="(subjectData, subjectKey) in sharableData.links"
+				:key="subjectKey"
+				:heading="subjectData.subject.title"
+				:description="subjectData.subject.brief"
+			>
+				<MiList>
+					<template
+						v-for="(eventLinks, eventType) in subjectData.events"
+						:key="eventType"
+					>
+						<MiListRow v-for="link in eventLinks" :key="link.id">
+							<MiBadge>{{ eventType }}</MiBadge>
+							<span class="mi-list__text">
+								<span class="mi-list__title truncate">{{ link.name }}</span>
+								<span class="mi-list__sub truncate">{{ link.url }}</span>
+							</span>
+							<MiTooltip>
+								<MiTooltipTrigger>
+									<MiButton
 										:href="link.url"
 										target="_blank"
 										rel="noopener noreferrer"
-										class="shrink-0"
+										variant="ghost"
+										size="sm"
+										icon
+										:aria-label="`Відкрити ${link.name}`"
 									>
-										<UiButton size="sm" variant="ghost">
-											<AppIcon name="lucide:external-link" />
-										</UiButton>
-									</a>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+										<AppIcon name="ph:arrow-square-out" />
+									</MiButton>
+								</MiTooltipTrigger>
+								<MiTooltipContent>Відкрити посилання</MiTooltipContent>
+							</MiTooltip>
+						</MiListRow>
+					</template>
+				</MiList>
+			</MiSection>
 
 			<div class="flex gap-2">
-				<UiButton :disabled="isLoading" @click="handleImport">
-					<AppIcon name="lucide:download" />
+				<MiButton variant="primary" :disabled="isLoading" @click="handleImport">
+					<AppIcon name="ph:download-simple" />
 					Імпортувати
-				</UiButton>
-				<NuxtLink to="/">
-					<UiButton variant="ghost">Скасувати</UiButton>
-				</NuxtLink>
+				</MiButton>
+				<MiButton :as="NuxtLink" to="/" variant="ghost">Скасувати</MiButton>
 			</div>
 		</div>
 	</div>

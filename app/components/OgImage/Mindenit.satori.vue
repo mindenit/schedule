@@ -19,72 +19,46 @@ const truncate = (str: string, max: number) => {
 }
 
 const displayTitle = computed(() => truncate(props.title, 60))
-const displayDescription = computed(() => truncate(props.description, 160))
+const displayDescription = computed(() => truncate(props.description, 75))
+
+// Satori renders without the library CSS: MiShape's dark look (step 2 at 24%) copied as hex.
+const SHAPES = [
+	"left:790px;top:70px;width:170px;height:170px;border-radius:85px;background:rgba(91,155,236,0.24)",
+	"left:980px;top:70px;width:150px;height:150px;border-radius:42px;background:rgba(224,168,63,0.24)",
+	"left:850px;top:260px;width:280px;height:140px;border-radius:140px 140px 0 0;background:rgba(70,179,166,0.24)",
+	"left:790px;top:420px;width:150px;height:150px;border-radius:150px 0 0 0;background:rgba(160,119,216,0.24)",
+	"left:970px;top:420px;width:160px;height:140px;border-radius:70px 0 70px 0;background:rgba(91,155,236,0.24)",
+	"left:720px;top:270px;width:100px;height:100px;border-radius:50px;border:2px solid rgba(91,155,236,0.55)",
+]
 </script>
 
 <template>
-	<div class="flex h-full w-full flex-row items-center justify-between bg-[#090f1f] px-20 py-10">
-		<!-- background blob -->
-		<svg
-			class="absolute top-0 right-0"
-			width="1200"
-			height="630"
-			viewBox="0 0 1200 630"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<g style="mix-blend-mode: overlay" opacity="0.7" filter="url(#blur)">
-				<circle cx="950" cy="60" r="220" fill="#43578F" />
-				<circle cx="650" cy="220" r="200" fill="#57668F" />
-				<circle cx="200" cy="360" r="200" fill="#43578F" />
-			</g>
-			<defs>
-				<filter
-					id="blur"
-					x="-260"
-					y="-380"
-					width="1580"
-					height="1150"
-					filterUnits="userSpaceOnUse"
-					color-interpolation-filters="sRGB"
-				>
-					<feFlood flood-opacity="0" result="BackgroundImageFix" />
-					<feBlend
-						mode="normal"
-						in="SourceGraphic"
-						in2="BackgroundImageFix"
-						result="shape"
-					/>
-					<feGaussianBlur stdDeviation="110" result="effect1_foregroundBlur" />
-				</filter>
-			</defs>
-		</svg>
+	<div class="relative flex h-full w-full flex-col justify-between bg-[#1c1b1e] p-20">
+		<div v-for="shape in SHAPES" :key="shape" class="absolute flex" :style="shape" />
 
-		<!-- content -->
-		<div class="relative flex w-155 flex-col gap-5">
+		<div class="flex flex-row items-center gap-4">
+			<img src="/logo.svg" alt="Mindenit logo" class="size-12" />
 			<p
-				class="m-0 text-xl font-semibold tracking-widest text-[#57668F] uppercase"
+				class="m-0 text-2xl font-semibold text-[#f2f0ed]"
 				style="font-family: Inter, sans-serif"
 			>
 				{{ headline }}
 			</p>
+		</div>
+
+		<div class="flex w-155 flex-col gap-6">
 			<h1
-				class="m-0 text-6xl leading-none font-bold text-white"
+				class="m-0 text-6xl leading-none font-bold text-[#f2f0ed]"
 				style="font-family: Inter, sans-serif"
 			>
 				{{ displayTitle }}
 			</h1>
 			<p
-				class="m-0 text-3xl leading-snug text-[#a1a1aa]"
+				class="m-0 text-3xl leading-snug text-[#f2f0ed] opacity-70"
 				style="font-family: Inter, sans-serif"
 			>
 				{{ displayDescription }}
 			</p>
-		</div>
-
-		<!-- logo -->
-		<div class="relative shrink-0">
-			<img src="/logo.svg" alt="Mindenit logo" class="size-50 rounded-4xl drop-shadow-2xl" />
 		</div>
 	</div>
 </template>

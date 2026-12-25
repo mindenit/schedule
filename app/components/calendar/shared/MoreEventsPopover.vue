@@ -18,7 +18,7 @@ function getEventTimeRange(event: Schedule): string {
 	return `${formatTime(event.startedAt)} - ${formatTime(event.endedAt)}`
 }
 
-// Inline detail expansion — replaces nested UiPopover per event.
+// Inline detail expansion — replaces a nested popover per event.
 // Clicking an event row shows its full detail inside this same panel,
 // eliminating z-index stacking issues and nested popover a11y violations.
 const expandedEvent = ref<Schedule | null>(null)
@@ -94,11 +94,11 @@ onBeforeUnmount(() => {
 				>
 					<button
 						type="button"
-						class="text-muted-foreground hover:text-foreground flex items-center gap-1
-							text-xs transition-colors"
+						class="text-fg-2 hover:text-fg-1 flex items-center gap-1 text-xs
+							transition-colors"
 						@click="collapseEvent"
 					>
-						<AppIcon name="lucide:chevron-left" size="3.5" />
+						<AppIcon name="ph:caret-left" size="3.5" />
 						Назад
 					</button>
 					<BigCalendarEventPopover :event="expandedEvent" />
@@ -125,8 +125,8 @@ onBeforeUnmount(() => {
 							v-for="event in events"
 							:key="event.id"
 							type="button"
-							class="hover:bg-muted/50 flex w-full cursor-pointer items-center gap-3
-								rounded-md p-2 text-left transition-colors"
+							class="hover:bg-fill-1 rounded-r2 flex w-full cursor-pointer
+								items-center gap-3 p-2 text-left transition-colors"
 							@click="selectEvent(event)"
 						>
 							<div
@@ -137,15 +137,14 @@ onBeforeUnmount(() => {
 								<p class="truncate text-sm font-medium">
 									{{ event.subject.title }}
 								</p>
-								<p class="text-muted-foreground text-xs">
+								<p class="text-fg-2 text-xs">
 									{{ getEventTimeRange(event) }}
+									<template v-if="event.teachers.length">
+										· {{ event.teachers.map((t) => t.shortName).join(", ") }}
+									</template>
 								</p>
 							</div>
-							<AppIcon
-								name="lucide:chevron-right"
-								size="3.5"
-								class="text-muted-foreground shrink-0"
-							/>
+							<AppIcon name="ph:caret-right" size="3.5" class="text-fg-2 shrink-0" />
 						</button>
 					</div>
 				</motion.div>

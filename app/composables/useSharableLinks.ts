@@ -43,7 +43,7 @@ export const useSharableLinks = () => {
 
 	const createSharableLink = async (linkIds: string[]): Promise<string | null> => {
 		if (linkIds.length === 0) {
-			useSonner.error("Помилка", { description: "Виберіть принаймні одне посилання" })
+			toast.error("Помилка", { description: "Виберіть принаймні одне посилання" })
 			return null
 		}
 
@@ -51,13 +51,13 @@ export const useSharableLinks = () => {
 		const bundle = buildBundle(new Set(linkIds), linksStore.links)
 
 		if (Object.keys(bundle).length === 0) {
-			useSonner.error("Помилка", { description: "Не вдалося знайти вибрані посилання" })
+			toast.error("Помилка", { description: "Не вдалося знайти вибрані посилання" })
 			return null
 		}
 
 		const total = countLinks(bundle)
 		if (total > 100) {
-			useSonner.error("Помилка", {
+			toast.error("Помилка", {
 				description: `Забагато посилань (${total}). Максимум — 100.`,
 			})
 			return null
@@ -69,11 +69,11 @@ export const useSharableLinks = () => {
 			return `${window.location.origin}/share/links/${id}`
 		} catch (err) {
 			if (err instanceof NurekitError && err.statusCode === 429) {
-				useSonner.error("Забагато запитів", {
+				toast.error("Забагато запитів", {
 					description: "Ліміт поширення вичерпано. Спробуйте пізніше.",
 				})
 			} else {
-				useSonner.error("Помилка", {
+				toast.error("Помилка", {
 					description: "Не вдалося створити посилання для поділу",
 				})
 			}
@@ -91,7 +91,7 @@ export const useSharableLinks = () => {
 			if (err instanceof NurekitError && err.statusCode === 404) {
 				return null
 			}
-			useSonner.error("Помилка", { description: "Не вдалося завантажити посилання" })
+			toast.error("Помилка", { description: "Не вдалося завантажити посилання" })
 			return null
 		} finally {
 			isLoading.value = false

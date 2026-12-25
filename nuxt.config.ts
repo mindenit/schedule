@@ -12,10 +12,8 @@ function generateBuildId(): string {
 export default defineNuxtConfig({
 	compatibilityDate: "2024-11-01",
 	devtools: { enabled: true },
-	// Component registration: Ui (UI Thing) comes first so Nuxt assigns the Ui prefix.
 	// Prefixed feature subdirs must come before the catch-all ~/components entry.
 	components: [
-		{ path: "~/components/Ui", prefix: "Ui" },
 		{ path: "~/components/calendar", prefix: "BigCalendar", pathPrefix: false },
 		{ path: "~/components/schedule", prefix: "Schedule", pathPrefix: false },
 		{ path: "~/components/filters", prefix: "Filters", pathPrefix: false },
@@ -25,15 +23,7 @@ export default defineNuxtConfig({
 	],
 	imports: {
 		dirs: ["~/types", "~/constants", "~/queries"],
-		imports: [
-			{ from: "tailwind-variants", name: "tv" },
-			{ from: "tailwind-variants", name: "VariantProps", type: true },
-			{
-				from: "vue-sonner",
-				name: "toast",
-				as: "useSonner",
-			},
-		],
+		imports: [{ from: "@mindenit/ui-vue", name: "toast" }],
 	},
 	runtimeConfig: {
 		// Backend URL for the dashboard proxy — server-side only, never exposed to client.
@@ -64,12 +54,12 @@ export default defineNuxtConfig({
 		"@nuxt/icon",
 		"@nuxt/scripts",
 		"@nuxtjs/color-mode",
+		"@mindenit/ui-nuxt",
 		"@vueuse/nuxt",
 		"@pinia/nuxt",
 		"@nuxt/fonts",
 		"@nuxtjs/seo",
 		"@yuta-inoue-ph/nuxt-vcalendar",
-		"vue-sonner/nuxt",
 		// @nuxt/hints installs PerformanceObservers and an overlay in the browser.
 		// Limit to dev so production builds do not carry the runtime overhead.
 		...(process.env.NODE_ENV !== "production" ? ["@nuxt/hints" as const] : []),
@@ -84,6 +74,7 @@ export default defineNuxtConfig({
 		// imported module" 500 in dev because the old ?v= hash is gone.
 		optimizeDeps: {
 			include: [
+				"@mindenit/nurekit",
 				"@tanstack/query-persist-client-core",
 				"@tanstack/vue-query",
 				"@unhead/schema-org/vue",
@@ -92,9 +83,8 @@ export default defineNuxtConfig({
 				"date-fns/locale",
 				"idb-keyval",
 				"motion-v",
-				"nurekit",
 				"reka-ui",
-				"tailwind-variants",
+				"v-calendar",
 			],
 		},
 	},
@@ -103,21 +93,26 @@ export default defineNuxtConfig({
 		// distinguish Nuxt icon requests from the backend API at /api/* and apply
 		// different caching strategies to each.
 		localApiEndpoint: "/_icons",
-		// All 59 used icons are in the client bundle (18 KB) — no need to also
+		// All 61 used icons are in the client bundle (27 KB) — no need to also
 		// bundle full collection JSONs (14 MB) into the Nitro server for SSR.
 		// ponytail: icons render client-side after hydration; add serverBundle
 		// if SSR icon rendering becomes a measurable CLS issue.
 		serverBundle: false,
 		clientBundle: {
 			// Scan .ts too — SCHEDULE_ICONS in app/constants/schedule.ts has
-			// lucide:building and lucide:user-check as string literals.
+			// ph:buildings and ph:chalkboard-teacher as string literals.
 			scan: { globInclude: ["app/**/*.{vue,ts}"] },
 		},
 	},
+	mindenitUi: {
+		locale: "uk",
+	},
+	// dataValue: "theme" (data-theme on <html>) comes from @mindenit/ui-nuxt; its head script reads these two.
+	// storage and storageKey are pinned: the module's defaults would drop saved preferences.
 	colorMode: {
 		preference: "system",
 		fallback: "light",
-		classSuffix: "",
+		storage: "localStorage",
 		storageKey: "nuxt-color-mode",
 	},
 	// Site identity — values mirrored in app/constants/seo.ts (auto-imported in app code)
@@ -169,8 +164,8 @@ export default defineNuxtConfig({
 			twitterCard: "summary_large_image",
 			applicationName: "Mindenit Schedule",
 			themeColor: [
-				{ content: "#ffffff", media: "(prefers-color-scheme: light)" },
-				{ content: "#090f1f", media: "(prefers-color-scheme: dark)" },
+				{ content: "#f3f2ef", media: "(prefers-color-scheme: light)" },
+				{ content: "#1c1b1e", media: "(prefers-color-scheme: dark)" },
 			],
 		},
 	},
@@ -179,7 +174,14 @@ export default defineNuxtConfig({
 			{
 				name: "Inter",
 				provider: "google",
-				weights: [400, 600, 700],
+				weights: ["400 700"], // variable: the kit uses in-between weights (560, 640)
+				subsets: ["latin", "cyrillic"],
+				global: true,
+			},
+			{
+				name: "JetBrains Mono", // --font-mono of the kit
+				provider: "google",
+				weights: ["400 700"],
 				subsets: ["latin", "cyrillic"],
 				global: true,
 			},

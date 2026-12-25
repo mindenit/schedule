@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Schedule } from "@mindenit/nurekit"
-import { isSameDay, format } from "date-fns"
+import { isSameDay, format, endOfDay } from "date-fns"
+import { uk } from "date-fns/locale"
 import { motion } from "motion-v"
 import { CalendarAnimationUtils } from "~/constants"
 
@@ -81,55 +82,114 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 	})
 
 const hasEvents = computed(() => currentPanel.value.groupedEvents.length > 0)
+
+const { getWeekDaysDetailed } = useCalendarCells()
+const weekDays = computed(() => getWeekDaysDetailed(selectedDate.value))
+const agendaOf = (panel: DayPanel) =>
+	mergeSame(panel.groupedEvents.flat().sort((a, b) => a.startedAt - b.startedAt))
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
-	<div ref="dayView" class="relative flex h-full rounded-lg">
-		<div class="relative flex flex-1 flex-col overflow-hidden">
-			<!-- Incoming panel (behind / beside current during animation or drag) -->
-			<motion.div
-				v-if="incomingPanel"
-				class="absolute inset-0 flex flex-col"
-				:style="{ x: incomingX, willChange: 'transform', contain: 'layout paint' }"
+	<div class="flex h-full flex-col">
+		<div
+			v-if="isNewLayout"
+			role="group"
+			aria-label="Дні тижня"
+			class="grid grid-cols-7 gap-0.5 pb-0.5 md:hidden"
+		>
+			<button
+				v-for="day in weekDays"
+				:key="day.getTime()"
+				type="button"
+				class="rounded-r2 flex min-h-11 cursor-pointer flex-col items-center justify-center
+					text-xs first:rounded-l-none last:rounded-r-none"
+				:class="isSameDay(day, selectedDate) ? 'bg-acc text-acc-fg' : 'bg-fill-1 text-fg-2'"
+				:aria-pressed="isSameDay(day, selectedDate)"
+				:aria-label="format(day, 'EEEE d MMMM', { locale: uk })"
+				@click="calendarStore.setSelectedDate(day)"
 			>
-				<BigCalendarTimegridPanel
-					:grouped-events="incomingPanel.groupedEvents"
-					:day="incomingPanel.date"
-					:tz="effectiveTimezone"
-					:interactive="false"
-					:renderer-key="incomingPanel.key"
-					disable-chips
-					detailed
-				/>
-			</motion.div>
-
-			<!-- Current panel — always rendered, draggable -->
-			<motion.div
-				class="absolute inset-0 flex flex-col"
-				:style="{ x: currentX, willChange: 'transform', contain: 'layout paint' }"
-				drag="x"
-				:drag-constraints="{ left: 0, right: 0 }"
-				:drag-elastic="0.1"
-				:drag-momentum="false"
-				@drag-start="onDragStart"
-				@drag="onDrag"
-				@drag-end="onDragEnd"
-			>
-				<BigCalendarTimegridPanel
-					:grouped-events="currentPanel.groupedEvents"
-					:day="currentPanel.date"
-					:tz="effectiveTimezone"
-					:show-timeline="isToday"
-					:renderer-key="currentPanel.key"
-					disable-chips
-					detailed
-				/>
-			</motion.div>
+				<span>{{ capitalize(format(day, "EEEEEE", { locale: uk })) }}</span>
+				<span class="font-semibold">{{ format(day, "d") }}</span>
+			</button>
 		</div>
 
-		<BigCalendarEmptyStateOverlay
-			:show="!hasEvents"
-			description="У цей день немає запланованих пар"
-		/>
+		<div ref="dayView" class="md:rounded-r3 relative flex min-h-0 flex-1">
+			<div class="relative flex flex-1 flex-col overflow-hidden">
+				<!-- Incoming panel (behind / beside current during animation or drag) -->
+				<motion.div
+					v-if="incomingPanel"
+					class="absolute inset-0 flex flex-col"
+					:style="{ x: incomingX, willChange: 'transform', contain: 'layout paint' }"
+				>
+					<ul
+						v-if="isNewLayout"
+						inert
+						class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 md:hidden"
+					>
+						<li v-for="entry in agendaOf(incomingPanel)" :key="entry[0]!.id">
+							<AgendaItem :events="entry" />
+						</li>
+					</ul>
+					<div
+						class="flex min-h-0 flex-1 flex-col"
+						:class="{ 'max-md:hidden': isNewLayout }"
+					>
+						<BigCalendarTimegridPanel
+							:grouped-events="incomingPanel.groupedEvents"
+							:day="incomingPanel.date"
+							:tz="effectiveTimezone"
+							:interactive="false"
+							:renderer-key="incomingPanel.key"
+							disable-chips
+							detailed
+						/>
+					</div>
+				</motion.div>
+
+				<!-- Current panel — always rendered, draggable -->
+				<motion.div
+					class="absolute inset-0 flex flex-col"
+					:style="{ x: currentX, willChange: 'transform', contain: 'layout paint' }"
+					drag="x"
+					:drag-constraints="{ left: 0, right: 0 }"
+					:drag-elastic="0.1"
+					:drag-momentum="false"
+					@drag-start="onDragStart"
+					@drag="onDrag"
+					@drag-end="onDragEnd"
+				>
+					<ul
+						v-if="isNewLayout"
+						class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 md:hidden"
+					>
+						<li v-for="entry in agendaOf(currentPanel)" :key="entry[0]!.id">
+							<AgendaItem :events="entry" />
+						</li>
+					</ul>
+					<div
+						class="flex min-h-0 flex-1 flex-col"
+						:class="{ 'max-md:hidden': isNewLayout }"
+					>
+						<BigCalendarTimegridPanel
+							:grouped-events="currentPanel.groupedEvents"
+							:day="currentPanel.date"
+							:tz="effectiveTimezone"
+							:show-timeline="isToday"
+							:renderer-key="currentPanel.key"
+							disable-chips
+							detailed
+						/>
+					</div>
+				</motion.div>
+			</div>
+
+			<BigCalendarEmptyStateOverlay
+				:show="!hasEvents"
+				description="У цей день немає запланованих пар"
+				:after="endOfDay(currentPanel.date)"
+			/>
+		</div>
 	</div>
 </template>

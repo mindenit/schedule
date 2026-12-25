@@ -26,7 +26,7 @@ export const useEventFormatting = () => {
 	}
 
 	const getEventTypeColor = (type: string): string => {
-		return EVENT_TYPE_COLORS[type as TEventType] || "bg-muted text-muted-foreground"
+		return EVENT_TYPE_COLORS[type as TEventType] || "bg-fill-1 text-fg-2"
 	}
 
 	const getEventTypeLabel = (type: string): string => {

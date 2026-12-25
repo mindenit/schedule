@@ -7,9 +7,5 @@
 	"eslint.validate": ["javascript", "typescript", "vue"],
 	"files.eol": "\n",
 	"typescript.tsdk": "node_modules/typescript/lib",
-	"tailwindCSS.experimental.classRegex": [
-		["cn\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"],
-		["tv\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]
-	],
 	"tailwindCSS.classAttributes": ["class", "className", ":class"]
 }

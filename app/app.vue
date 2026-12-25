@@ -2,14 +2,14 @@
 import { defineAsyncComponent } from "vue"
 
 /**
- * SnowEffect is a ~500 LOC seasonal canvas component that's off by default.
+ * SnowEffect is a ~500 LOC seasonal canvas component, on by itself only in the holiday season.
  * Loading it lazily keeps it out of the initial JS bundle so users who never
  * toggle the setting pay nothing for it. Wrapped in <ClientOnly> already, so
  * SSR doesn't try to resolve the dynamic import.
  */
 const SnowEffect = defineAsyncComponent(() => import("~/components/backgrounds/SnowEffect.vue"))
 
-const { isSnowEnabled, isShortcutsOpen } = useAppShell()
+const { isSnowEnabled, snow, isShortcutsOpen } = useAppShell()
 </script>
 
 <template>
@@ -18,10 +18,12 @@ const { isSnowEnabled, isShortcutsOpen } = useAppShell()
 		<NuxtPage />
 	</NuxtLayout>
 	<ClientOnly>
-		<SnowEffect v-if="isSnowEnabled" />
+		<SnowEffect v-if="isSnowEnabled" v-bind="snow" />
 	</ClientOnly>
-	<UiSonner />
+	<MiToaster :visible-toasts="5" :duration="3000" close-button />
 	<AppShortcutsDialog v-model:open="isShortcutsOpen" />
 	<ScheduleAddDialog />
+	<SettingsDialog />
+	<AuthorsDialog />
 	<ConsentBanner />
 </template>

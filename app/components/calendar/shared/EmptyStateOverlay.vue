@@ -4,21 +4,40 @@ interface Props {
 	icon?: string
 	title?: string
 	description?: string
+	/** End of the viewed period: offers a jump to the first class after it. */
+	after?: Date
 }
 
-withDefaults(defineProps<Props>(), {
-	icon: "lucide:calendar-x",
+const props = withDefaults(defineProps<Props>(), {
+	icon: "ph:calendar-x",
 	title: "Немає пар",
 	description: "Немає запланованих занять",
+	after: undefined,
 })
 
 const filtersStore = useFiltersStore()
 const { trackEvent } = useAnalytics()
+const calendarStore = useCalendarStore()
+const { formatDate } = useEventFormatting()
+
+const next = computed(() =>
+	props.after ? nextEventsAfter(calendarStore.allEvents, props.after)[0] : undefined
+)
+
+function jumpToNext() {
+	if (!next.value) return
+	calendarStore.setSelectedDate(new Date(next.value.startedAt * 1000))
+	trackEvent("date_navigated", {
+		direction: "next",
+		view: calendarStore.view,
+		source: "button",
+	})
+}
 
 function resetFilters() {
 	filtersStore.clearAll()
 	trackEvent("empty_state_filters_reset")
-	useSonner.info("Фільтри скинуто")
+	toast.info("Фільтри скинуто")
 }
 </script>
 
@@ -33,27 +52,29 @@ function resetFilters() {
 	>
 		<div
 			v-if="show"
-			class="bg-background/70 pointer-events-none absolute inset-0 flex items-center
-				justify-center backdrop-blur-sm"
+			class="bg-win/70 pointer-events-none absolute inset-0 flex items-center justify-center
+				backdrop-blur-sm"
 		>
-			<div
-				class="border-border bg-card pointer-events-auto mx-4 rounded-lg border p-6
-					shadow-lg"
-			>
-				<div class="flex items-center gap-4">
-					<AppIcon :name="icon" class="shrink-0" />
-					<div>
-						<h3 class="text-lg font-semibold">{{ title }}</h3>
-						<p class="text-muted-foreground text-sm">{{ description }}</p>
-					</div>
-				</div>
-				<div v-if="filtersStore.hasActive" class="mt-4 flex justify-end">
-					<UiButton size="sm" variant="outline" @click="resetFilters">
-						<AppIcon name="lucide:rotate-ccw" />
-						Скинути фільтри
-					</UiButton>
-				</div>
-			</div>
+			<MiCard flush class="shadow-el2 pointer-events-auto mx-4">
+				<MiEmptyState :heading="title" :heading-level="2">
+					<template #icon><AppIcon :name="icon" size="xl" /></template>
+					{{ description }}
+					<template v-if="next || filtersStore.hasActive" #actions>
+						<MiButton v-if="next" size="sm" variant="primary" @click="jumpToNext">
+							Наступна пара: {{ formatDate(next.startedAt, "EEEEEE, d MMMM") }}
+						</MiButton>
+						<MiButton
+							v-if="filtersStore.hasActive"
+							size="sm"
+							variant="outline"
+							@click="resetFilters"
+						>
+							<AppIcon name="ph:arrow-counter-clockwise" />
+							Скинути фільтри
+						</MiButton>
+					</template>
+				</MiEmptyState>
+			</MiCard>
 		</div>
 	</Transition>
 </template>

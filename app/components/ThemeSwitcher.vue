@@ -8,16 +8,19 @@ const handleClick = () => {
 	trackEvent("theme_changed", { theme: next })
 }
 
-const themeIcon = computed(() => (colorMode.value !== "light" ? "lucide:moon" : "lucide:sun"))
+const themeIcon = computed(() => (colorMode.value !== "light" ? "ph:moon" : "ph:sun"))
+const label = computed(() =>
+	colorMode.value === "light" ? "Увімкнути темну тему" : "Увімкнути світлу тему"
+)
 </script>
 
 <template>
-	<UiButton
-		variant="ghost"
-		size="icon"
-		:aria-label="colorMode.value === 'light' ? 'Увімкнути темну тему' : 'Увімкнути світлу тему'"
-		@click="handleClick()"
-	>
-		<AppIcon :name="themeIcon" />
-	</UiButton>
+	<MiTooltip>
+		<MiTooltipTrigger>
+			<MiButton variant="ghost" icon :aria-label="label" @click="handleClick()">
+				<AppIcon :name="themeIcon" />
+			</MiButton>
+		</MiTooltipTrigger>
+		<MiTooltipContent>{{ label }}</MiTooltipContent>
+	</MiTooltip>
 </template>

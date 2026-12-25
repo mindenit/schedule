@@ -16,9 +16,9 @@ const KEY_STATUS_LABELS: Record<CistKeyHealth["status"], string> = {
 }
 
 const KEY_STATUS_CLASSES: Record<CistKeyHealth["status"], string> = {
-	valid: "text-green-500",
-	rejected: "text-destructive",
-	unknown: "text-muted-foreground",
+	valid: "text-ok",
+	rejected: "text-danger",
+	unknown: "text-fg-2",
 }
 
 function keyLabel(key: CistKeyHealth) {
@@ -28,58 +28,36 @@ function keyLabel(key: CistKeyHealth) {
 </script>
 
 <template>
-	<UiCard class="gap-3 py-4">
-		<UiCardContent class="space-y-3 px-5">
-			<div class="flex items-center justify-between gap-3">
-				<h2 class="text-sm font-semibold">Сервери CIST</h2>
-				<span v-if="health && !isFetching" class="text-muted-foreground text-xs">
-					Перевірено: {{ fmtRelative(health.checkedAt) }}
-				</span>
-				<AppIcon
-					v-else-if="isFetching"
-					name="ph:arrows-clockwise"
-					class="text-muted-foreground size-4 animate-spin"
-				/>
-			</div>
+	<MiSection
+		heading="Сервери CIST"
+		:description="
+			health && !isFetching ? `Перевірено: ${fmtRelative(health.checkedAt)}` : undefined
+		"
+	>
+		<template v-if="isFetching" #actions><MiSpinner size="sm" /></template>
 
-			<UiAlert v-if="isError && !isFetching" variant="destructive">
-				<AppIcon name="ph:warning-circle" class="size-4" />
-				<UiAlertTitle>Не вдалося перевірити CIST</UiAlertTitle>
-				<UiAlertDescription>Спробуйте оновити.</UiAlertDescription>
-			</UiAlert>
+		<MiAlert v-if="isError && !isFetching" tone="danger" heading="Не вдалося перевірити CIST">
+			<template #icon><AppIcon name="ph:warning-circle" /></template>
+			Спробуйте оновити.
+		</MiAlert>
 
-			<div v-if="isPending" class="space-y-2">
-				<UiSkeleton class="h-5 w-full rounded" />
-				<UiSkeleton class="h-5 w-full rounded" />
-			</div>
+		<div v-if="isPending" class="space-y-2">
+			<MiSkeleton animation="pulse" class="h-5 w-full" />
+			<MiSkeleton animation="pulse" class="h-5 w-full" />
+		</div>
 
-			<template v-else-if="health">
-				<UiAlert v-if="health.ambiguous" variant="destructive">
-					<AppIcon name="ph:warning-circle" class="size-4" />
-					<UiAlertTitle>Усі ключі відхилено</UiAlertTitle>
-					<UiAlertDescription>
-						Ключі відкликано або збій авторизації на боці CIST.
-					</UiAlertDescription>
-				</UiAlert>
+		<template v-else-if="health">
+			<MiAlert v-if="health.ambiguous" tone="danger" heading="Усі ключі відхилено">
+				<template #icon><AppIcon name="ph:warning-circle" /></template>
+				Ключі відкликано або збій авторизації на боці CIST.
+			</MiAlert>
 
-				<ul class="divide-y">
-					<li
-						v-for="server in health.servers"
-						:key="server.host"
-						class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm first:pt-0
-							last:pb-0"
-					>
-						<span class="flex min-w-0 items-center gap-2">
-							<span
-								class="size-2.5 shrink-0 rounded-full"
-								:class="server.up ? 'bg-green-500' : 'bg-red-500'"
-							/>
-							<span class="truncate font-mono">{{ server.host }}</span>
-						</span>
-						<span class="text-muted-foreground text-xs">
-							{{ server.up ? `${server.latencyMs ?? "—"} мс` : "недоступний" }}
-						</span>
-						<span class="ml-auto flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+			<MiList as="ul">
+				<MiListRow v-for="server in health.servers" :key="server.host" as="li">
+					<MiStatusDot :variant="server.up ? 'ok' : 'danger'" />
+					<span class="mi-list__text">
+						<span class="mi-list__title truncate font-mono">{{ server.host }}</span>
+						<span class="mi-list__sub flex flex-wrap gap-x-3">
 							<span v-for="key in server.keys" :key="key.index">
 								Ключ {{ key.index }}:
 								<span :class="KEY_STATUS_CLASSES[key.status]">{{
@@ -87,9 +65,12 @@ function keyLabel(key: CistKeyHealth) {
 								}}</span>
 							</span>
 						</span>
-					</li>
-				</ul>
-			</template>
-		</UiCardContent>
-	</UiCard>
+					</span>
+					<span class="mi-list__value">
+						{{ server.up ? `${server.latencyMs ?? "—"} мс` : "недоступний" }}
+					</span>
+				</MiListRow>
+			</MiList>
+		</template>
+	</MiSection>
 </template>

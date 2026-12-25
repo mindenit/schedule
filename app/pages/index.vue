@@ -7,6 +7,7 @@ const scheduleStore = useScheduleStore()
 const { trackEvent } = useAnalytics()
 
 useUrlState()
+const route = useRoute()
 
 // Fire once on the very first visit when no schedules are configured.
 // skipHydrate prevents SSR/client mismatch (matches pattern in other stores/pages).
@@ -15,6 +16,14 @@ onMounted(() => {
 	if (!hasSeenFirstVisit.value && scheduleStore.allSchedules.length === 0) {
 		hasSeenFirstVisit.value = true
 		trackEvent("first_visit")
+		// Seven columns are unreadable on a phone, so newcomers start on the day list.
+		if (
+			isNewLayout.value &&
+			!route.query.view &&
+			window.matchMedia("(max-width: 767px)").matches
+		) {
+			calendarStore.setView("day")
+		}
 	}
 })
 
@@ -95,6 +104,8 @@ watch(
 	},
 	{ immediate: true }
 )
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>

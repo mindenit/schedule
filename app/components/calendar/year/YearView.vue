@@ -184,7 +184,10 @@ function onMonthClick(date: Date) {
 			 No slide animation — year changes are an instant swap.
 			 ---------------------------------------------------------------- -->
 		<div class="min-h-0 flex-1 overflow-y-auto lg:hidden">
-			<div class="grid grid-cols-2 gap-2 p-2">
+			<div
+				class="grid grid-cols-2 gap-0.5 [&>*:nth-child(even)]:rounded-r-none
+					[&>*:nth-child(odd)]:rounded-l-none"
+			>
 				<BigCalendarMonthMini
 					v-for="month in currentPanel.months"
 					:key="month.date.getTime()"

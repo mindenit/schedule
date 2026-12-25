@@ -96,9 +96,8 @@ definePageMeta({
 				<div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
 					<a
 						href="https://www.mozilla.org/uk/firefox/new/"
-						class="dark:bg-fiord-900 dark:border-fiord-800 flex flex-col items-center
-							rounded-lg border border-gray-100 p-4 shadow transition-all
-							hover:-translate-y-1 hover:shadow-lg"
+						class="bg-card border-line flex flex-col items-center rounded-lg border p-4
+							shadow transition-all hover:-translate-y-1 hover:shadow-lg"
 					>
 						<div class="mb-3 text-4xl">🦊</div>
 						<p class="text-center text-sm leading-3.5 font-semibold dark:text-white">
@@ -107,9 +106,8 @@ definePageMeta({
 					</a>
 					<a
 						href="https://www.google.com/intl/uk/chrome/"
-						class="dark:bg-fiord-900 dark:border-fiord-800 flex flex-col items-center
-							rounded-lg border border-gray-100 p-4 shadow transition-all
-							hover:-translate-y-1 hover:shadow-lg"
+						class="bg-card border-line flex flex-col items-center rounded-lg border p-4
+							shadow transition-all hover:-translate-y-1 hover:shadow-lg"
 					>
 						<div class="mb-3 text-4xl">🌐</div>
 						<p class="text-center text-sm leading-3.5 font-semibold dark:text-white">
@@ -118,9 +116,8 @@ definePageMeta({
 					</a>
 					<a
 						href="https://brave.com/download/"
-						class="dark:bg-fiord-900 dark:border-fiord-800 flex flex-col items-center
-							rounded-lg border border-gray-100 p-4 shadow transition-all
-							hover:-translate-y-1 hover:shadow-lg"
+						class="bg-card border-line flex flex-col items-center rounded-lg border p-4
+							shadow transition-all hover:-translate-y-1 hover:shadow-lg"
 					>
 						<div class="mb-3 text-4xl">🛡️</div>
 						<p class="text-center text-sm leading-3.5 font-semibold dark:text-white">
@@ -129,9 +126,8 @@ definePageMeta({
 					</a>
 					<a
 						href="https://www.opera.com/uk"
-						class="dark:bg-fiord-900 dark:border-fiord-800 flex flex-col items-center
-							rounded-lg border border-gray-100 p-4 shadow transition-all
-							hover:-translate-y-1 hover:shadow-lg"
+						class="bg-card border-line flex flex-col items-center rounded-lg border p-4
+							shadow transition-all hover:-translate-y-1 hover:shadow-lg"
 					>
 						<div class="mb-3 text-4xl">🔴</div>
 						<p class="text-center text-sm leading-3.5 font-semibold dark:text-white">

@@ -177,14 +177,13 @@ void main() {
 `
 
 // Palette-tuned defaults for the maintenance page.
-// color1 ≈ royal-blue-400 (oklch 68.5% 0.1567 275.78)
-// color2 ≈ fiord-700 (oklch 36.79% 0.032 256.83)
+// color1 = --blue-2, color2 = --graphite-4 (WebGL uniforms cannot read CSS variables)
 const props = withDefaults(defineProps<SoftAuroraProps>(), {
 	speed: 0.3,
 	scale: 1.5,
 	brightness: 0.7,
-	color1: "#4a78e0",
-	color2: "#354066",
+	color1: "#5b9bec",
+	color2: "#4c4740",
 	noiseFrequency: 2.5,
 	noiseAmplitude: 1.0,
 	bandHeight: 0.5,

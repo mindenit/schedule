@@ -47,6 +47,6 @@ export function useSeo(opts: UseSeoOptions) {
 					? toValue(opts.description)
 					: SEO_DEFAULT_DESCRIPTION
 		),
-		headline: opts.ogImage?.headline ?? SEO_SITE_SHORT_NAME,
+		headline: opts.ogImage?.headline ?? SEO_SITE_NAME,
 	})
 }

@@ -25,7 +25,7 @@ interface Props {
 	totalEventsCount: number
 	/**
 	 * When false (incoming panel during slide animation), all interactive
-	 * machinery is skipped: UiPopover, click handlers, cursor-pointer.
+	 * machinery is skipped: popover, click handlers, cursor-pointer.
 	 * Markup, sizing and badge presentation stay pixel-identical to the live cell.
 	 * Defaults to true.
 	 */
@@ -38,29 +38,32 @@ const calendarStore = useCalendarStore()
 
 const { trackEvent } = useAnalytics()
 
-// cn() merges static + conditional classes into a single deterministic string on
-// both SSR and client. Split static/dynamic bindings cause class-order divergence:
+// Static + conditional classes in one binding, so SSR and client agree on their order.
+// Split static/dynamic bindings cause class-order divergence:
 // SSR serializer puts object keys first; client patchClass appends them after static.
-const dayClasses = computed(() =>
-	cn("flex size-6 items-center justify-center rounded-full text-xs font-medium", {
-		"text-muted-foreground/50": !props.cell.currentMonth && !props.isDateToday,
-		"text-muted-foreground": props.cell.currentMonth && !props.isDateToday,
-		"bg-primary": props.isDateToday && props.cell.currentMonth,
-		"bg-primary/40": props.isDateToday && !props.cell.currentMonth,
-	})
-)
+const dayClasses = computed(() => [
+	"flex size-6 items-center justify-center rounded-full text-xs font-medium",
+	{
+		"text-fg-3": !props.cell.currentMonth && !props.isDateToday,
+		"text-fg-2": props.cell.currentMonth && !props.isDateToday,
+		"bg-acc text-acc-fg": props.isDateToday && props.cell.currentMonth,
+		"bg-acc-soft text-acc-soft-fg": props.isDateToday && !props.cell.currentMonth,
+	},
+])
 
-const containerClasses = computed(() =>
-	cn("bg-card flex h-full flex-col overflow-hidden p-2.5", {
+const containerClasses = computed(() => [
+	"bg-card rounded-r2 flex h-full flex-col overflow-hidden p-2.5 pt-1.5",
+	{
 		"opacity-80": !props.cell.currentMonth,
-	})
-)
+	},
+])
 
-const eventAreaClasses = computed(() =>
-	cn("flex flex-1 gap-1 overflow-hidden lg:flex-col lg:gap-1", {
+const eventAreaClasses = computed(() => [
+	"flex flex-1 gap-1 overflow-hidden lg:flex-col lg:gap-1",
+	{
 		"opacity-50": !props.cell.currentMonth,
-	})
-)
+	},
+])
 
 // ── Dynamic slot calculation ─────────────────────────────────────────────────
 // Each badge row is h-6 (24px) with gap-1 (4px) between rows.
@@ -115,6 +118,11 @@ const displayGroups = computed(() => {
 	return props.allGroups.slice(0, slots - 1)
 })
 
+function openBucket(bucket: Schedule[], triggerEl: HTMLElement) {
+	if (bucket.length > 1) openOverflowPopover(bucket, triggerEl)
+	else openEventPopover(bucket[0]!, triggerEl)
+}
+
 const hiddenEvents = computed(() => props.allGroups.slice(displayGroups.value.length).flat())
 
 const hasMoreEvents = computed(() => hiddenEvents.value.length > 0)
@@ -123,7 +131,7 @@ const remainingEventsCount = computed(() => hiddenEvents.value.length)
 
 const hasVisibleEvents = computed(() => displayGroups.value.length > 0)
 
-// Single shared popover per cell — one UiPopover instance instead of one per event.
+// Single shared popover per cell — one popover instance instead of one per event.
 // The anchor is set to the clicked badge element so Reka UI positions correctly.
 const popoverOpen = ref(false)
 const anchorEl = ref<HTMLElement | null>(null)
@@ -181,7 +189,7 @@ const badgeMap = computed(() => {
 		:aria-selected="isDateToday"
 		:class="containerClasses"
 	>
-		<div class="flex h-8 w-full shrink-0 items-center justify-center">
+		<div class="mb-1 flex h-6 w-full shrink-0 items-center justify-center">
 			<span :class="dayClasses">
 				{{ cell.day }}
 			</span>
@@ -197,8 +205,8 @@ const badgeMap = computed(() => {
 				<span
 					v-if="totalEventsCount > 0"
 					:aria-label="`${totalEventsCount} ${pluralUk(totalEventsCount, 'заняття', 'заняття', 'занять')}`"
-					class="bg-primary flex size-5 items-center justify-center rounded-full text-xs
-						font-semibold"
+					class="bg-acc text-acc-fg flex size-5 items-center justify-center rounded-full
+						text-xs font-semibold"
 				>
 					{{ totalEventsCount }}
 				</span>
@@ -215,37 +223,20 @@ const badgeMap = computed(() => {
 					v-memo="[group.map((e) => e.id).join('-'), interactive]"
 					class="flex h-6 shrink-0 gap-1"
 				>
-					<template v-if="group.length > 1">
-						<BigCalendarMonthEventBadge
-							v-for="event in group"
-							:key="event.id"
-							:event="event"
-							:color-class="badgeMap.get(event.id)?.colorClass"
-							:time-range="badgeMap.get(event.id)?.timeRange"
-							:cell-date="startOfDay(cell.date)"
-							:interactive="interactive"
-							class="hide-time min-w-0 flex-1"
-							@click="
-								interactive &&
-								openEventPopover(event, $event.currentTarget as HTMLElement)
-							"
-						/>
-					</template>
-
-					<template v-else-if="group[0]">
-						<BigCalendarMonthEventBadge
-							:event="group[0]!"
-							:color-class="badgeMap.get(group[0]!.id)?.colorClass"
-							:time-range="badgeMap.get(group[0]!.id)?.timeRange"
-							:cell-date="startOfDay(cell.date)"
-							:interactive="interactive"
-							class="w-full"
-							@click="
-								interactive &&
-								openEventPopover(group[0]!, $event.currentTarget as HTMLElement)
-							"
-						/>
-					</template>
+					<BigCalendarMonthEventBadge
+						v-for="bucket in mergeSame(group)"
+						:key="bucket[0]!.id"
+						:event="bucket[0]!"
+						:count="bucket.length"
+						:color-class="badgeMap.get(bucket[0]!.id)?.colorClass"
+						:time-range="badgeMap.get(bucket[0]!.id)?.timeRange"
+						:cell-date="startOfDay(cell.date)"
+						:interactive="interactive"
+						:class="mergeSame(group).length > 1 ? 'hide-time min-w-0 flex-1' : 'w-full'"
+						@click="
+							interactive && openBucket(bucket, $event.currentTarget as HTMLElement)
+						"
+					/>
 				</div>
 
 				<div v-if="hasMoreEvents" class="flex h-6 shrink-0 gap-1">
@@ -268,9 +259,14 @@ const badgeMap = computed(() => {
 			<!-- One shared popover per cell, anchored to the last-clicked badge element -->
 			<!-- v-if="interactive": skip mounting the Popover tree entirely on the incoming -->
 			<!-- (non-interactive) panel — this is the primary cost saving for animation lag. -->
-			<UiPopover v-if="interactive" v-model:open="popoverOpen">
-				<UiPopoverAnchor :reference="anchorEl ?? undefined" />
-				<UiPopoverContent class="w-80">
+			<MiPopover v-if="interactive" v-model:open="popoverOpen">
+				<MiPopoverAnchor :reference="anchorEl ?? undefined" />
+				<MiPopoverContent
+					class="w-80 p-4"
+					align="center"
+					:side-offset="4"
+					:aria-label="popoverMode === 'event' ? 'Деталі заняття' : 'Список занять'"
+				>
 					<BigCalendarEventPopover
 						v-if="popoverMode === 'event' && activeEvent"
 						:event="activeEvent"
@@ -280,8 +276,8 @@ const badgeMap = computed(() => {
 						:events="activeHiddenEvents"
 						:date="cell.date"
 					/>
-				</UiPopoverContent>
-			</UiPopover>
+				</MiPopoverContent>
+			</MiPopover>
 		</div>
 	</div>
 </template>

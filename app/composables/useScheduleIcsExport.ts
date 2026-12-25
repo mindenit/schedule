@@ -32,14 +32,14 @@ export const useScheduleIcsExport = () => {
 
 			const { startTimestamp, endTimestamp } = getAcademicYearTimestamps()
 
-			useSonner.loading("Завантаження розкладу", {
+			toast.loading("Завантаження розкладу", {
 				id: loadingToastId,
 				description: "Отримання даних за навчальний рік...",
 			})
 
 			const buildOptions = scheduleOptionsByType[scheduleType]
 			if (!buildOptions) {
-				useSonner.error("Помилка експорту", {
+				toast.error("Помилка експорту", {
 					id: loadingToastId,
 					description: "Невідомий тип розкладу",
 				})
@@ -51,7 +51,7 @@ export const useScheduleIcsExport = () => {
 			)
 
 			if (!events || events.length === 0) {
-				useSonner.warning("Немає даних", {
+				toast.warning("Немає даних", {
 					id: loadingToastId,
 					description: "Розклад на цей навчальний рік не знайдено",
 				})
@@ -69,12 +69,12 @@ export const useScheduleIcsExport = () => {
 				includeDescription: true,
 			})
 
-			useSonner.success("Експорт завершено", {
+			toast.success("Експорт завершено", {
 				id: loadingToastId,
 				description: `Завантажено ${events.length} подій у форматі ICS`,
 			})
 		} catch {
-			useSonner.error("Помилка експорту", {
+			toast.error("Помилка експорту", {
 				id: loadingToastId,
 				description: "Не вдалося експортувати розклад",
 			})
@@ -92,7 +92,7 @@ export const useScheduleIcsExport = () => {
 	) => {
 		try {
 			if (!currentEvents || currentEvents.length === 0) {
-				useSonner.warning("Немає даних", {
+				toast.warning("Немає даних", {
 					description: "Немає подій для експорту",
 				})
 				return
@@ -109,11 +109,11 @@ export const useScheduleIcsExport = () => {
 				includeDescription: true,
 			})
 
-			useSonner.success("Експорт завершено", {
+			toast.success("Експорт завершено", {
 				description: `Завантажено ${currentEvents.length} подій у форматі ICS`,
 			})
 		} catch {
-			useSonner.error("Помилка експорту", {
+			toast.error("Помилка експорту", {
 				description: "Не вдалося експортувати поточний розклад",
 			})
 		}

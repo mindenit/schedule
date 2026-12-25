@@ -4,6 +4,8 @@ import { getEventTimeRange } from "~/utils/event-cache"
 
 interface Props {
 	event?: Schedule
+	/** How many parallel classes this badge stands for. */
+	count?: number
 	class?: string
 	/**
 	 * Pre-baked color class from MonthView.buildPanel.
@@ -26,7 +28,7 @@ interface Props {
 	interactive?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { interactive: true })
+const props = withDefaults(defineProps<Props>(), { interactive: true, count: 1 })
 
 // Only instantiate composables when pre-baked data is not provided.
 // This is the backward-compat path (e.g. the "+N more" overflow badge has no event).
@@ -35,14 +37,14 @@ const _timezone = !props.timeRange && props.event ? useTimezone() : null
 
 // Interactive base — includes cursor, hover shadow, transition.
 const BASE_CLASSES =
-	"group flex w-full h-6.5 select-none items-center gap-1 rounded-md px-2 text-xs font-medium cursor-pointer transition-shadow duration-200 hover:shadow-sm"
+	"group flex w-full h-6.5 select-none items-center gap-1 rounded-r2 px-2 text-xs font-medium cursor-pointer transition-shadow duration-200 hover:shadow-el1"
 
 // Non-interactive base — same layout, no interactivity affordances.
 // Used when :interactive=false (incoming panel during animation).
 const BASE_CLASSES_STATIC =
-	"group flex w-full h-6.5 select-none items-center gap-1 rounded-md px-2 text-xs font-medium"
+	"group flex w-full h-6.5 select-none items-center gap-1 rounded-r2 px-2 text-xs font-medium"
 
-const FALLBACK_COLOR = "bg-muted text-muted-foreground w-full"
+const FALLBACK_COLOR = "bg-fill-1 text-fg-2 w-full"
 
 const badgeClasses = computed(() => [
 	props.interactive ? BASE_CLASSES : BASE_CLASSES_STATIC,
@@ -65,7 +67,7 @@ const formattedTime = computed(() => {
 		:tabindex="interactive ? 0 : undefined"
 		:aria-label="
 			interactive && event
-				? `${event.subject.title}${formattedTime ? ', ' + formattedTime : ''}`
+				? `${event.subject.title}${count > 1 ? `, ${count} ${pluralUk(count, 'заняття', 'заняття', 'занять')}` : ''}${formattedTime ? ', ' + formattedTime : ''}`
 				: undefined
 		"
 		:class="badgeClasses"
@@ -75,7 +77,7 @@ const formattedTime = computed(() => {
 		<slot v-if="$slots.default" />
 		<template v-else>
 			<span class="flex-1 shrink-0 truncate">
-				{{ event!.subject.brief }}
+				{{ event!.subject.brief }}<template v-if="count > 1"> ×{{ count }}</template>
 			</span>
 			<span class="shrink-0 truncate group-[.hide-time]:hidden">{{ formattedTime }}</span>
 		</template>

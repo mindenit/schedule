@@ -63,19 +63,19 @@ const handleImportLinks = (file: File) => {
 			const countBefore = totalLinkCount.value
 			const result = linksStore.importLinks(raw)
 			if (!result.success) {
-				useSonner.error("Помилка імпорту", {
+				toast.error("Помилка імпорту", {
 					description: result.error || "Не вдалося імпортувати посилання",
 				})
 			} else {
 				// Diff against pre-import count — works for both array and object backup formats.
 				const count = totalLinkCount.value - countBefore
 				trackEvent("links_imported", { count })
-				useSonner.success("Імпорт завершено", {
+				toast.success("Імпорт завершено", {
 					description: "Посилання успішно імпортовані",
 				})
 			}
 		} catch {
-			useSonner.error("Помилка імпорту", {
+			toast.error("Помилка імпорту", {
 				description: "Файл має неправильний формат",
 			})
 		}
@@ -105,19 +105,19 @@ const handleMainImport = (event: Event) => {
 <template>
 	<div class="flex flex-col gap-3">
 		<div class="flex flex-wrap items-center justify-end gap-2">
-			<UiButton v-if="hasLinks" size="sm" variant="outline" @click="toggleSelectAll">
+			<MiButton v-if="hasLinks" size="sm" variant="outline" @click="toggleSelectAll">
 				{{ allSelected ? "Скасувати вибір" : "Вибрати все" }}
-			</UiButton>
-			<UiButton
+			</MiButton>
+			<MiButton
 				v-if="SHARE_LINKS && selectedLinkIds.length > 0"
 				size="sm"
 				variant="outline"
 				@click="showShareDialog = true"
 			>
-				<AppIcon name="lucide:share-2" />
+				<AppIcon name="ph:share-network" />
 				Поділитися ({{ selectedLinkIds.length }})
-			</UiButton>
-			<UiButton
+			</MiButton>
+			<MiButton
 				v-if="hasLinks"
 				size="sm"
 				variant="outline"
@@ -136,17 +136,17 @@ const handleMainImport = (event: Event) => {
 					}
 				"
 			>
-				<AppIcon name="lucide:download" />
+				<AppIcon name="ph:download-simple" />
 				{{
 					selectedLinkIds.length > 0
 						? `Експортувати (${selectedLinkIds.length})`
 						: "Експортувати все"
 				}}
-			</UiButton>
-			<UiButton size="sm" variant="outline" @click="triggerImport">
-				<AppIcon name="lucide:upload" />
+			</MiButton>
+			<MiButton size="sm" variant="outline" @click="triggerImport">
+				<AppIcon name="ph:upload-simple" />
 				Імпортувати
-			</UiButton>
+			</MiButton>
 		</div>
 
 		<div>

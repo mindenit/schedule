@@ -3,34 +3,26 @@ const open = defineModel<boolean>("open", { required: true })
 </script>
 
 <template>
-	<UiDialog v-model:open="open">
-		<UiDialogContent class="sm:max-w-sm">
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:keyboard" />
-					Клавіатурні скорочення
-				</UiDialogTitle>
-				<UiDialogDescription>Швидка навігація по календарю</UiDialogDescription>
-			</UiDialogHeader>
+	<MiDialog v-model:open="open" description="Швидка навігація по календарю">
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:keyboard" />
+				Клавіатурні скорочення
+			</span>
+		</template>
 
-			<div class="flex flex-col gap-1">
-				<div
-					v-for="shortcut in KEYBOARD_SHORTCUTS"
-					:key="shortcut.key"
-					class="flex items-center justify-between gap-4 rounded-md px-2 py-1.5"
-				>
-					<span class="text-sm">{{ shortcut.label }}</span>
-					<UiKbdGroup>
-						<UiKbd v-for="k in shortcut.keys" :key="k">{{ k }}</UiKbd>
-					</UiKbdGroup>
-				</div>
-			</div>
-
-			<UiDialogFooter>
-				<p class="text-muted-foreground w-full text-center text-xs">
-					Скорочення не працюють, коли відкрито діалог
-				</p>
-			</UiDialogFooter>
-		</UiDialogContent>
-	</UiDialog>
+		<MiList as="ul">
+			<MiListRow v-for="shortcut in KEYBOARD_SHORTCUTS" :key="shortcut.key" as="li" compact>
+				<span class="mi-list__text">
+					<span class="mi-list__title">{{ shortcut.label }}</span>
+				</span>
+				<span class="mi-kbd-group">
+					<MiKbd v-for="k in shortcut.keys" :key="k">{{ k }}</MiKbd>
+				</span>
+			</MiListRow>
+		</MiList>
+		<p class="text-fg-2 mt-4 text-center text-xs">
+			Скорочення не працюють, коли відкрито діалог
+		</p>
+	</MiDialog>
 </template>

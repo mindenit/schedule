@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from "#app"
+import { NuxtLink } from "#components"
 
 const props = defineProps<{
 	error: NuxtError
@@ -11,14 +12,14 @@ const meta = computed(() =>
 	is404.value
 		? {
 				code: "404",
-				icon: "lucide:map-minus",
+				icon: "ph:map-trifold",
 				title: "Сторінку не знайдено",
 				description:
 					"Вибачте, ми не можемо знайти сторінку, яку ви шукаєте. Можливо, її було переміщено або видалено.",
 			}
 		: {
 				code: String(props.error?.statusCode ?? 500),
-				icon: "lucide:server-crash",
+				icon: "ph:cloud-warning",
 				title: "Щось пішло не так",
 				description:
 					"Сталася неочікувана помилка. Спробуйте оновити сторінку або повернутися пізніше.",
@@ -72,7 +73,7 @@ const stackTrace = computed(() => {
 
 		<main class="relative z-10 flex flex-col items-center gap-6">
 			<!-- Hero icon -->
-			<Icon :name="meta.icon" class="text-muted-foreground/50 size-16! md:size-20!" />
+			<Icon :name="meta.icon" class="text-fg-3 size-16! md:size-20!" />
 
 			<!-- Status code -->
 			<span class="text-8xl font-bold tracking-tight select-none">{{ meta.code }}</span>
@@ -81,26 +82,24 @@ const stackTrace = computed(() => {
 			<h1 class="text-3xl font-semibold">{{ meta.title }}</h1>
 
 			<!-- Description -->
-			<p class="text-muted-foreground max-w-md text-base">{{ meta.description }}</p>
+			<p class="text-fg-2 max-w-md text-base">{{ meta.description }}</p>
 
 			<!-- CTAs -->
 			<div class="flex flex-col items-center gap-3 sm:flex-row">
-				<NuxtLink to="/">
-					<UiButton size="lg">
-						<AppIcon name="lucide:home" />
-						Повернутися на головну
-					</UiButton>
-				</NuxtLink>
-				<UiButton
+				<MiButton :as="NuxtLink" to="/" variant="primary" size="lg">
+					<AppIcon name="ph:house" />
+					Повернутися на головну
+				</MiButton>
+				<MiButton
 					v-if="!is404"
 					size="lg"
 					variant="outline"
 					:disabled="!isOnline"
 					@click="handleClearError"
 				>
-					<AppIcon :name="isOnline ? 'lucide:refresh-cw' : 'lucide:wifi-off'" />
+					<AppIcon :name="isOnline ? 'ph:arrow-clockwise' : 'ph:wifi-slash'" />
 					{{ isOnline ? "Спробувати ще раз" : "Немає з'єднання" }}
-				</UiButton>
+				</MiButton>
 			</div>
 		</main>
 
@@ -108,13 +107,13 @@ const stackTrace = computed(() => {
 		<IsDevelopment>
 			<details class="w-full max-w-2xl text-left">
 				<summary
-					class="text-muted-foreground mb-2 cursor-pointer text-xs font-medium
-						tracking-wide uppercase select-none"
+					class="text-fg-2 mb-2 cursor-pointer text-xs font-medium tracking-wide uppercase
+						select-none"
 				>
 					Dev — Error details
 				</summary>
 				<pre
-					class="bg-muted border-border mt-2 max-h-96 overflow-auto rounded-md border p-4
+					class="bg-fill-1 border-line rounded-r2 mt-2 max-h-96 overflow-auto border p-4
 						font-mono text-xs leading-relaxed"
 					>{{ stackTrace }}</pre>
 			</details>
