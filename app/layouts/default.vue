@@ -28,8 +28,16 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 						md:gap-6"
 				>
 					<aside class="hidden min-h-0 flex-col gap-4 md:flex">
-						<NewSidebar v-if="isNewLayout" />
-						<TheSidebar v-else show-add-dialog />
+						<!-- Phones never see it, so they skip hydrating it. -->
+						<LazyNewSidebar
+							v-if="isNewLayout"
+							hydrate-on-media-query="(min-width: 768px)"
+						/>
+						<LazyTheSidebar
+							v-else
+							show-add-dialog
+							hydrate-on-media-query="(min-width: 768px)"
+						/>
 					</aside>
 					<main class="flex min-h-0 flex-1 flex-col">
 						<h1 class="sr-only">Розклад</h1>
