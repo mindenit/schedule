@@ -117,7 +117,7 @@ Beyond Nuxt's defaults, `nuxt.config` adds:
 ## Modules
 
 ```
-@nuxt/scripts             # third-party script loading (includes useScriptGoogleAnalytics)
+@nuxt/scripts             # third-party script loading (third-party script loading; not used for Rybbit)
 @nuxt/eslint              # ESLint with generated .nuxt/eslint.config.mjs
 @nuxt/icon                # icon component; client bundle (27 KB) holds all 61 used icons inline
 @nuxtjs/color-mode        # dark/light/system mode via data-theme on <html>
@@ -221,7 +221,7 @@ const myRef = skipHydrate(useStorage(STORAGE_KEYS.myKey, defaultValue))
 | `MAINTENANCE=true` | env | Enables maintenance mode (`runtimeConfig.public.maintenance`) |
 | `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
 | `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD` | env | `/dash` page and its API proxy, see `.env.example` |
-| `NUXT_PUBLIC_GA_MEASUREMENT_ID` | env | GA4 measurement ID (`G-XXXXXXXXXX`). Empty = analytics disabled, no script loaded. |
+| `NUXT_PUBLIC_RYBBIT_SITE_ID` | env | Rybbit site ID. Empty = analytics disabled, no script loaded. |
 | `SHOW_HIRING_BANNER` | `constants/index.ts` | Set to `false` to hide hiring banner without deleting code |
 
 **Runtime config public keys** (accessible anywhere as `useRuntimeConfig().public.*`):
@@ -287,16 +287,14 @@ auto-populate the merge commit message without extra manual steps.
 
 ## Analytics
 
-Google Analytics 4 via `@nuxt/scripts` `useScriptGoogleAnalytics()`. No separate Nuxt module — GA is loaded dynamically in `app/composables/useAnalytics.ts`.
+Rybbit, self-hosted at `analytics.mindenit.org`. `app/composables/useAnalytics.ts` inserts the script tag itself; the `useScript` helpers of `@nuxt/scripts` did not run it.
 
-- **Enabled only when** `NUXT_PUBLIC_GA_MEASUREMENT_ID` is set. Empty = no script, no banner, no data.
-- **Consent Mode v2:** GA4 script initialises with `analytics_storage: "denied"`. Data only flows after the user accepts the consent banner (`ConsentBanner.vue`).
-- **Consent state** persisted in `localStorage` under `STORAGE_KEYS.analyticsConsent` (`"mindenit:analytics-consent"`). Banner is shown once; choice is honoured on all subsequent visits.
-- **Anonymous user_id:** a stable UUID is stored in `localStorage` under `STORAGE_KEYS.analyticsId` (`"mindenit:anon-id"`). Migrates the old `op-anon-id` key on first load.
-- **Auto-tracking** (page_view, outbound clicks, scroll, file_download, video) via GA4 Enhanced Measurement — must be enabled in GA4 dashboard: Admin → Data Streams → Web stream → Enhanced measurement → all on.
-- **Custom events** — all tracked via `useAnalytics().trackEvent(name, properties)`. Type registry in `app/types/analytics.ts` (32 event kinds). The composable no-ops when consent is not granted or when the measurement ID is empty.
+- **Enabled only when** `NUXT_PUBLIC_RYBBIT_SITE_ID` is set.
+- **Cookieless**, so there is no consent banner. Users can turn it off in settings (`STORAGE_KEYS.analyticsConsent = "declined"`), effective on the next load.
+- **Page views and outbound clicks** are tracked by the script itself.
+- **Custom events** go through `useAnalytics().trackEvent(name, properties)`; types are in `app/types/analytics.ts`. Values are sent as strings or numbers.
 
-Do not add a manual `<script>` for gtag to `app.head` — `useScriptGoogleAnalytics` handles injection.
+Do not add a manual `<script>` tag to `app.head`.
 
 ---
 
