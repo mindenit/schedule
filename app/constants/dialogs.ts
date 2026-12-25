@@ -1,7 +1,5 @@
 import type { DialogConfig } from "~/types/dialogs"
 
-export type { DialogConfig }
-
 export const DIALOGS_CONFIG: DialogConfig[] = [
 	{
 		id: "app-promotion",
