@@ -14,7 +14,7 @@ export function useTodaySchedule() {
 	)
 	const { data, isLoading } = useScheduleQuery(scheduleId, start, end)
 	const events = computed(() => data.value ?? [])
-	const now = useNow({ interval: 30_000 })
+	const now = useNow({ scheduler: (update) => useIntervalFn(update, 30_000) })
 
 	return { events, isLoading, now }
 }

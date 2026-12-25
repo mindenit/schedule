@@ -4,3 +4,4 @@ node_modules
 dist
 *.md
 LICENSE
+pnpm-lock.yaml
