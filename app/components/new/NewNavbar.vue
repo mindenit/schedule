@@ -9,8 +9,8 @@ watch(isAddOpen, (open) => {
 
 <template>
 	<div
-		class="bg-fill-1 flex w-full items-center gap-0.5 px-1 py-2 md:hidden [&_button]:size-8
-			[&_button_svg]:size-3.5"
+		class="bg-fill-1 rounded-b-r3 mb-0.5 flex w-full items-center gap-0.5 px-1 py-2 md:hidden
+			[&_button]:size-8 [&_button_svg]:size-3.5"
 	>
 		<MiSheet v-model:open="isMenuOpen" side="left" title="Меню">
 			<template #trigger>

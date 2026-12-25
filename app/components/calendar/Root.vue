@@ -76,10 +76,7 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 		{{ announcement }}
 	</div>
 
-	<div
-		class="hide-scrollbar rounded-r3 relative flex h-full flex-col overflow-x-hidden
-			max-md:rounded-t-none"
-	>
+	<div class="hide-scrollbar md:rounded-r3 relative flex h-full flex-col overflow-x-hidden">
 		<div
 			class="min-h-0 flex-1 transition-[opacity,filter] duration-300 ease-in-out"
 			:class="{ 'blur-sm': showOverlay }"

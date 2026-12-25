@@ -54,25 +54,34 @@ const hours = CALENDAR_HOURS
 		Shared by DayView (one instance) and WeekView (one column per day).
 		The parent is responsible for the outer motion.div and absolute positioning.
 	-->
-	<div class="flex min-h-0 flex-1 gap-1">
+	<div class="flex min-h-0 flex-1 gap-0.5 md:gap-1">
 		<!-- Hour gutter -->
-		<div class="relative flex w-18 shrink-0 flex-col">
+		<div class="relative flex w-4.5 shrink-0 flex-col md:w-18">
 			<div
 				v-for="(hour, index) in hours"
 				:key="hour"
-				class="bg-fill-1 first:rounded-t-r2 last:rounded-b-r2 relative flex flex-1
-					items-start justify-end pr-2"
+				class="bg-fill-1 first:rounded-tr-r2 md:first:rounded-tl-r2 md:last:rounded-b-r2
+					relative flex flex-1 items-start justify-end pr-0.5 md:pr-2"
 			>
-				<span v-if="index !== 0" class="text-fg-2 text-xs">
-					{{ formatHour(hour) }}
+				<span v-if="index !== 0" class="text-fg-2 text-[0.625rem] md:text-xs">
+					{{ formatHour(hour).slice(0, 2)
+					}}<span class="max-md:hidden">{{ formatHour(hour).slice(2) }}</span>
 				</span>
 			</div>
 		</div>
 
 		<!-- Event grid -->
 		<div class="relative flex-1">
-			<div class="rounded-r2 flex h-full flex-col gap-1 overflow-hidden">
-				<div v-for="hour in hours" :key="hour" class="bg-card rounded-r1 relative flex-1" />
+			<div
+				class="rounded-r2 flex h-full flex-col gap-0.5 overflow-hidden max-md:rounded-r-none
+					max-md:rounded-b-none md:gap-1"
+			>
+				<div
+					v-for="hour in hours"
+					:key="hour"
+					class="bg-card rounded-r1 relative flex-1 max-md:rounded-r-none
+						max-md:last:rounded-b-none"
+				/>
 			</div>
 			<div class="absolute inset-0">
 				<BigCalendarEventRenderer

@@ -97,14 +97,14 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 			v-if="isNewLayout"
 			role="group"
 			aria-label="Дні тижня"
-			class="grid grid-cols-7 gap-1 p-1 md:hidden"
+			class="grid grid-cols-7 gap-0.5 pb-0.5 md:hidden"
 		>
 			<button
 				v-for="day in weekDays"
 				:key="day.getTime()"
 				type="button"
 				class="rounded-r2 flex min-h-11 cursor-pointer flex-col items-center justify-center
-					text-xs"
+					text-xs first:rounded-l-none last:rounded-r-none"
 				:class="isSameDay(day, selectedDate) ? 'bg-acc text-acc-fg' : 'bg-fill-1 text-fg-2'"
 				:aria-pressed="isSameDay(day, selectedDate)"
 				:aria-label="format(day, 'EEEE d MMMM', { locale: uk })"
@@ -115,7 +115,7 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 			</button>
 		</div>
 
-		<div ref="dayView" class="rounded-r3 relative flex min-h-0 flex-1">
+		<div ref="dayView" class="md:rounded-r3 relative flex min-h-0 flex-1">
 			<div class="relative flex flex-1 flex-col overflow-hidden">
 				<!-- Incoming panel (behind / beside current during animation or drag) -->
 				<motion.div

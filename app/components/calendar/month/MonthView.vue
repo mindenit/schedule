@@ -154,6 +154,10 @@ function gridRows({ busyWeeks }: MonthPanel) {
 	return busyWeeks.map((busy) => (busy ? "minmax(0, 3fr)" : "minmax(3.5rem, 1fr)")).join(" ")
 }
 
+// Tiles that touch the phone screen keep square corners there.
+const SCREEN_EDGES =
+	"max-md:[&>*:nth-child(7n+1)]:rounded-l-none max-md:[&>*:nth-child(7n)]:rounded-r-none max-md:[&>*:nth-last-child(-n+7)]:rounded-b-none"
+
 const monthRootEl = useTemplateRef("monthRoot")
 
 const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, onDragEnd } =
@@ -172,20 +176,21 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 <template>
 	<div ref="monthRoot" class="relative flex h-full flex-col">
 		<!-- Week day header — outside the animated panels, always visible -->
-		<div role="row" class="mb-1 grid shrink-0 grid-cols-7 gap-1">
+		<div role="row" class="mb-0.5 grid shrink-0 grid-cols-7 gap-0.5 md:mb-1 md:gap-1">
 			<div
 				v-for="day in weekDays"
 				:key="day"
 				role="columnheader"
 				:aria-label="day"
 				class="bg-fill-1 text-fg-2 rounded-r2 md:first:rounded-tl-r3 md:last:rounded-tr-r3
-					flex items-center justify-center py-2 text-xs font-medium"
+					flex items-center justify-center py-2 text-xs font-medium
+					max-md:first:rounded-l-none max-md:last:rounded-r-none"
 			>
 				{{ day }}
 			</div>
 		</div>
 
-		<div class="rounded-b-r3 relative min-h-0 flex-1 overflow-hidden">
+		<div class="md:rounded-b-r3 relative min-h-0 flex-1 overflow-hidden">
 			<!--
 			Incoming panel — rendered as a non-interactive grid during animation.
 			:interactive="false" on each DayCell skips the popover + click handlers +
@@ -198,7 +203,8 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 				v-if="incomingPanel"
 				role="grid"
 				aria-hidden="true"
-				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
+				class="absolute inset-0 grid grid-cols-7 gap-0.5 overflow-hidden md:gap-1"
+				:class="SCREEN_EDGES"
 				:style="{
 					gridTemplateRows: gridRows(incomingPanel),
 					x: incomingX,
@@ -223,7 +229,8 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 			<motion.div
 				role="grid"
 				:aria-label="`Місяць: ${currentPanel.date.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`"
-				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
+				class="absolute inset-0 grid grid-cols-7 gap-0.5 overflow-hidden md:gap-1"
+				:class="SCREEN_EDGES"
 				:style="{
 					gridTemplateRows: gridRows(currentPanel),
 					x: currentX,
