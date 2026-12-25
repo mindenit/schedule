@@ -148,7 +148,7 @@ Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for br
 
 ## Component system — Mindenit UI
 
-- Components come from `@mindenit/ui-vue`, pinned with `@mindenit/ui` and `@mindenit/ui-nuxt` to one **exact** version. Upgrade the three together and never install without a version: the `latest` tag is the old 0.2 line.
+- Components come from `@mindenit/ui-vue`, pinned with `@mindenit/ui` and `@mindenit/ui-nuxt` to one **exact** version. Upgrade the three together and keep the version exact.
 - Docs ship in the package: `node_modules/@mindenit/ui/AGENTS.md` and `node_modules/@mindenit/ui/docs/<component>.md`. Read them before using a component.
 - `<MiButton>` renders an `<a>` when it has `href`; for a router link use `:as="NuxtLink"` (import it from `#components`).
 - `<MiTabs>` keeps every panel mounted. Put `v-if` on the panel content when it fetches or is heavy.
