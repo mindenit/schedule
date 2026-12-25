@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
 
 	// Dialog manager bookkeeping
 	dialogsShown: "mindenit:dialogs-shown",
+	loadCount: "mindenit:load-count",
 
 	// User-added meeting links per subject/event-type
 	links: "mindenit:links",
@@ -31,6 +32,8 @@ export const STORAGE_KEYS = {
 	snowEffect: "mindenit:settings:snow-effect",
 	urlSync: "mindenit:settings:url-sync",
 	timezone: "mindenit:settings:timezone",
+	// Opt-in redesign (cookie — the server renders the layout)
+	newLayout: "mindenit:settings:new-layout",
 
 	// Maintenance bypass cookie (set via /maintenance dev access flow)
 	devAccess: "mindenit:dev-access",

@@ -9,11 +9,14 @@ export const useDialogManager = () => {
 		{}
 	)
 
+	const loadCount = useStorage(STORAGE_KEYS.loadCount, 0)
+
 	const currentDialog = ref<DialogConfig | null>(null)
 	const isDialogOpen = ref(false)
 
 	const shouldShowDialog = (dialog: DialogConfig): boolean => {
 		if (!dialog.enabled) return false
+		if (loadCount.value < (dialog.minLoads ?? 0)) return false
 
 		const shown = shownDialogs.value[dialog.id]
 
@@ -60,6 +63,7 @@ export const useDialogManager = () => {
 	}
 
 	const initializeDialogs = () => {
+		loadCount.value++
 		const nextDialog = getNextDialog()
 		if (nextDialog) {
 			showDialog(nextDialog)
