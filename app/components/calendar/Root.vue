@@ -65,6 +65,8 @@ const overlayContent = computed(() => {
 	if (props.error) return "error"
 	return null
 })
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
@@ -74,10 +76,7 @@ const overlayContent = computed(() => {
 		{{ announcement }}
 	</div>
 
-	<div
-		class="hide-scrollbar relative flex h-full flex-col overflow-x-hidden rounded-lg
-			max-md:rounded-t-none"
-	>
+	<div class="hide-scrollbar md:rounded-r3 relative flex h-full flex-col overflow-x-hidden">
 		<div
 			class="min-h-0 flex-1 transition-[opacity,filter] duration-300 ease-in-out"
 			:class="{ 'blur-sm': showOverlay }"
@@ -87,7 +86,7 @@ const overlayContent = computed(() => {
 					(err) => {
 						console.error('[Calendar] render error:', err)
 						trackEvent('app_error', { status: 0, source: 'calendar' })
-						useSonner.error('Помилка відображення', {
+						toast.error('Помилка відображення', {
 							description: err?.message || 'Не вдалося відрендерити календар',
 						})
 					}
@@ -112,20 +111,19 @@ const overlayContent = computed(() => {
 
 				<template #error="{ error: renderError, clearError }">
 					<div class="flex h-full items-center justify-center p-4">
-						<UiAlert variant="destructive" class="mx-2 w-sm">
-							<UiAlertTitle>Помилка відображення календаря</UiAlertTitle>
-							<UiAlertDescription>
-								<p class="mb-3">
-									{{
-										renderError?.message ||
-										"Виникла непередбачена помилка при рендерингу календаря."
-									}}
-								</p>
-								<UiButton size="sm" variant="outline" @click="clearError"
-									>Спробувати знову</UiButton
-								>
-							</UiAlertDescription>
-						</UiAlert>
+						<MiAlert
+							tone="danger"
+							heading="Помилка відображення календаря"
+							class="mx-2 w-sm"
+						>
+							{{
+								renderError?.message ||
+								"Виникла непередбачена помилка при рендерингу календаря."
+							}}
+							<template #actions>
+								<MiButton size="sm" @click="clearError">Спробувати знову</MiButton>
+							</template>
+						</MiAlert>
 					</div>
 				</template>
 			</NuxtErrorBoundary>
@@ -141,51 +139,71 @@ const overlayContent = computed(() => {
 		>
 			<div
 				v-if="showOverlay"
-				class="bg-background/70 pointer-events-none absolute inset-0 flex items-center
+				class="bg-win/70 pointer-events-none absolute inset-0 flex items-center
 					justify-center backdrop-blur-sm"
 			>
-				<AppEmptyState
+				<MiCard
 					v-if="overlayContent === 'no-schedule'"
-					variant="card"
-					icon="lucide:alert-circle"
-					title="Розклад не обрано"
-					description="Оберіть або додайте розклад"
-					class="pointer-events-auto"
+					flush
+					class="shadow-el2 pointer-events-auto mx-4"
 				>
-					<template #actions>
-						<UiButton class="max-md:hidden" size="sm" @click="isAddDialogOpen = true">
-							<AppIcon name="lucide:plus" />
-							Додати розклад
-						</UiButton>
-					</template>
-				</AppEmptyState>
+					<MiEmptyState heading="Розклад не обрано" :heading-level="2">
+						<template #icon><AppIcon name="ph:warning-circle" size="xl" /></template>
+						Оберіть або додайте розклад
+						<template #actions>
+							<MiButton
+								variant="primary"
+								size="sm"
+								:class="{ 'max-md:hidden': !isNewLayout }"
+								@click="isAddDialogOpen = true"
+							>
+								<AppIcon name="ph:plus" />
+								Додати розклад
+							</MiButton>
+							<MiButton
+								v-if="isNewLayout"
+								:href="PLAY_STORE_URL"
+								target="_blank"
+								rel="noopener noreferrer"
+								variant="ghost"
+								size="sm"
+								@click="trackEvent('play_market_clicked')"
+							>
+								<AppIcon name="mingcute:google-play-fill" />
+								Android-додаток
+							</MiButton>
+						</template>
+					</MiEmptyState>
+				</MiCard>
 
-				<TheLoader
+				<MiSpinner
 					v-else-if="overlayContent === 'loading'"
 					size="lg"
-					class="pointer-events-auto"
+					label="Завантаження розкладу"
 				/>
 
-				<AppEmptyState
+				<MiCard
 					v-else-if="overlayContent === 'offline-no-data'"
-					variant="card"
-					icon="lucide:wifi-off"
-					title="Немає з'єднання"
-					description="Збережених даних для цього розкладу немає"
-					class="pointer-events-auto"
-				/>
+					flush
+					class="shadow-el2 pointer-events-auto mx-4"
+				>
+					<MiEmptyState heading="Немає з'єднання" :heading-level="2">
+						<template #icon><AppIcon name="ph:wifi-slash" size="xl" /></template>
+						Збережених даних для цього розкладу немає
+					</MiEmptyState>
+				</MiCard>
 
-				<UiAlert
+				<MiAlert
 					v-else-if="overlayContent === 'error'"
-					variant="destructive"
+					tone="danger"
+					heading="Помилка"
 					class="pointer-events-auto mx-2 w-sm"
 				>
-					<UiAlertTitle>Помилка</UiAlertTitle>
-					<UiAlertDescription>
-						<p v-if="error">Не вдалося завантажити розклад: {{ error.message }}</p>
-						<p v-else>Виникла невідома помилка при завантаженні розкладу.</p>
-					</UiAlertDescription>
-				</UiAlert>
+					<template v-if="error">
+						Не вдалося завантажити розклад: {{ error.message }}
+					</template>
+					<template v-else>Виникла невідома помилка при завантаженні розкладу.</template>
+				</MiAlert>
 			</div>
 		</Transition>
 	</div>

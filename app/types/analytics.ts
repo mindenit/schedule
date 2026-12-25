@@ -6,9 +6,7 @@ import type { TCalendarView } from "./calendar"
  * Key   = event name passed to trackEvent()
  * Value = payload shape (use `never` for events with no properties)
  *
- * GA4 Enhanced Measurement auto-tracks: page_view, outbound clicks, scroll, file_download, video.
- * Enable Enhanced Measurement in GA4: Admin → Data Streams → Web stream → Enhanced measurement.
- * Everything here is our custom instrumentation on top of that baseline.
+ * Rybbit tracks page views and outbound clicks on its own; these are our events.
  */
 
 export interface AnalyticsEvents {
@@ -90,6 +88,9 @@ export interface AnalyticsEvents {
 	settings_changed: { setting: string; value: unknown }
 	/** User copies diagnostics info to clipboard from the settings panel. */
 	diagnostics_copied: never
+
+	/** Sent once when the app opens: which design this visitor has on. */
+	design_used: { design: "new" | "classic" }
 
 	// ── Errors ────────────────────────────────────────────────────────────────
 	/** An unhandled app-level error was presented to the user. */

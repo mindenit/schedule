@@ -44,50 +44,21 @@ function dismiss() {
 		leave-from-class="translate-y-0 opacity-100"
 		leave-to-class="-translate-y-2 opacity-0"
 	>
-		<!-- Desktop sidebar card -->
-		<UiAlert
-			v-if="isVisible && variant === 'card'"
-			variant="warning"
-			class="flex-col items-start gap-2"
-		>
-			<div class="flex w-full flex-col gap-0.5">
-				<UiAlertTitle class="flex items-center gap-1.5">
-					<AppIcon name="lucide:link" class="shrink-0" aria-hidden="true" />
-					{{ selectedSchedule?.name }}
-				</UiAlertTitle>
-				<UiAlertDescription>
-					Відкрито за посиланням — не збережено до вашого списку
-				</UiAlertDescription>
-			</div>
-			<div class="mt-1 flex gap-2">
-				<UiButton size="sm" class="h-7 text-xs" @click="save">Зберегти до списку</UiButton>
-				<UiButton size="sm" variant="ghost" class="h-7 text-xs" @click="dismiss">
-					Не зберігати
-				</UiButton>
-			</div>
-		</UiAlert>
-
-		<!-- Mobile top banner -->
-		<div
-			v-else-if="isVisible && variant === 'banner'"
-			class="bg-muted border-border flex items-center gap-3 border-b px-4 py-2 text-sm"
+		<MiAlert
+			v-if="isVisible"
+			tone="warn"
 			role="status"
+			:class="{ 'rounded-none': variant === 'banner' }"
+			:heading="selectedSchedule?.name"
 		>
-			<AppIcon name="lucide:link" class="text-muted-foreground shrink-0" aria-hidden="true" />
-			<span class="min-w-0 flex-1 leading-tight">
-				<strong class="text-foreground block truncate">{{ selectedSchedule?.name }}</strong>
-				<span class="text-muted-foreground text-xs">не збережено до списку</span>
-			</span>
-			<UiButton size="sm" class="h-7 shrink-0 text-xs" @click="save">Зберегти</UiButton>
-			<UiButton
-				size="icon"
-				variant="ghost"
-				class="text-muted-foreground hover:text-foreground size-7 shrink-0"
-				aria-label="Закрити"
-				@click="dismiss"
-			>
-				<AppIcon name="lucide:x" size="3.5" aria-hidden="true" />
-			</UiButton>
-		</div>
+			<template #icon><AppIcon name="ph:link" /></template>
+			не збережено до списку
+			<template #actions>
+				<MiButton variant="primary" size="sm" @click="save">Зберегти</MiButton>
+				<MiButton icon size="sm" variant="ghost" aria-label="Закрити" @click="dismiss">
+					<AppIcon name="ph:x" />
+				</MiButton>
+			</template>
+		</MiAlert>
 	</Transition>
 </template>

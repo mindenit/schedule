@@ -21,7 +21,7 @@ export function useLinkCrud() {
 		if (editingLink) {
 			linksStore.updateLink(subjectId, eventType, { ...editingLink, ...linkData })
 			trackEvent("link_edited")
-			useSonner.success("Посилання оновлено", { description: "Зміни успішно збережено" })
+			toast.success("Посилання оновлено", { description: "Зміни успішно збережено" })
 		} else {
 			linksStore.addLink(
 				subjectId,
@@ -30,7 +30,7 @@ export function useLinkCrud() {
 				subject
 			)
 			trackEvent("link_added")
-			useSonner.success("Посилання додано", {
+			toast.success("Посилання додано", {
 				description: "Нове посилання успішно створено",
 			})
 		}
@@ -39,7 +39,7 @@ export function useLinkCrud() {
 	function deleteLink(subjectId: number, eventType: string, linkId: string) {
 		linksStore.deleteLink(subjectId, eventType, linkId)
 		trackEvent("link_deleted")
-		useSonner.success("Посилання видалено", { description: "Посилання успішно видалено" })
+		toast.success("Посилання видалено", { description: "Посилання успішно видалено" })
 	}
 
 	return { saveLink, deleteLink }

@@ -145,8 +145,11 @@ export function useSwipeNavigator<TPanel extends SwipeablePanel>(
 	const peekRight = ref<TPanel | null>(null) as Ref<TPanel | null>
 	let peekBuilt = false
 
+	// How far apart two panels travel: the container plus the grid's own gap (gap-0.5 md:gap-1),
+	// so neighbouring views do not touch mid-swipe.
 	function getWidth(): number {
-		return containerRef.value?.clientWidth ?? fallbackWidth
+		const gap = window.matchMedia("(max-width: 767px)").matches ? 2 : 4
+		return (containerRef.value?.clientWidth ?? fallbackWidth) + gap
 	}
 
 	/**

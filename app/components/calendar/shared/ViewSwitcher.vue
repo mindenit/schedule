@@ -7,7 +7,7 @@ interface Props {
 	variant?: "default" | "iconOnly"
 }
 
-const props = withDefaults(defineProps<Props>(), { variant: "default" })
+withDefaults(defineProps<Props>(), { variant: "default" })
 
 const calendarStore = useCalendarStore()
 const { view } = storeToRefs(calendarStore)
@@ -26,42 +26,40 @@ function updateView(newView: unknown) {
 </script>
 
 <template>
-	<template v-if="props.variant === 'iconOnly'">
-		<UiDropdownMenu>
-			<UiDropdownMenuTrigger as-child>
-				<UiButton variant="ghost" size="icon" :aria-label="`Вид: ${viewLabel}`">
-					<AppIcon name="lucide:layout-grid" />
-				</UiButton>
-			</UiDropdownMenuTrigger>
-			<UiDropdownMenuContent align="end">
-				<UiDropdownMenuRadioGroup :model-value="view" @update:model-value="updateView">
-					<UiDropdownMenuRadioItem
-						v-for="option in VIEW_OPTIONS"
-						:key="option.value"
-						:value="option.value"
-						icon="lucide:check"
-					>
-						{{ option.label }}
-					</UiDropdownMenuRadioItem>
-				</UiDropdownMenuRadioGroup>
-			</UiDropdownMenuContent>
-		</UiDropdownMenu>
-	</template>
-
-	<template v-else>
-		<UiSelect :model-value="view" @update:model-value="updateView">
-			<UiSelectTrigger class="w-auto max-md:w-full" aria-label="Вид календаря">
-				<UiSelectValue>{{ viewLabel }}</UiSelectValue>
-			</UiSelectTrigger>
-			<UiSelectContent>
-				<UiSelectItem
+	<MiMenu>
+		<MiMenuTrigger>
+			<MiButton
+				v-if="variant === 'iconOnly'"
+				variant="ghost"
+				icon
+				:aria-label="`Вид: ${viewLabel}`"
+			>
+				<AppIcon name="ph:squares-four" />
+			</MiButton>
+			<MiButton
+				v-else
+				variant="outline"
+				class="min-w-28 justify-between"
+				:aria-label="`Вид: ${viewLabel}`"
+			>
+				{{ viewLabel }}
+				<AppIcon name="ph:caret-down" size="3.5" />
+			</MiButton>
+		</MiMenuTrigger>
+		<MiMenuContent align="end" class="min-w-40">
+			<MiMenuRadioGroup
+				:model-value="view"
+				aria-label="Вид календаря"
+				@update:model-value="updateView"
+			>
+				<MiMenuRadioItem
 					v-for="option in VIEW_OPTIONS"
 					:key="option.value"
 					:value="option.value"
 				>
 					{{ option.label }}
-				</UiSelectItem>
-			</UiSelectContent>
-		</UiSelect>
-	</template>
+				</MiMenuRadioItem>
+			</MiMenuRadioGroup>
+		</MiMenuContent>
+	</MiMenu>
 </template>

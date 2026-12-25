@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isSameWeek, startOfWeek, getISOWeek, getYear } from "date-fns"
+import { endOfWeek, isSameWeek, startOfWeek, getISOWeek, getYear } from "date-fns"
 import type { Schedule } from "@mindenit/nurekit"
 import { motion } from "motion-v"
 import { WEEK_OPTIONS } from "~/constants/calendar"
@@ -145,6 +145,7 @@ onMounted(() => {
 		<BigCalendarEmptyStateOverlay
 			:show="!hasEvents"
 			description="У цьому тижні немає запланованих пар"
+			:after="endOfWeek(currentPanel.date, WEEK_OPTIONS)"
 		/>
 	</div>
 </template>

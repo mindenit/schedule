@@ -65,10 +65,11 @@ interface MonthCellSnapshot {
 interface MonthPanel {
 	date: Date
 	cellSnapshots: MonthCellSnapshot[]
-	weeksCount: number
+	/** One flag per week row. */
+	busyWeeks: boolean[]
 }
 
-const FALLBACK_COLOR = "bg-muted text-muted-foreground"
+const FALLBACK_COLOR = "bg-fill-1 text-fg-2"
 
 // ---------------------------------------------------------------------------
 // Panel memo: key = "YYYY-M" + allEvents reference.
@@ -139,8 +140,23 @@ function buildPanelImpl(date: Date): MonthPanel {
 		}
 	})
 
-	return { date, cellSnapshots, weeksCount: Math.ceil(cells.length / 7) }
+	const busyWeeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) =>
+		cellSnapshots.slice(week * 7, week * 7 + 7).some((c) => c.totalEventsCount > 0)
+	)
+
+	return { date, cellSnapshots, busyWeeks }
 }
+
+// In the new layout a week without classes takes a third of a busy one. Decided at
+// render time: cached panels must follow the layout switch.
+function gridRows({ busyWeeks }: MonthPanel) {
+	if (!isNewLayout.value) return `repeat(${busyWeeks.length}, 1fr)`
+	return busyWeeks.map((busy) => (busy ? "minmax(0, 3fr)" : "minmax(3.5rem, 1fr)")).join(" ")
+}
+
+// Tiles that touch the phone screen keep square corners there.
+const SCREEN_EDGES =
+	"max-md:[&>*:nth-child(7n+1)]:rounded-l-none max-md:[&>*:nth-child(7n)]:rounded-r-none max-md:[&>*:nth-last-child(-n+7)]:rounded-b-none"
 
 const monthRootEl = useTemplateRef("monthRoot")
 
@@ -153,28 +169,31 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 		events: () => props.events,
 		timezone: () => effectiveTimezone.value,
 	})
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
 	<div ref="monthRoot" class="relative flex h-full flex-col">
 		<!-- Week day header — outside the animated panels, always visible -->
-		<div role="row" class="mb-1 grid shrink-0 grid-cols-7 gap-1">
+		<div role="row" class="mb-0.5 grid shrink-0 grid-cols-7 gap-0.5 md:mb-1 md:gap-1">
 			<div
 				v-for="day in weekDays"
 				:key="day"
 				role="columnheader"
 				:aria-label="day"
-				class="bg-muted/50 text-muted-foreground flex items-center justify-center py-2
-					text-xs font-medium md:first:rounded-tl-2xl md:last:rounded-tr-2xl"
+				class="bg-fill-1 text-fg-2 rounded-r2 md:first:rounded-tl-r3 md:last:rounded-tr-r3
+					flex items-center justify-center py-2 text-xs font-medium
+					max-md:first:rounded-l-none max-md:last:rounded-r-none"
 			>
 				{{ day }}
 			</div>
 		</div>
 
-		<div class="relative min-h-0 flex-1 overflow-hidden rounded-b-2xl">
+		<div class="md:rounded-b-r3 relative min-h-0 flex-1 overflow-hidden">
 			<!--
 			Incoming panel — rendered as a non-interactive grid during animation.
-			:interactive="false" on each DayCell skips UiPopover + click handlers +
+			:interactive="false" on each DayCell skips the popover + click handlers +
 			hover/cursor/transition on badges, eliminating the per-cell component
 			mount cost (~42 Popover trees) that caused dense-month animation lag.
 			Markup and sizing are pixel-identical to the live panel, so there is no
@@ -184,9 +203,10 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 				v-if="incomingPanel"
 				role="grid"
 				aria-hidden="true"
-				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
+				class="absolute inset-0 grid grid-cols-7 gap-0.5 overflow-hidden md:gap-1"
+				:class="SCREEN_EDGES"
 				:style="{
-					gridTemplateRows: `repeat(${incomingPanel.weeksCount}, 1fr)`,
+					gridTemplateRows: gridRows(incomingPanel),
 					x: incomingX,
 					willChange: 'transform',
 					contain: 'layout paint',
@@ -209,9 +229,10 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 			<motion.div
 				role="grid"
 				:aria-label="`Місяць: ${currentPanel.date.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`"
-				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
+				class="absolute inset-0 grid grid-cols-7 gap-0.5 overflow-hidden md:gap-1"
+				:class="SCREEN_EDGES"
 				:style="{
-					gridTemplateRows: `repeat(${currentPanel.weeksCount}, 1fr)`,
+					gridTemplateRows: gridRows(currentPanel),
 					x: currentX,
 					willChange: 'transform',
 					contain: 'layout paint',

@@ -23,14 +23,22 @@ export const STORAGE_KEYS = {
 
 	// Dialog manager bookkeeping
 	dialogsShown: "mindenit:dialogs-shown",
+	loadCount: "mindenit:load-count",
 
 	// User-added meeting links per subject/event-type
 	links: "mindenit:links",
 
 	// Per-feature settings
+	// Old on/off key, read once to carry an explicit "on" over to snowMode
 	snowEffect: "mindenit:settings:snow-effect",
+	snowMode: "mindenit:settings:snow-mode",
+	snowIntensity: "mindenit:settings:snow-intensity",
+	snowWind: "mindenit:settings:snow-wind",
+	snowPiles: "mindenit:settings:snow-piles",
 	urlSync: "mindenit:settings:url-sync",
 	timezone: "mindenit:settings:timezone",
+	// Opt-in redesign (cookie — the server renders the layout)
+	newLayout: "mindenit:settings:new-layout",
 
 	// Maintenance bypass cookie (set via /maintenance dev access flow)
 	devAccess: "mindenit:dev-access",
@@ -38,11 +46,8 @@ export const STORAGE_KEYS = {
 	// One-time first-visit tracking (set true after first-ever page load)
 	firstVisitSeen: "mindenit:first-visit-seen",
 
-	// Analytics consent ("accepted" | "declined" | null means not yet decided)
+	// Analytics opt-out: "declined" turns it off (settings switch).
 	analyticsConsent: "mindenit:analytics-consent",
-
-	// Anonymous analytics ID — stable UUID persisted across sessions for GA4 user_id
-	analyticsId: "mindenit:anon-id",
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

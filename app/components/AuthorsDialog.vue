@@ -1,75 +1,61 @@
 <script setup lang="ts">
 import { AUTHORS } from "~/constants"
+
+const isOpen = useState(DIALOG_KEYS.authors, () => false)
 </script>
 
 <template>
-	<UiDialog>
-		<UiDialogTrigger as-child>
-			<UiButton variant="ghost" size="sm" class="w-full justify-start gap-2">
-				<AppIcon name="lucide:info" />
+	<MiDialog v-model:open="isOpen" description="Інформація про розробників цього застосунку">
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:users" />
 				Про авторів
-			</UiButton>
-		</UiDialogTrigger>
-		<UiDialogContent class="sm:max-w-md">
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:users" />
-					Про авторів
-				</UiDialogTitle>
-				<UiDialogDescription>
-					Інформація про розробників цього застосунку
-				</UiDialogDescription>
-			</UiDialogHeader>
+			</span>
+		</template>
 
-			<div class="space-y-4">
-				<div
-					v-for="author in AUTHORS"
-					:key="author.name"
-					class="bg-muted flex items-center gap-3 rounded-lg p-3"
-				>
-					<img
-						:src="author.avatar"
-						:alt="author.name"
-						width="40"
-						height="40"
-						class="pointer-events-none size-10 rounded-full object-cover"
-						loading="lazy"
-					/>
-					<div>
-						<p class="font-medium">{{ author.name }}</p>
-						<p class="text-muted-foreground text-sm">{{ author.role }}</p>
-					</div>
-					<NuxtLink
-						:to="author.linkedin"
-						external
-						target="_blank"
-						rel="noopener noreferrer"
-						:aria-label="`Профіль ${author.name} в LinkedIn`"
-						class="hover:bg-accent dark:hover:bg-accent/50 ml-auto inline-flex size-9
-							shrink-0 items-center justify-center rounded-md transition-colors"
+		<div class="space-y-4">
+			<MiList as="ul">
+				<MiListRow v-for="author in AUTHORS" :key="author.name" as="li">
+					<MiAvatar :name="author.name" :src="author.avatar" />
+					<span class="mi-list__text">
+						<span class="mi-list__title">{{ author.name }}</span>
+						<span class="mi-list__sub">{{ author.role }}</span>
+					</span>
+					<MiTooltip
+						><MiTooltipTrigger
+							><MiButton
+								:href="author.linkedin"
+								target="_blank"
+								rel="noopener noreferrer"
+								variant="ghost"
+								icon
+								:aria-label="`Профіль ${author.name} в LinkedIn`"
+							>
+								<AppIcon
+									name="brandico:linkedin-rect"
+								/> </MiButton></MiTooltipTrigger
+						><MiTooltipContent>Профіль у LinkedIn</MiTooltipContent></MiTooltip
 					>
-						<AppIcon name="brandico:linkedin-rect" />
-					</NuxtLink>
-				</div>
+				</MiListRow>
+			</MiList>
 
-				<div class="text-muted-foreground text-center text-base">
-					<p>Застосунок розроблено за підтримки</p>
-					<p>Харківського національного університету радіоелектроніки</p>
-					<p class="mt-2 text-[0.65rem] leading-relaxed">
-						Mindenit Schedule не є офіційним джерелом розкладу занять ХНУРЕ.
-						Адміністрація сайту не несе відповідальності за актуальність та
-						достовірність інформації щодо розкладу. Для отримання офіційної інформації
-						рекомендуємо звертатися до офіційних джерел університету.
-					</p>
-				</div>
+			<div class="text-fg-2 text-center text-base">
+				<p>Застосунок розроблено за підтримки</p>
+				<p>Харківського національного університету радіоелектроніки</p>
+				<p class="mt-2 text-[0.65rem] leading-relaxed">
+					Mindenit Schedule не є офіційним джерелом розкладу занять ХНУРЕ. Адміністрація
+					сайту не несе відповідальності за актуальність та достовірність інформації щодо
+					розкладу. Для отримання офіційної інформації рекомендуємо звертатися до
+					офіційних джерел університету.
+				</p>
 			</div>
+		</div>
 
-			<UiDialogFooter class="flex items-center justify-center">
-				<div class="text-muted-foreground flex items-center gap-2 text-sm">
-					<AppIcon name="lucide:heart" class="text-red-500" />
-					Зроблено з любов'ю
-				</div>
-			</UiDialogFooter>
-		</UiDialogContent>
-	</UiDialog>
+		<template #footer>
+			<div class="text-fg-2 flex w-full items-center justify-center gap-2 text-sm">
+				<AppIcon name="ph:heart" class="text-danger" />
+				Зроблено з любов'ю
+			</div>
+		</template>
+	</MiDialog>
 </template>

@@ -42,7 +42,7 @@ const copyToClipboard = async () => {
 			copied.value = false
 		}, 2000)
 	} catch {
-		useSonner.error("Помилка", {
+		toast.error("Помилка", {
 			description: "Не вдалося скопіювати посилання у буфер обміну",
 		})
 	}
@@ -55,58 +55,61 @@ const handleClose = () => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isOpen">
-		<UiDialogContent class="sm:max-w-md">
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:share-2" />
-					Поділіться посиланнями
-				</UiDialogTitle>
-				<UiDialogDescription
-					>Створіть посилання для передачі іншим користувачам</UiDialogDescription
-				>
-			</UiDialogHeader>
+	<MiDialog
+		v-model:open="isOpen"
+		description="Створіть посилання для передачі іншим користувачам"
+	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:share-network" />
+				Поділіться посиланнями
+			</span>
+		</template>
 
-			<div v-if="!sharableUrl" class="space-y-4">
-				<p class="text-muted-foreground text-sm">
-					Буде створено посилання для {{ selectedLinkIds.length }}
-					{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
-				</p>
-				<UiButton
-					class="w-full"
-					:disabled="isLoading || selectedLinkIds.length === 0"
-					@click="handleCreateLink"
-				>
-					<AppIcon name="lucide:share-2" class="mr-2" />
-					Створити посилання для поділу
-				</UiButton>
-			</div>
+		<div v-if="!sharableUrl" class="space-y-4">
+			<p class="text-fg-2 text-sm">
+				Буде створено посилання для {{ selectedLinkIds.length }}
+				{{ pluralUk(selectedLinkIds.length, "посилання", "посилання", "посилань") }}
+			</p>
+			<MiButton
+				variant="primary"
+				block
+				:loading="isLoading"
+				:disabled="selectedLinkIds.length === 0"
+				@click="handleCreateLink"
+			>
+				<AppIcon name="ph:share-network" />
+				Створити посилання для поділу
+			</MiButton>
+		</div>
 
-			<div v-else class="space-y-4">
-				<div class="bg-muted space-y-2 rounded-lg p-3">
-					<p class="text-muted-foreground text-xs">Ваше посилання:</p>
-					<div class="flex items-center gap-2">
-						<code class="bg-background flex-1 rounded p-2 text-xs break-all">
-							{{ sharableUrl }}
-						</code>
-						<UiButton
-							size="icon"
-							variant="outline"
-							:class="{ 'bg-green-100': copied }"
-							:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
-							@click="copyToClipboard"
-						>
-							<AppIcon :name="copied ? 'lucide:check' : 'lucide:copy'" />
-						</UiButton>
-					</div>
+		<div v-else class="space-y-4">
+			<MiFormField
+				label="Ваше посилання"
+				hint="Відправте це посилання тій особі, яка хоче імпортувати ваші посилання"
+			>
+				<div class="flex items-center gap-2">
+					<MiTextField :model-value="sharableUrl" readonly class="flex-1" />
+					<MiTooltip>
+						<MiTooltipTrigger>
+							<MiButton
+								icon
+								variant="outline"
+								:class="{ 'bg-ok-soft': copied }"
+								:aria-label="copied ? 'Скопійовано' : 'Копіювати посилання'"
+								@click="copyToClipboard"
+							>
+								<AppIcon :name="copied ? 'ph:check' : 'ph:copy'" />
+							</MiButton>
+						</MiTooltipTrigger>
+						<MiTooltipContent>
+							{{ copied ? "Скопійовано" : "Копіювати посилання" }}
+						</MiTooltipContent>
+					</MiTooltip>
 				</div>
+			</MiFormField>
 
-				<p class="text-muted-foreground text-xs">
-					Відправте це посилання тій особі, яка хоче імпортувати ваші посилання
-				</p>
-
-				<UiButton variant="outline" class="w-full" @click="handleClose"> Готово </UiButton>
-			</div>
-		</UiDialogContent>
-	</UiDialog>
+			<MiButton variant="outline" block @click="handleClose"> Готово </MiButton>
+		</div>
+	</MiDialog>
 </template>

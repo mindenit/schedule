@@ -44,21 +44,24 @@ app/
   pages/
     index.vue
     blocked.vue       # intentionally excluded from robots/sitemap
+    dash.vue          # CIST sync dashboard, client-only, behind basic auth
     maintenance.vue
     share/            # shared schedule routes
   layouts/
-    default.vue
+    default.vue       # one responsive tree; CSS switches phone/desktop
     without-navbar.vue
     maintenance.vue
   middleware/
     blocked.global.ts      # /blocked route guard
     maintenance.global.ts  # maintenance mode redirect
   components/
-    Ui/               # UI Thing — generated, ESLint-ignored, prefixed <Ui*>
     calendar/         # prefix BigCalendar*
     schedule/         # prefix Schedule*
     filters/          # prefix Filters*
     links/            # prefix Links*
+    dash/             # prefix Dash*
+    new/              # opt-in new design (settings flag isNewLayout)
+    settings/         # settings dialog tabs
     *.vue             # unprefixed global components (AppDialog, TheNavbar, etc.)
   composables/        # 16 domain composables (useScheduleQuery, useTimezone, etc.)
   constants/          # auto-imported globally (no import needed in .vue/.ts)
@@ -88,16 +91,15 @@ app/
     calendar.ts       # TCalendarView, TEventType, date/event types
     schedule.ts       # GenericScheduleItem, schedule entity types
   utils/
-    cn.ts             # clsx + tailwind-merge — for non-Ui components only
-    tanstack-table.ts # valueUpdater helper for @tanstack/vue-table
-    tw-helper.ts      # tw() tagged template for Tailwind autocomplete
+    index.ts          # barrel; date, download, string and plural helpers
   plugins/
     nurekit.ts        # provides $nurekit — SDK default baseUrl: https://sh.mindenit.org/api
     vue-query.ts      # TanStack Query client + IndexedDB persistence
   assets/css/
-    tailwind.css      # single canonical CSS — Tailwind v4 + UI Thing base + full token/palette set
+    tailwind.css      # single canonical CSS — Tailwind v4 + Mindenit token bridge + lesson type colours
 server/
-  routes/             # server routes (health, ready)
+  routes/             # server routes (health, ready, dash-api proxy, ingest relay)
+  plugins/            # env-check: required variables in production
 ```
 
 ---
@@ -107,25 +109,27 @@ server/
 Beyond Nuxt's defaults, `nuxt.config` adds:
 
 - **Dirs**: `~/types`, `~/constants`, `~/queries` — everything exported from these is globally available without an import statement.
-- **Named**: `tv`, `VariantProps` (from `tailwind-variants`); `useSonner` (alias of `toast` from `vue-sonner`).
+- **Named**: `toast` (from `@mindenit/ui-vue`).
+- **Components**: every `Mi*` export of `@mindenit/ui-vue`, registered by `@mindenit/ui-nuxt`.
 
 ---
 
 ## Modules
 
 ```
-@nuxt/scripts             # third-party script loading (includes useScriptGoogleAnalytics)
+@nuxt/scripts             # third-party script loading (third-party script loading; not used for Rybbit)
 @nuxt/eslint              # ESLint with generated .nuxt/eslint.config.mjs
-@nuxt/icon                # icon component; client bundle (18 KB) holds all 59 used icons inline
-@nuxtjs/color-mode        # dark/light/system mode via .dark class
+@nuxt/icon                # icon component; client bundle (27 KB) holds all 61 used icons inline
+@nuxtjs/color-mode        # dark/light/system mode via data-theme on <html>
+@mindenit/ui-nuxt         # Mindenit CSS, Ukrainian component strings
 @vueuse/nuxt              # VueUse composables auto-imported
 @pinia/nuxt               # Pinia state management
-@nuxt/fonts               # Inter + Afacad (400/600/700, latin + cyrillic, Google)
+@nuxt/fonts               # Inter + JetBrains Mono (variable) + Afacad (logo), latin + cyrillic, Google
 @nuxtjs/seo               # unified SEO: sitemap, robots, schema-org, og-image
 @yuta-inoue-ph/nuxt-vcalendar  # v-calendar integration module
-vue-sonner/nuxt           # toast notifications
 
 # Dev-only (NOT included in production builds):
+@nuxt/devtools            # not bundled with Nuxt 4.7+, so it is a devDependency
 @nuxt/hints               # browser performance observer overlay
 @nuxt/a11y                # accessibility hints overlay
 ```
@@ -134,7 +138,7 @@ vue-sonner/nuxt           # toast notifications
 
 ### Icon strategy
 
-All 59 used icons are inlined in the client JS bundle (18 KB, scan-generated at build time). Rendering order: **client bundle → same-origin `/_icons` server route (SW SWR-cached) → api.iconify.design CDN (online fallback only)**.
+Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for brand marks only. All 61 used icons are inlined in the client JS bundle (27 KB, scan-generated at build time). Rendering order: **client bundle → same-origin `/_icons` server route (SW SWR-cached) → api.iconify.design CDN (online fallback only)**.
 
 `serverBundle: false` — no full collection JSONs in the Nitro server bundle (logos + ph alone would add 12 MB). Icons render client-side after hydration; no SSR flash for these small icons.
 
@@ -142,27 +146,34 @@ All 59 used icons are inlined in the client JS bundle (18 KB, scan-generated at 
 
 ---
 
-## Component system — UI Thing (migrated from shadcn-nuxt)
+## Component system — Mindenit UI
 
-- UI Thing components live in `app/components/Ui/` and are registered with **`prefix: "Ui"`** (path-based, not flat). Sub-components inherit the directory as part of their name: `Ui/Dialog/Content.vue` → `<UiDialogContent>`.
-- **Never edit `app/components/Ui/` files for lint compliance** — they are ESLint-ignored. Re-scaffold via `npx ui-thing@latest add <name>` (config: `ui-thing.config.ts`, pnpm, `app/components/Ui`).
-- **Exception — `Ui/Tree/Item.vue`**: After any re-scaffold of the `tree` component, remove the `data-slot="tree-item"` attribute from the `<TreeItem>` element in `Item.vue`. This attribute causes a Volar/reka-ui@2.9.x generic-constraint type error (upstream bug). The attribute is unused in our CSS — removing it is safe and required for `pnpm typecheck` to pass.
-- **Exception — `Ui/Button.vue`**: After any re-scaffold of the `button` component, change `:disabled="disabled || loading"` (line ~15) to `:disabled="disabled || loading || undefined"`. Without `|| undefined`, Vue SSR omits the `disabled` attribute on `<a>` elements (correct), but the client-side hydration writes `disabled="false"` as a DOM string attribute, producing a hydration mismatch for every `<UiButton as="a">` usage (e.g., `TelegramButton`).
-- Add new UI components: `npx ui-thing@latest add button dialog select ...`
-- Styling inside `Ui/` uses **`tv()` from `tailwind-variants`**, not `cn()`/CVA. `cn()` is for everything outside `Ui/`.
-- For components used inside `h()` render functions, use `resolveComponent("UiButton")` — Nuxt auto-import cannot resolve through `h()`.
-- `app/components/Ui/Calendar.vue` wraps **v-calendar** loaded via the `@yuta-inoue-ph/nuxt-vcalendar` module (not a manual import). Key props: `expanded`, `locale="uk"`, `:attributes`, `@dayclick` (payload has `.date: Date`). The old reka-ui `DateValue` / `:weekday-format` API does not apply.
+- Components come from `@mindenit/ui-vue`, pinned with `@mindenit/ui` and `@mindenit/ui-nuxt` to one **exact** version. Upgrade the three together and keep the version exact.
+- Docs ship in the package: `node_modules/@mindenit/ui/AGENTS.md` and `node_modules/@mindenit/ui/docs/<component>.md`. Read them before using a component.
+- `<MiButton>` renders an `<a>` when it has `href`; for a router link use `:as="NuxtLink"` (import it from `#components`).
+- `<MiTabs>` keeps every panel mounted. Put `v-if` on the panel content when it fetches or is heavy.
+- For an icon in a `<MiDialog>` or `<MiAlertDialog>` title use the `#title` slot (the slot text is the accessible name; the alert dialog still needs the `title` prop). `<MiSheet>` takes only a `title` string.
+- Icon-only buttons shown on desktop get a `<MiTooltip>`. For a dialog trigger put it inside the `#trigger` slot. Exception: the `/dash` groups table uses `title`, a run has 1000+ rows.
+- `calendar/month/DayCell.vue` has one popover per cell, placed against the clicked badge with `<MiPopoverAnchor :reference>`.
+- `SidebarCalendar.vue` wraps **v-calendar** (the kit has no calendar), themed through `--vc-*` variables in that file.
+
+---
+
+## Layout
+
+`layouts/default.vue` renders a single tree, so the navbar and page mount once. Do not add a second tree per breakpoint; switch with `md:` classes. The sidebar is lazy and hydrates only from 768px up, because phones never show it (their drawer has its own copy).
+
+The server cannot read `localStorage` or the viewport. Anything that depends on them must render the server's version until mounted (`useMounted()`), or hydration mismatches.
 
 ---
 
 ## Styling / theme
 
 - **Tailwind v4** (CSS-first). No `tailwind.config.js`. All theme tokens live in `@theme` / `@theme inline` blocks inside the CSS files.
-- **Never wrap OKLCH tokens in `hsl()`** — the tokens are already OKLCH values; `hsl(var(--border))` produces invalid CSS here.
-- **Single CSS file:** `~/assets/css/tailwind.css` (`@import "tailwindcss"` + `tw-animate-css` + `@tailwindcss/forms`). Defines `:root` / `.dark` token blocks, the full palette scales (`fiord`, `royal-blue`, `amaranth`, `christi`), `--font-accent` (used by `TheLogo`), and the `.hide-scrollbar` / `no-scrollbar` utilities. Edit only this file when changing theme tokens.
-- Palette variables (`--color-fiord-*`, `--color-royal-blue-*`, etc.) must be defined in `@theme inline` before they can be referenced in `:root`/`.dark` blocks and used as Tailwind utilities.
-- Dark mode class: `.dark` (no suffix). Set via `@nuxtjs/color-mode`, `storageKey: "nuxt-color-mode"`, default preference: `"system"`.
-- `.prettierrc`: **tabs**, no semis, double quotes, `printWidth: 100`, `tailwindFunctions: ["clsx", "cn", "tv"]`.
+- **Use the token utilities** from `@mindenit/ui/tailwind.css`: `bg-win`, `bg-card`, `bg-fill-1`, `text-fg-1`, `text-fg-2`, `border-line`, `bg-acc`, `text-acc-text`, `bg-acc-soft`, `text-ok` / `text-warn` / `text-danger`, `rounded-r1`…`r4`, `shadow-el1`…`el3`. They follow the theme, so `dark:` is rarely needed.
+- **Single CSS file:** `~/assets/css/tailwind.css`. The only colours of our own are the lesson types (`--event-*`).
+- Dark mode: `data-theme="dark"` on `<html>`, set by `@nuxtjs/color-mode`. The preference stays in localStorage under `nuxt-color-mode`; the `@mindenit/ui-nuxt` head script reads the same `colorMode.storage` / `storageKey`. Do not change those two: users would lose their saved theme.
+- `.prettierrc`: **tabs**, no semis, double quotes, `printWidth: 100`.
 
 ---
 
@@ -208,8 +219,9 @@ const myRef = skipHydrate(useStorage(STORAGE_KEYS.myKey, defaultValue))
 | Var / Const | Where | Purpose |
 |---|---|---|
 | `MAINTENANCE=true` | env | Enables maintenance mode (`runtimeConfig.public.maintenance`) |
-| `NUXT_OG_IMAGE_SECRET` | env | **Required in production** — server refuses to start if missing (checked in `server/plugins/env-check.ts` at runtime, not build time) |
-| `NUXT_PUBLIC_GA_MEASUREMENT_ID` | env | GA4 measurement ID (`G-XXXXXXXXXX`). Empty = analytics disabled, no script loaded. |
+| `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
+| `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD` | env | `/dash` page and its API proxy, see `.env.example` |
+| `NUXT_PUBLIC_RYBBIT_SITE_ID` | env | Rybbit site ID. Empty = analytics disabled, no script loaded. |
 | `SHOW_HIRING_BANNER` | `constants/index.ts` | Set to `false` to hide hiring banner without deleting code |
 
 **Runtime config public keys** (accessible anywhere as `useRuntimeConfig().public.*`):
@@ -275,16 +287,14 @@ auto-populate the merge commit message without extra manual steps.
 
 ## Analytics
 
-Google Analytics 4 via `@nuxt/scripts` `useScriptGoogleAnalytics()`. No separate Nuxt module — GA is loaded dynamically in `app/composables/useAnalytics.ts`.
+Rybbit, self-hosted at `analytics.mindenit.org`. The `@rybbit/js` SDK (`app/plugins/rybbit.client.ts`) talks only to this origin: `server/routes/ingest/[...path].ts` relays `track` and the tracking config, so ad-blockers leave it alone. Keep the relay's allowlist narrow.
 
-- **Enabled only when** `NUXT_PUBLIC_GA_MEASUREMENT_ID` is set. Empty = no script, no banner, no data.
-- **Consent Mode v2:** GA4 script initialises with `analytics_storage: "denied"`. Data only flows after the user accepts the consent banner (`ConsentBanner.vue`).
-- **Consent state** persisted in `localStorage` under `STORAGE_KEYS.analyticsConsent` (`"mindenit:analytics-consent"`). Banner is shown once; choice is honoured on all subsequent visits.
-- **Anonymous user_id:** a stable UUID is stored in `localStorage` under `STORAGE_KEYS.analyticsId` (`"mindenit:anon-id"`). Migrates the old `op-anon-id` key on first load.
-- **Auto-tracking** (page_view, outbound clicks, scroll, file_download, video) via GA4 Enhanced Measurement — must be enabled in GA4 dashboard: Admin → Data Streams → Web stream → Enhanced measurement → all on.
-- **Custom events** — all tracked via `useAnalytics().trackEvent(name, properties)`. Type registry in `app/types/analytics.ts` (32 event kinds). The composable no-ops when consent is not granted or when the measurement ID is empty.
+- **Enabled only when** `NUXT_PUBLIC_RYBBIT_SITE_ID` is set.
+- **Cookieless**, so there is no consent banner. Users can turn it off in settings (`STORAGE_KEYS.analyticsConsent = "declined"`), effective on the next load.
+- **Page views and outbound clicks** are tracked by the script itself.
+- **Custom events** go through `useAnalytics().trackEvent(name, properties)`; types are in `app/types/analytics.ts`. Values are sent as strings or numbers.
 
-Do not add a manual `<script>` for gtag to `app.head` — `useScriptGoogleAnalytics` handles injection.
+Do not add a manual `<script>` tag to `app.head`.
 
 ---
 
@@ -298,6 +308,5 @@ Do not add a manual `<script>` for gtag to `app.head` — `useScriptGoogleAnalyt
 | `nuxt` | Any Nuxt-specific patterns, SSR, middleware, modules |
 | `pinia` | Store definitions, state management |
 | `pnpm` | Workspace, dependency management |
-| `reka-ui` | Headless component primitives (used inside UI Thing) |
-| `ui-thing` | Adding / scaffolding UI components |
+| `reka-ui` | Headless component primitives (used inside Mindenit UI) |
 | `vue` | Vue 3 Composition API, `script setup`, reactivity |

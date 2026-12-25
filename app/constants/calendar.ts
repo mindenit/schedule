@@ -20,13 +20,13 @@ export const EVENT_TYPE_COLORS: Record<TEventType, string> = {
 }
 
 export const EVENT_TYPE_BORDERS: Record<TEventType, string> = {
-	Лб: "border-event-lab",
-	Лк: "border-event-lecture",
-	Пз: "border-event-practise",
-	Зал: "border-event-credit",
-	Екз: "border-event-exam",
-	Конс: "border-event-consultation",
-	"КП/КР": "border-event-coursework",
+	Лб: "border-l-event-lab",
+	Лк: "border-l-event-lecture",
+	Пз: "border-l-event-practise",
+	Зал: "border-l-event-credit",
+	Екз: "border-l-event-exam",
+	Конс: "border-l-event-consultation",
+	"КП/КР": "border-l-event-coursework",
 }
 
 export const EVENT_TYPE_LABELS: Record<TEventType, string> = {

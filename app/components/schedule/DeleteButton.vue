@@ -5,17 +5,9 @@ import { getScheduleIcon, getScheduleTypeLabel } from "~/constants/schedule"
 const scheduleStore = useScheduleStore()
 const { selectedSchedule, isInitialized, allSchedules } = storeToRefs(scheduleStore)
 const { trackEvent } = useAnalytics()
-const showDialog = ref(false)
-const actionBtnRef = ref<{ $el: HTMLElement }>()
 
 // Wait for the store to hydrate from localStorage before enabling the button.
 const hasActiveSchedule = computed(() => isInitialized.value && !!selectedSchedule.value)
-
-// Move focus to the Delete button when the dialog opens so Enter confirms deletion.
-const onOpenAutoFocus = (e: Event) => {
-	e.preventDefault()
-	actionBtnRef.value?.$el?.focus()
-}
 
 const removeActiveSchedule = () => {
 	if (selectedSchedule.value) {
@@ -25,62 +17,57 @@ const removeActiveSchedule = () => {
 			type: removed.type,
 			total_remaining: allSchedules.value.length,
 		})
-		useSonner.info("Розклад видалено", {
+		toast.info("Розклад видалено", {
 			description: `«${removed.name}» більше не відстежується`,
 		})
 	}
-	showDialog.value = false
 }
 </script>
 
 <template>
-	<UiAlertDialog v-model:open="showDialog">
-		<UiAlertDialogTrigger as-child>
-			<UiButton
-				size="icon"
-				variant="destructive"
-				:disabled="!hasActiveSchedule"
-				aria-label="Видалити розклад"
-			>
-				<AppIcon name="lucide:trash" />
-			</UiButton>
-		</UiAlertDialogTrigger>
-		<UiAlertDialogContent @open-auto-focus="onOpenAutoFocus">
-			<UiAlertDialogHeader>
-				<UiAlertDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:alert-triangle" class="text-destructive" />
-					Видалити розклад
-				</UiAlertDialogTitle>
-				<UiAlertDialogDescription>
-					Ви впевнені, що хочете видалити цей розклад зі збережених?
-				</UiAlertDialogDescription>
-			</UiAlertDialogHeader>
-			<div v-if="selectedSchedule" class="bg-muted rounded-lg p-4">
-				<div class="flex items-center gap-3">
-					<AppIcon
-						:name="getScheduleIcon(selectedSchedule.type)"
-						class="text-muted-foreground shrink-0"
-					/>
+	<MiAlertDialog
+		title="Видалити розклад"
+		description="Ви впевнені, що хочете видалити цей розклад зі збережених?"
+		confirm-label="Видалити"
+		destructive
+		initial-focus="confirm"
+		@confirm="removeActiveSchedule"
+	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:warning" class="text-danger" />
+				Видалити розклад
+			</span>
+		</template>
 
-					<div>
-						<p class="font-medium">{{ selectedSchedule.name }}</p>
-						<p class="text-muted-foreground text-sm">
-							{{ getScheduleTypeLabel(selectedSchedule.type) }}
-						</p>
-					</div>
+		<template #trigger>
+			<MiTooltip
+				><MiTooltipTrigger>
+					<MiButton
+						icon
+						variant="danger"
+						:disabled="!hasActiveSchedule"
+						aria-label="Видалити розклад"
+					>
+						<AppIcon name="ph:trash" />
+					</MiButton> </MiTooltipTrigger
+				><MiTooltipContent>Видалити розклад</MiTooltipContent></MiTooltip
+			>
+		</template>
+		<div v-if="selectedSchedule" class="bg-fill-1 rounded-r3 p-4">
+			<div class="flex items-center gap-3">
+				<AppIcon
+					:name="getScheduleIcon(selectedSchedule.type)"
+					class="text-fg-2 shrink-0"
+				/>
+
+				<div>
+					<p class="font-medium">{{ selectedSchedule.name }}</p>
+					<p class="text-fg-2 text-sm">
+						{{ getScheduleTypeLabel(selectedSchedule.type) }}
+					</p>
 				</div>
 			</div>
-			<UiAlertDialogFooter>
-				<UiAlertDialogCancel>Скасувати</UiAlertDialogCancel>
-				<UiAlertDialogAction
-					ref="actionBtnRef"
-					variant="destructive"
-					@click="removeActiveSchedule"
-				>
-					<AppIcon name="lucide:trash" />
-					Видалити
-				</UiAlertDialogAction>
-			</UiAlertDialogFooter>
-		</UiAlertDialogContent>
-	</UiAlertDialog>
+		</div>
+	</MiAlertDialog>
 </template>

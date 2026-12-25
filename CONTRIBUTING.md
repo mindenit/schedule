@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- Node 22+ (enforced via `.node-version`)
-- pnpm 11+ (`corepack enable` or install from https://pnpm.io)
+- Node 22 (version in `.node-version`)
+- pnpm 12 (`corepack enable` or install from https://pnpm.io)
 
 ## Setup
 
@@ -49,15 +49,11 @@ To bypass hooks in emergencies: `git commit --no-verify` (document why in the co
 
 - **Formatting**: Prettier (tabs, no semis, double quotes). Runs automatically on staged files via pre-commit hook.
 - **Linting**: ESLint with `@nuxt/eslint`. No errors, no warnings before merging.
-- **Tailwind**: utility classes via `cn()` (outside `Ui/`) or `tv()` (inside `Ui/`). No inline styles.
+- **Tailwind**: utility classes with Mindenit tokens (`bg-card`, `text-fg-2`, `rounded-r3`). No inline styles.
 
 ## Component system
 
-UI Thing components live in `app/components/Ui/` — **never edit these manually**. Re-scaffold via:
-
-```bash
-npx ui-thing@latest add <name>
-```
+Use the auto-imported `<Mi*>` components of the Mindenit design system (`@mindenit/ui-vue`). Restyle with token utilities, not by overriding `.mi-*` rules.
 
 For dev tooling and AI assistance conventions, see [`AGENTS.md`](./AGENTS.md).
 

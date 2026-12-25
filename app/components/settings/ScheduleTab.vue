@@ -6,15 +6,23 @@ import { CURATED_TIMEZONES, TIMEZONE_LOCAL, getUtcOffsetLabel } from "~/constant
 const scheduleStore = useScheduleStore()
 const settingsStore = useSettingsStore()
 const { trackEvent } = useAnalytics()
-const { isSnowEnabled, isUrlSyncEnabled, timezone } = storeToRefs(settingsStore)
+const {
+	isNewLayout,
+	snowMode,
+	snowIntensity,
+	snowWind,
+	isSnowPiling,
+	isSnowEnabled,
+	isUrlSyncEnabled,
+	timezone,
+} = storeToRefs(settingsStore)
 
-// Analytics consent toggle — only shown when GA is configured
-const config = useRuntimeConfig()
-const isAnalyticsConfigured = !!config.public.gaMeasurementId
-const { hasConsent, acceptConsent, declineConsent } = useConsent()
+// Analytics opt-out, shown only when analytics is configured.
+const isAnalyticsConfigured = !!useRuntimeConfig().public.rybbitSiteId
+const analyticsConsent = useLocalStorage<string>(STORAGE_KEYS.analyticsConsent, "accepted")
 const isAnalyticsEnabled = computed({
-	get: () => hasConsent.value,
-	set: (value: boolean) => (value ? acceptConsent() : declineConsent()),
+	get: () => analyticsConsent.value !== "declined",
+	set: (value: boolean) => (analyticsConsent.value = value ? "accepted" : "declined"),
 })
 const { effectiveTimezone } = useTimezone()
 const { selectedSchedule } = storeToRefs(scheduleStore)
@@ -34,7 +42,7 @@ async function openShortcuts() {
 
 const handleIcsExportAcademicYear = async () => {
 	if (!selectedSchedule.value) {
-		useSonner.warning("Оберіть розклад", {
+		toast.warning("Оберіть розклад", {
 			description: "Спочатку оберіть групу, викладача або аудиторію",
 		})
 		return
@@ -49,125 +57,219 @@ const handleIcsExportAcademicYear = async () => {
 </script>
 
 <template>
-	<div class="overflow-y-auto pb-4">
-		<h3 class="text-muted-foreground mb-2 text-sm font-medium">Експорт розкладу</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Навчальний рік</div>
-				<div class="text-muted-foreground text-xs">
-					Завантажте розклад у форматі .ics для Google Календар, Apple Calendar тощо
-				</div>
-			</div>
-			<UiButton size="sm" :disabled="isLoading" @click="handleIcsExportAcademicYear">
-				<AppIcon name="lucide:calendar-arrow-down" />
-				Експорт
-			</UiButton>
-		</div>
+	<div class="space-y-6">
+		<MiSection heading="Експорт розкладу" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Навчальний рік</span>
+						<span class="mi-list__sub">
+							Завантажте розклад у форматі .ics для Google Календар, Apple Calendar
+							тощо
+						</span>
+					</span>
+					<MiButton
+						variant="primary"
+						size="sm"
+						:loading="isLoading"
+						@click="handleIcsExportAcademicYear"
+					>
+						<AppIcon name="ph:download-simple" />
+						Експорт
+					</MiButton>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Поведінка</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Синхронізація з URL</div>
-				<div class="text-muted-foreground text-xs">
-					Зберігати вигляд, дату та розклад у адресному рядку для обміну посиланнями
-				</div>
-			</div>
-			<UiSwitch
-				v-model="isUrlSyncEnabled"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'url_sync', value: $event })
-				"
-			/>
-		</div>
+		<MiSection heading="Поведінка" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Синхронізація з URL</span>
+						<span class="mi-list__sub">
+							Зберігати вигляд, дату та розклад у адресному рядку для обміну
+							посиланнями
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isUrlSyncEnabled"
+						aria-label="Синхронізація з URL"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'url_sync', value: $event })
+						"
+					/>
+				</MiListRow>
 
-		<div
-			v-if="isAnalyticsConfigured"
-			class="mt-3 flex items-center justify-between rounded-lg border p-4"
-		>
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Аналітика використання</div>
-				<div class="text-muted-foreground text-xs">
-					Надсилати анонімні дані про використання для покращення застосунку
-				</div>
-			</div>
-			<UiSwitch
-				v-model="isAnalyticsEnabled"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'analytics', value: $event })
-				"
-			/>
-		</div>
+				<MiListRow v-if="isAnalyticsConfigured" as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Аналітика використання</span>
+						<span class="mi-list__sub">
+							Анонімна статистика без файлів cookie. Зміна діє після перезавантаження
+							сторінки
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isAnalyticsEnabled"
+						aria-label="Аналітика використання"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'analytics', value: $event })
+						"
+					/>
+				</MiListRow>
 
-		<div class="mt-3 flex flex-col gap-2 rounded-lg border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Часовий пояс</div>
-				<div class="text-muted-foreground text-xs">
-					Відображення часу подій та експорт .ics у вибраному часовому поясі
-				</div>
-			</div>
-			<UiSelect
-				v-model="timezone"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'timezone', value: $event })
-				"
-			>
-				<UiSelectTrigger>
-					<UiSelectValue placeholder="Оберіть часовий пояс..." />
-				</UiSelectTrigger>
-				<UiSelectContent>
-					<UiSelectItem :value="TIMEZONE_LOCAL">Локальний (браузер)</UiSelectItem>
-					<UiSelectSeparator />
-					<template v-for="group in CURATED_TIMEZONES" :key="group.group">
-						<UiSelectGroup>
-							<UiSelectLabel>{{ group.group }}</UiSelectLabel>
-							<UiSelectItem
+				<MiListRow wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Часовий пояс</span>
+						<span class="mi-list__sub">
+							Відображення часу подій та експорт .ics у вибраному часовому поясі
+						</span>
+					</span>
+					<MiDropdown
+						v-model="timezone"
+						class="mi-list__full"
+						aria-label="Часовий пояс"
+						placeholder="Оберіть часовий пояс..."
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'timezone',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem :value="TIMEZONE_LOCAL">Локальний (браузер)</MiDropdownItem>
+						<MiDropdownGroup
+							v-for="group in CURATED_TIMEZONES"
+							:key="group.group"
+							:label="group.group"
+						>
+							<MiDropdownItem
 								v-for="zone in group.zones"
 								:key="zone.iana"
 								:value="zone.iana"
 							>
-								<span class="flex w-full items-center justify-between gap-4">
-									<span>{{ zone.label }}</span>
-									<span class="text-muted-foreground text-xs tabular-nums">
-										{{ getUtcOffsetLabel(zone.iana) }}
-									</span>
-								</span>
-							</UiSelectItem>
-						</UiSelectGroup>
-						<UiSelectSeparator />
-					</template>
-				</UiSelectContent>
-			</UiSelect>
-			<p v-if="timezone !== TIMEZONE_LOCAL" class="text-muted-foreground text-xs">
-				Активний: {{ effectiveTimezone }}
-			</p>
-		</div>
+								{{ zone.label }}
+								<template #tail>{{ getUtcOffsetLabel(zone.iana) }}</template>
+							</MiDropdownItem>
+						</MiDropdownGroup>
+					</MiDropdown>
+					<span v-if="timezone !== TIMEZONE_LOCAL" class="mi-list__sub mi-list__full">
+						Активний: {{ effectiveTimezone }}
+					</span>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Зовнішній вигляд</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Снігопад</div>
-				<div class="text-muted-foreground text-xs">Зимовий ефект падаючого снігу</div>
-			</div>
-			<UiSwitch
-				v-model="isSnowEnabled"
-				@update:model-value="
-					trackEvent('settings_changed', { setting: 'snow', value: $event })
-				"
-			/>
-		</div>
+		<MiSection heading="Зовнішній вигляд" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Новий дизайн</span>
+						<span class="mi-list__sub">
+							Оновлений інтерфейс, який ми тестуємо. Можна вимкнути будь-коли
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isNewLayout"
+						aria-label="Новий дизайн"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'new_layout', value: $event })
+						"
+					/>
+				</MiListRow>
 
-		<h3 class="text-muted-foreground mt-6 mb-2 text-sm font-medium">Довідка</h3>
-		<div class="flex items-center justify-between rounded-lg border p-4">
-			<div class="flex flex-col gap-1">
-				<div class="text-sm font-medium">Гарячі клавіші</div>
-				<div class="text-muted-foreground text-xs">
-					Швидка навігація по календарю без миші
-				</div>
-			</div>
-			<UiButton size="sm" variant="outline" @click="openShortcuts">
-				<AppIcon name="lucide:keyboard" />
-				Переглянути
-			</UiButton>
-		</div>
+				<MiListRow wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Снігопад</span>
+						<span class="mi-list__sub">Автоматично йде з 25 грудня по 7 січня</span>
+					</span>
+					<MiDropdown
+						v-model="snowMode"
+						class="mi-list__full"
+						aria-label="Снігопад"
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'snow',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="auto">Автоматично</MiDropdownItem>
+						<MiDropdownItem value="on">Увімкнено</MiDropdownItem>
+						<MiDropdownItem value="off">Вимкнено</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Інтенсивність снігу</span>
+					</span>
+					<MiDropdown
+						v-model="snowIntensity"
+						class="mi-list__full"
+						aria-label="Інтенсивність снігу"
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'snow_intensity',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="light">Слабкий</MiDropdownItem>
+						<MiDropdownItem value="medium">Помірний</MiDropdownItem>
+						<MiDropdownItem value="heavy">Сильний</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Вітер</span>
+					</span>
+					<MiDropdown
+						v-model="snowWind"
+						class="mi-list__full"
+						aria-label="Вітер"
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'snow_wind',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="left">Ліворуч</MiDropdownItem>
+						<MiDropdownItem value="none">Без вітру</MiDropdownItem>
+						<MiDropdownItem value="right">Праворуч</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Замети</span>
+						<span class="mi-list__sub">Сніг накопичується внизу екрана</span>
+					</span>
+					<MiSwitch
+						v-model="isSnowPiling"
+						aria-label="Замети"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'snow_piles', value: $event })
+						"
+					/>
+				</MiListRow>
+			</MiList>
+		</MiSection>
+
+		<MiSection heading="Довідка" :level="3" :landmark="false">
+			<MiList>
+				<MiListRow>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Гарячі клавіші</span>
+						<span class="mi-list__sub">Швидка навігація по календарю без миші</span>
+					</span>
+					<MiButton size="sm" variant="outline" @click="openShortcuts">
+						<AppIcon name="ph:keyboard" />
+						Переглянути
+					</MiButton>
+				</MiListRow>
+			</MiList>
+		</MiSection>
 	</div>
 </template>

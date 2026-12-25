@@ -31,10 +31,10 @@ async function handleDismiss(f: FailedGroupEntry) {
 	try {
 		const result = await dismissFailure(f.runId, f.groupId)
 		if (result?.dismissed) {
-			useSonner.success("Приховано", { description: groupLabel(f) })
+			toast.success("Приховано", { description: groupLabel(f) })
 		}
 	} catch {
-		useSonner.error("Не вдалося приховати", {
+		toast.error("Не вдалося приховати", {
 			description: "Запис уже міг змінитися. Оновлюємо список.",
 		})
 	} finally {
@@ -49,14 +49,14 @@ async function handleRefetch(f: FailedGroupEntry) {
 	try {
 		const result = await refetchGroup(f.groupId)
 		if (result?.ok) {
-			useSonner.success("Перезапит виконано", {
+			toast.success("Перезапит виконано", {
 				description: `${groupLabel(f)} — ${result.eventsCount} подій`,
 			})
 		} else {
-			useSonner.error("Перезапит не вдався", { description: result?.error ?? groupLabel(f) })
+			toast.error("Перезапит не вдався", { description: result?.error ?? groupLabel(f) })
 		}
 	} catch {
-		useSonner.error("Перезапит не вдався", { description: groupLabel(f) })
+		toast.error("Перезапит не вдався", { description: groupLabel(f) })
 	} finally {
 		busyKeys.value.delete(key)
 		await queryClient.invalidateQueries({ queryKey: ["dash"] })
@@ -69,105 +69,94 @@ async function handleRefetch(f: FailedGroupEntry) {
 		<!-- Skeleton -->
 		<template v-if="isPending">
 			<div class="space-y-3">
-				<UiSkeleton v-for="i in 3" :key="i" class="h-20 w-full rounded-lg" />
+				<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-20 w-full" />
 			</div>
 		</template>
 
 		<!-- Empty state -->
 		<template v-else-if="!failures.length">
-			<AppEmptyState
-				icon="ph:check-circle"
-				title="Помилок немає"
-				description="За останні прогони провалів груп не зафіксовано."
-				variant="card"
-			/>
+			<MiEmptyState heading="Помилок немає">
+				<template #icon><AppIcon name="ph:check-circle" size="xl" /></template>
+				За останні прогони провалів груп не зафіксовано.
+			</MiEmptyState>
 		</template>
 
 		<!-- Failure cards -->
 		<template v-else>
-			<p class="text-muted-foreground text-xs">Останні {{ failures.length }} провалів</p>
+			<p class="text-fg-2 text-xs">Останні {{ failures.length }} провалів</p>
 			<div class="space-y-2">
 				<div
 					v-for="f in failures"
 					:key="`${f.runId}-${f.groupId}`"
-					class="border-destructive/30 bg-destructive/5 rounded-lg border p-3"
+					class="border-danger/30 bg-danger-soft rounded-r3 border p-3"
 				>
 					<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
 						<div class="flex min-w-0 items-center gap-2">
-							<AppIcon
-								name="ph:x-circle-fill"
-								class="text-destructive size-4 shrink-0"
-							/>
+							<AppIcon name="ph:x-circle-fill" class="text-danger size-4 shrink-0" />
 							<span class="truncate text-sm font-semibold">
 								{{ groupLabel(f) }}
 							</span>
 						</div>
-						<div class="text-muted-foreground flex shrink-0 items-center gap-3 text-xs">
+						<div class="text-fg-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
 							<span
 								>Прогін <span class="font-mono">#{{ f.runId }}</span></span
 							>
 							<span class="font-mono">{{ fmt(f.finishedAt) }}</span>
-							<UiButton
+							<MiButton
 								variant="outline"
 								size="sm"
-								class="h-6 gap-1 px-2 text-[11px]"
-								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
+								:loading="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleRefetch(f)"
 							>
-								<AppIcon
-									name="ph:arrows-clockwise"
-									class="size-3"
-									:class="{
-										'animate-spin': busyKeys.has(`${f.runId}-${f.groupId}`),
-									}"
-								/>
+								<AppIcon name="ph:arrows-clockwise" />
 								Перезапит
-							</UiButton>
-							<UiButton
+							</MiButton>
+							<MiButton
 								variant="ghost"
 								size="sm"
-								class="h-6 gap-1 px-2 text-[11px]"
 								:disabled="busyKeys.has(`${f.runId}-${f.groupId}`)"
 								@click="handleDismiss(f)"
 							>
-								<AppIcon name="ph:eye-slash" class="size-3" />
+								<AppIcon name="ph:eye-slash" />
 								Приховати
-							</UiButton>
+							</MiButton>
 						</div>
 					</div>
 
 					<div
 						v-if="f.error"
-						class="bg-muted/50 text-destructive relative rounded border p-2 font-mono
+						class="bg-fill-1 text-danger rounded-r1 relative border p-2 pr-10 font-mono
 							text-xs leading-relaxed"
 					>
 						<pre class="break-all whitespace-pre-wrap">{{ f.error }}</pre>
-						<button
-							class="text-muted-foreground hover:text-foreground absolute top-1.5
-								right-1.5 transition-colors"
-							:title="
-								copiedId === `${f.runId}-${f.groupId}`
-									? 'Скопійовано!'
-									: 'Копіювати'
-							"
-							:aria-label="
-								copiedId === `${f.runId}-${f.groupId}`
-									? 'Скопійовано!'
-									: 'Копіювати помилку'
-							"
-							@click="copyError(`${f.runId}-${f.groupId}`, f.error ?? '')"
-						>
-							<AppIcon
-								:name="
-									copiedId === `${f.runId}-${f.groupId}` ? 'ph:check' : 'ph:copy'
-								"
-								class="size-3.5"
-							/>
-						</button>
+						<MiTooltip>
+							<MiTooltipTrigger>
+								<MiButton
+									icon
+									size="sm"
+									variant="ghost"
+									class="absolute top-1 right-1"
+									:aria-label="
+										copiedId === `${f.runId}-${f.groupId}`
+											? 'Скопійовано!'
+											: 'Копіювати помилку'
+									"
+									@click="copyError(`${f.runId}-${f.groupId}`, f.error ?? '')"
+								>
+									<AppIcon
+										:name="
+											copiedId === `${f.runId}-${f.groupId}`
+												? 'ph:check'
+												: 'ph:copy'
+										"
+										size="3.5"
+									/>
+								</MiButton>
+							</MiTooltipTrigger>
+							<MiTooltipContent>Копіювати помилку</MiTooltipContent>
+						</MiTooltip>
 					</div>
-					<p v-else class="text-muted-foreground text-xs">
-						Повідомлення про помилку відсутнє
-					</p>
+					<p v-else class="text-fg-2 text-xs">Повідомлення про помилку відсутнє</p>
 				</div>
 			</div>
 		</template>

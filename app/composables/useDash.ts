@@ -108,10 +108,10 @@ export function deltaLabel(curr: number, prev: number | null): string {
 }
 
 export function deltaClass(curr: number, prev: number | null): string {
-	if (prev === null) return "text-muted-foreground"
+	if (prev === null) return "text-fg-2"
 	const diff = curr - prev
-	if (diff === 0) return "text-muted-foreground"
-	return diff > 0 ? "text-green-600 dark:text-green-400" : "text-destructive"
+	if (diff === 0) return "text-fg-2"
+	return diff > 0 ? "text-ok" : "text-danger"
 }
 
 // ── Spike detection ───────────────────────────────────────────────────────────

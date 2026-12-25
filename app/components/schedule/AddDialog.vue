@@ -5,7 +5,7 @@ import { groupsOptions } from "~/queries/groups"
 import { teachersOptions } from "~/queries/teachers"
 import { auditoriumsOptions } from "~/queries/auditoriums"
 import type { Group, Teacher, Auditorium } from "@mindenit/nurekit"
-import { ITEMS_PER_PAGE } from "~/constants/schedule"
+import { ITEMS_PER_PAGE, getScheduleIcon } from "~/constants/schedule"
 import type { ScheduleTabType, GenericScheduleItem } from "~/types/schedule"
 
 const scheduleStore = useScheduleStore()
@@ -51,7 +51,6 @@ interface TabConfig<T> {
 	isLoading: Ref<boolean>
 	isError: Ref<boolean>
 	error: Ref<Error | null>
-	icon: "group" | "teacher" | "auditorium"
 	emptyMessage: string
 	searchEmptyMessage: string
 	mapper: (item: T) => GenericScheduleItem
@@ -63,7 +62,6 @@ const tabConfig = {
 		isLoading: isGroupsLoading,
 		isError: isGroupsError,
 		error: groupsError,
-		icon: "group" as const,
 		emptyMessage: "Групи не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Group): GenericScheduleItem => ({
@@ -77,7 +75,6 @@ const tabConfig = {
 		isLoading: isTeachersLoading,
 		isError: isTeachersError,
 		error: teachersError,
-		icon: "teacher" as const,
 		emptyMessage: "Викладачів не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Teacher): GenericScheduleItem => ({
@@ -91,7 +88,6 @@ const tabConfig = {
 		isLoading: isAuditoriumsLoading,
 		isError: isAuditoriumsError,
 		error: auditoriumsError,
-		icon: "auditorium" as const,
 		emptyMessage: "Аудиторій не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Auditorium): GenericScheduleItem => ({
@@ -184,8 +180,8 @@ watch(searchQuery, (q) => {
 	debouncedSearchTracked(q)
 })
 
-const handleTabChange = (newTab: string | number) => {
-	activeTab.value = String(newTab) as ScheduleTabType
+const handleTabChange = (newTab: string | undefined) => {
+	activeTab.value = newTab as ScheduleTabType
 	searchQuery.value = ""
 	Object.keys(displayCounts).forEach((tab) => {
 		const key = tab as ScheduleTabType
@@ -204,11 +200,11 @@ const handleCardClick = (item: GenericScheduleItem) => {
 	scheduleStore.addSchedule(item)
 	trackEvent("schedule_added", { type: item.type })
 	if (alreadyExists) {
-		useSonner.info("Розклад вже збережено", {
+		toast.info("Розклад вже збережено", {
 			description: `«${item.name}» вже є у вашому списку — переключено на нього`,
 		})
 	} else {
-		useSonner.success("Розклад додано", {
+		toast.success("Розклад додано", {
 			description: `«${item.name}» збережено`,
 		})
 	}
@@ -217,105 +213,108 @@ const handleCardClick = (item: GenericScheduleItem) => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isDialogOpen">
-		<UiDialogContent>
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon name="lucide:calendar-plus" />
-					Оберіть розклад
-				</UiDialogTitle>
-				<UiDialogDescription>Оберіть групу, викладача або аудиторію</UiDialogDescription>
-			</UiDialogHeader>
-			<UiTabs class="w-fill" :model-value="activeTab" @update:model-value="handleTabChange">
-				<UiTabsList class="grid w-full grid-cols-3">
-					<UiTabsTrigger value="group"> Групи </UiTabsTrigger>
-					<UiTabsTrigger value="teacher"> Викладачі </UiTabsTrigger>
-					<UiTabsTrigger value="auditorium"> Аудиторії </UiTabsTrigger>
-				</UiTabsList>
+	<MiDialog
+		v-model:open="isDialogOpen"
+		size="md-wide"
+		description="Оберіть групу, викладача або аудиторію"
+	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon name="ph:calendar-plus" />
+				Оберіть розклад
+			</span>
+		</template>
 
-				<UiTabsContent
-					v-for="(config, tabType) in tabConfig"
-					:key="tabType"
-					:value="tabType"
-				>
+		<MiTabs
+			variant="segmented"
+			block
+			:model-value="activeTab"
+			@update:model-value="handleTabChange"
+		>
+			<MiTabsList aria-label="Тип розкладу">
+				<MiTabsTab value="group">Групи</MiTabsTab>
+				<MiTabsTab value="teacher">Викладачі</MiTabsTab>
+				<MiTabsTab value="auditorium">Аудиторії</MiTabsTab>
+			</MiTabsList>
+
+			<!-- MiTabs keeps every panel mounted; v-if renders only the open list. -->
+			<MiTabsPanel
+				v-for="(config, tabType) in tabConfig"
+				:key="tabType"
+				:value="tabType"
+				class="pt-4"
+			>
+				<template v-if="activeTab === tabType">
 					<div v-if="config.isLoading.value" class="flex justify-center p-4">
-						<TheLoader />
+						<MiSpinner />
 					</div>
-					<UiAlert v-else-if="config.isError.value" variant="destructive">
-						<UiAlertTitle>Сталася помилка</UiAlertTitle>
-						<UiAlertDescription>
-							Деталі: {{ config.error.value?.message }}</UiAlertDescription
-						>
-					</UiAlert>
+					<MiAlert
+						v-else-if="config.isError.value"
+						tone="danger"
+						heading="Сталася помилка"
+					>
+						Деталі: {{ config.error.value?.message }}
+					</MiAlert>
 					<template v-else-if="config.data.value && config.data.value.length > 0">
-						<SearchField v-model="searchQuery" class="mb-2 w-full" />
+						<MiSearchField
+							v-model="searchQuery"
+							fill
+							class="mb-2"
+							placeholder="Пошук..."
+							aria-label="Пошук розкладу"
+						/>
 						<div
 							:ref="
 								(el: Element | ComponentPublicInstance | null) => {
 									scrollRefs[tabType].value = el as HTMLElement | undefined
 								}
 							"
-							class="custom-scrollbar h-100 overflow-y-auto"
-							style="
-								scrollbar-width: thin;
-								scrollbar-color: var(--border) transparent;
-							"
+							class="h-100 overflow-y-auto"
 							tabindex="0"
 							role="region"
 							:aria-label="`Список ${tabType === 'group' ? 'груп' : tabType === 'teacher' ? 'викладачів' : 'аудиторій'}`"
 						>
 							<template v-if="getDisplayedItems(tabType).length > 0">
-								<ScheduleDialogCard
-									v-for="item in getDisplayedItems(tabType)"
-									:id="item.id"
-									:key="item.id"
-									:icon="config.icon"
-									:name="item.name"
-									@click="handleCardClick(item)"
-								/>
+								<MiList>
+									<MiListRow
+										v-for="item in getDisplayedItems(tabType)"
+										:key="item.id"
+										as="button"
+										@click="handleCardClick(item)"
+									>
+										<span
+											class="mi-list__icon mi-list__icon--acc"
+											aria-hidden="true"
+										>
+											<AppIcon :name="getScheduleIcon(tabType)" />
+										</span>
+										<span class="mi-list__text">
+											<span class="mi-list__title">{{ item.name }}</span>
+										</span>
+									</MiListRow>
+								</MiList>
 
 								<div
 									v-if="displayCounts[tabType] < getFilteredItems(tabType).length"
 									class="flex justify-center p-4"
 								>
-									<div class="text-muted-foreground text-sm">
+									<div class="text-fg-2 text-sm">
 										Показано {{ getDisplayedItems(tabType).length }} з
 										{{ getFilteredItems(tabType).length }}
 									</div>
 								</div>
 							</template>
-							<AppEmptyState
+							<MiEmptyState
 								v-else
-								:title="
+								:heading="
 									searchQuery ? config.searchEmptyMessage : config.emptyMessage
 								"
 							/>
 						</div>
 					</template>
-					<AppEmptyState v-else :title="config.emptyMessage" />
-				</UiTabsContent>
-			</UiTabs>
-		</UiDialogContent>
-	</UiDialog>
+					<MiEmptyState v-else :heading="config.emptyMessage" />
+				</template>
+			</MiTabsPanel>
+		</MiTabs>
+	</MiDialog>
 </template>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-	width: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-	background: var(--border);
-	border-radius: 9999px;
-	border-left: 1px solid transparent;
-	transition: background-color 0.2s;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-	background: color-mix(in oklch, var(--border) 80%, transparent);
-}
-</style>

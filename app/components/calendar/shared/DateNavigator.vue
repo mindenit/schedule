@@ -39,21 +39,40 @@ function handleNext() {
 </script>
 
 <template>
-	<div class="flex min-w-0 items-center gap-1">
+	<div class="flex min-w-0 items-center gap-1 md:gap-3">
 		<span class="min-w-0 truncate text-sm font-semibold whitespace-nowrap md:text-lg">
 			{{ title }}
 		</span>
 
-		<div class="flex shrink-0 items-center gap-0.5 md:gap-1">
-			<UiButton variant="outline" size="icon" aria-label="Попередній" @click="handlePrevious">
-				<AppIcon name="lucide:chevron-left" />
-			</UiButton>
+		<MiLinkedButtons label="Навігація за датою" class="shrink-0">
+			<MiTooltip>
+				<MiTooltipTrigger>
+					<MiButton
+						variant="outline"
+						icon
+						aria-label="Попередній"
+						@click="handlePrevious"
+					>
+						<AppIcon name="ph:caret-left" />
+					</MiButton>
+				</MiTooltipTrigger>
+				<MiTooltipContent>
+					Попередній період <span class="mi-tooltip__key">←</span>
+				</MiTooltipContent>
+			</MiTooltip>
 
 			<BigCalendarTodayButton />
 
-			<UiButton variant="outline" size="icon" aria-label="Наступний" @click="handleNext">
-				<AppIcon name="lucide:chevron-right" />
-			</UiButton>
-		</div>
+			<MiTooltip>
+				<MiTooltipTrigger>
+					<MiButton variant="outline" icon aria-label="Наступний" @click="handleNext">
+						<AppIcon name="ph:caret-right" />
+					</MiButton>
+				</MiTooltipTrigger>
+				<MiTooltipContent>
+					Наступний період <span class="mi-tooltip__key">→</span>
+				</MiTooltipContent>
+			</MiTooltip>
+		</MiLinkedButtons>
 	</div>
 </template>

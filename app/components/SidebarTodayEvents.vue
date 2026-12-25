@@ -57,58 +57,58 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 </script>
 
 <template>
-	<div class="flex min-h-0 flex-1 flex-col gap-4">
+	<div class="flex flex-col gap-4">
 		<ClientOnly>
 			<div class="flex items-center gap-1">
 				<span class="flex-1 text-base font-semibold">{{ formattedDate }}</span>
 				<template v-if="isDev">
-					<UiButton
-						size="icon"
+					<MiButton
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Попередній день"
 						@click="previewDate = subDays(previewDate, 1)"
 					>
-						<AppIcon name="lucide:chevron-left" size="xs" />
-					</UiButton>
-					<UiButton
+						<AppIcon name="ph:caret-left" size="xs" />
+					</MiButton>
+					<MiButton
 						v-if="!isPreviewToday"
-						size="icon"
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Сьогодні"
 						@click="previewDate = new Date()"
 					>
-						<AppIcon name="lucide:rotate-ccw" size="xs" />
-					</UiButton>
-					<UiButton
-						size="icon"
+						<AppIcon name="ph:arrow-counter-clockwise" size="xs" />
+					</MiButton>
+					<MiButton
+						icon
+						size="sm"
 						variant="ghost"
-						class="size-6"
 						aria-label="Наступний день"
 						@click="previewDate = addDays(previewDate, 1)"
 					>
-						<AppIcon name="lucide:chevron-right" size="xs" />
-					</UiButton>
+						<AppIcon name="ph:caret-right" size="xs" />
+					</MiButton>
 				</template>
 			</div>
 			<template #fallback>
-				<UiSkeleton class="h-6 w-40 rounded" />
+				<MiSkeleton animation="pulse" class="h-6 w-40" />
 			</template>
 		</ClientOnly>
 
 		<ClientOnly>
 			<template #fallback>
 				<div class="flex flex-col gap-3">
-					<UiSkeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-md" />
+					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
 			</template>
-			<div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+			<div>
 				<!-- Loading skeleton while today's query is in-flight -->
 				<div v-if="isLoading" class="flex flex-col gap-3">
-					<UiSkeleton v-for="i in 3" :key="i" class="h-16 w-full rounded-md" />
+					<MiSkeleton v-for="i in 3" :key="i" animation="pulse" class="h-16 w-full" />
 				</div>
-				<UiScrollArea v-else class="min-h-0 flex-1">
+				<div v-else>
 					<AnimatePresence mode="wait">
 						<!-- Event list state — keyed by dayKey so the outer mode="wait" triggers
 						     a full sequential swap: old list exits completely, then new list enters.
@@ -152,11 +152,9 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 							:exit="{ opacity: 0, y: -6 }"
 							:transition="{ duration: 0.18 }"
 						>
-							<AppEmptyState
-								variant="sidebar"
-								icon="lucide:smile"
-								title="Пар на сьогодні немає"
-							/>
+							<MiEmptyState heading="Пар на сьогодні немає">
+								<template #icon><AppIcon name="ph:smiley" size="xl" /></template>
+							</MiEmptyState>
 						</motion.div>
 
 						<!-- No schedule state -->
@@ -168,14 +166,14 @@ const hasEvents = computed(() => todayEvents.value.length > 0)
 							:exit="{ opacity: 0, y: -6 }"
 							:transition="{ duration: 0.18 }"
 						>
-							<AppEmptyState
-								variant="sidebar"
-								icon="lucide:calendar-plus"
-								title="Оберіть розклад для перегляду пар"
-							/>
+							<MiEmptyState heading="Оберіть розклад для перегляду пар">
+								<template #icon
+									><AppIcon name="ph:calendar-plus" size="xl"
+								/></template>
+							</MiEmptyState>
 						</motion.div>
 					</AnimatePresence>
-				</UiScrollArea>
+				</div>
 			</div>
 		</ClientOnly>
 	</div>

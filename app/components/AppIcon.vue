@@ -19,13 +19,9 @@
 interface Props {
 	name: string
 	size?: "xs" | "3.5" | "sm" | "md" | "lg" | "xl" | "2xl"
-	class?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
-	size: "sm",
-	class: undefined,
-})
+withDefaults(defineProps<Props>(), { size: "sm" })
 
 // `!` (Tailwind important modifier) overrides @nuxt/icon's inline width/height.
 // See the block comment above before changing.
@@ -38,13 +34,8 @@ const sizeClasses = {
 	xl: "!size-8", // 32px
 	"2xl": "!size-10", // 40px
 }
-
-const iconClass = computed(() => {
-	const baseClass = sizeClasses[props.size]
-	return props.class ? `${baseClass} ${props.class}` : baseClass
-})
 </script>
 
 <template>
-	<Icon :name="props.name" :class="iconClass" />
+	<Icon :name="name" :class="sizeClasses[size]" />
 </template>

@@ -1,6 +1,5 @@
 export const SEO_SITE_URL = "https://sh.mindenit.org"
 export const SEO_SITE_NAME = "Mindenit Schedule"
-export const SEO_SITE_SHORT_NAME = "Mindenit"
 export const SEO_TITLE_TEMPLATE = "%s | Mindenit Schedule"
 export const SEO_DEFAULT_TITLE = "Розклад занять ХНУРЕ"
 export const SEO_DEFAULT_DESCRIPTION =
@@ -9,8 +8,8 @@ export const SEO_DEFAULT_DESCRIPTION =
 	"по днях, тижнях або на місяць. Швидкий доступ до розкладу у будь-який час."
 export const SEO_DEFAULT_LOCALE = "uk"
 export const SEO_OG_LOCALE = "uk_UA"
-export const SEO_THEME_COLOR_LIGHT = "#ffffff"
-export const SEO_THEME_COLOR_DARK = "#090f1f"
+export const SEO_THEME_COLOR_LIGHT = "#f3f2ef"
+export const SEO_THEME_COLOR_DARK = "#1c1b1e"
 export const SEO_ORGANIZATION_NAME = "Mindenit"
 export const SEO_ORGANIZATION_SLOGAN = "Інноваційні Програмні Рішення"
 export const SEO_ORGANIZATION_URL = "https://mindenit.org"

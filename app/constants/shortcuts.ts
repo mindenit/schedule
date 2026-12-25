@@ -3,7 +3,7 @@
  *
  * Each entry is consumed by:
  *   - useKeyboardShortcuts() → registers the handler
- *   - AppShortcutsDialog    → renders the help table with UiKbd
+ *   - AppShortcutsDialog    → renders the help table with MiKbd
  *
  * To add a new shortcut: add an entry here and handle the key in
  * useKeyboardShortcuts.ts.

@@ -31,30 +31,27 @@ const save = () => {
 </script>
 
 <template>
-	<UiDialog v-model:open="isOpen">
-		<UiDialogContent>
-			<UiDialogHeader>
-				<UiDialogTitle class="flex items-center gap-2">
-					<AppIcon :name="link ? 'lucide:pencil' : 'lucide:link'" />
-					{{ link ? "Редагувати" : "Додати" }} посилання
-				</UiDialogTitle>
-				<UiDialogDescription>
-					Вставте посилання та, за бажанням, вкажіть його назву.
-				</UiDialogDescription>
-			</UiDialogHeader>
-			<div class="grid gap-4">
-				<div class="grid w-full items-center gap-1.5">
-					<UiLabel for="url">URL</UiLabel>
-					<UiInput id="url" v-model="internalLink.url" placeholder="https://..." />
-				</div>
-				<div class="grid w-full items-center gap-1.5">
-					<UiLabel for="name">Назва</UiLabel>
-					<UiInput id="name" v-model="internalLink.name" placeholder="(необов'язково)" />
-				</div>
-			</div>
-			<UiDialogFooter>
-				<UiButton type="submit" @click="save">Зберегти</UiButton>
-			</UiDialogFooter>
-		</UiDialogContent>
-	</UiDialog>
+	<MiDialog
+		v-model:open="isOpen"
+		description="Вставте посилання та, за бажанням, вкажіть його назву."
+	>
+		<template #title>
+			<span class="flex items-center gap-2">
+				<AppIcon :name="link ? 'ph:pencil-simple' : 'ph:link'" />
+				{{ link ? "Редагувати" : "Додати" }} посилання
+			</span>
+		</template>
+
+		<div class="grid gap-4">
+			<MiFormField label="URL">
+				<MiTextField v-model="internalLink.url" placeholder="https://..." />
+			</MiFormField>
+			<MiFormField label="Назва" optional="(необов'язково)">
+				<MiTextField v-model="internalLink.name" />
+			</MiFormField>
+		</div>
+		<template #footer>
+			<MiButton variant="primary" @click="save">Зберегти</MiButton>
+		</template>
+	</MiDialog>
 </template>
