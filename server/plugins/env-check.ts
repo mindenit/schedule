@@ -8,12 +8,15 @@
  *     reject the release and roll back automatically.
  */
 
-const REQUIRED_ENV: string[] = ["NUXT_OG_IMAGE_SECRET"]
+// Each entry lists the accepted names of one variable, the current name first.
+const REQUIRED_ENV: string[][] = [["NUXT_APP_SECRET", "NUXT_OG_IMAGE_SECRET"]]
 
 export default defineNitroPlugin(() => {
 	if (process.env.NODE_ENV !== "production") return
 
-	const missing = REQUIRED_ENV.filter((key) => !process.env[key])
+	const missing = REQUIRED_ENV.filter((names) => !names.some((key) => process.env[key])).map(
+		([name]) => name
+	)
 
 	if (missing.length) {
 		console.error(

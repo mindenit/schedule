@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- Node 22+ (enforced via `.node-version`)
-- pnpm 11+ (`corepack enable` or install from https://pnpm.io)
+- Node 22 (version in `.node-version`)
+- pnpm 12 (`corepack enable` or install from https://pnpm.io)
 
 ## Setup
 
