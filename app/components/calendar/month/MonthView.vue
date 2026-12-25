@@ -164,14 +164,14 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 				:key="day"
 				role="columnheader"
 				:aria-label="day"
-				class="bg-fill-1 text-fg-2 flex items-center justify-center py-2 text-xs font-medium
-					md:first:rounded-tl-2xl md:last:rounded-tr-2xl"
+				class="bg-fill-1 text-fg-2 rounded-r2 md:first:rounded-tl-r3 md:last:rounded-tr-r3
+					flex items-center justify-center py-2 text-xs font-medium"
 			>
 				{{ day }}
 			</div>
 		</div>
 
-		<div class="relative min-h-0 flex-1 overflow-hidden rounded-b-2xl">
+		<div class="rounded-b-r3 relative min-h-0 flex-1 overflow-hidden">
 			<!--
 			Incoming panel — rendered as a non-interactive grid during animation.
 			:interactive="false" on each DayCell skips the popover + click handlers +

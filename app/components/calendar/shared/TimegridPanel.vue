@@ -60,7 +60,8 @@ const hours = CALENDAR_HOURS
 			<div
 				v-for="(hour, index) in hours"
 				:key="hour"
-				class="bg-fill-1 relative flex flex-1 items-start justify-end pr-2"
+				class="bg-fill-1 first:rounded-t-r2 last:rounded-b-r2 relative flex flex-1
+					items-start justify-end pr-2"
 			>
 				<span v-if="index !== 0" class="text-fg-2 text-xs">
 					{{ formatHour(hour) }}
@@ -70,8 +71,8 @@ const hours = CALENDAR_HOURS
 
 		<!-- Event grid -->
 		<div class="relative flex-1">
-			<div class="flex h-full flex-col gap-1">
-				<div v-for="hour in hours" :key="hour" class="bg-card relative flex-1" />
+			<div class="rounded-r2 flex h-full flex-col gap-1 overflow-hidden">
+				<div v-for="hour in hours" :key="hour" class="bg-card rounded-r1 relative flex-1" />
 			</div>
 			<div class="absolute inset-0">
 				<BigCalendarEventRenderer

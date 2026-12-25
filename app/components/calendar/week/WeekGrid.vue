@@ -45,17 +45,18 @@ const hours = CALENDAR_HOURS
 		<!-- Day-name + date-number header -->
 		<div
 			role="row"
-			class="bg-fill-1 md:rounded-t-r3 relative z-20 mb-1 grid grid-cols-[30px_1fr] gap-1
-				lg:grid-cols-[72px_1fr]"
+			class="relative z-20 mb-1 grid grid-cols-[30px_1fr] gap-1 lg:grid-cols-[72px_1fr]"
 		>
-			<div class="col-start-2 grid grid-cols-7 gap-0.5 lg:gap-1">
+			<div class="bg-fill-1 rounded-r2 md:rounded-tl-r3" role="presentation" />
+			<div class="grid grid-cols-7 gap-0.5 lg:gap-1">
 				<div
 					v-for="(day, index) in weekDays"
 					:key="index"
 					role="columnheader"
 					:aria-label="capitalize(format(day, 'EEEE d MMMM', { locale: uk }))"
-					class="text-fg-2 flex flex-col items-center gap-0.5 py-1 text-center text-xs
-						font-medium transition-colors duration-200 lg:min-w-25 lg:gap-1 lg:py-2"
+					class="bg-fill-1 text-fg-2 rounded-r2 md:last:rounded-tr-r3 flex flex-col
+						items-center gap-0.5 py-1 text-center text-xs font-medium transition-colors
+						duration-200 lg:min-w-25 lg:gap-1 lg:py-2"
 				>
 					<!-- Mobile: single-letter initial (П В С Ч П С Н), sm: abbreviated, lg+: full name -->
 					<span class="block text-[0.625rem] sm:hidden">
@@ -83,11 +84,11 @@ const hours = CALENDAR_HOURS
 		<!-- Hour gutter + event columns -->
 		<div class="grid min-h-0 flex-1 grid-cols-[30px_1fr] gap-1 lg:grid-cols-[72px_1fr]">
 			<!-- Hour gutter -->
-			<div class="relative flex flex-col" role="presentation">
+			<div class="rounded-r2 relative flex flex-col" role="presentation">
 				<div
 					v-for="(hour, index) in hours"
 					:key="hour"
-					class="bg-fill-1 relative flex-1"
+					class="bg-fill-1 first:rounded-t-r2 last:rounded-b-r2 relative flex-1"
 					:class="{ 'rounded-bl-r3': index === hours.length - 1 }"
 				>
 					<div class="absolute -top-3 right-0.5 flex h-6 items-center lg:right-2">
@@ -111,11 +112,11 @@ const hours = CALENDAR_HOURS
 						:aria-label="format(day, 'd MMMM', { locale: uk })"
 						class="relative lg:min-w-25"
 					>
-						<div class="flex h-full flex-col gap-1">
+						<div class="rounded-r2 flex h-full flex-col gap-1 overflow-hidden">
 							<div
 								v-for="(hour, hourIndex) in hours"
 								:key="hour"
-								class="bg-card relative flex-1"
+								class="bg-card rounded-r1 relative flex-1"
 								:class="{
 									'rounded-br-r3':
 										dayIndex === weekDays.length - 1 &&

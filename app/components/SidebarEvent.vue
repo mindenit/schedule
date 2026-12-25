@@ -16,7 +16,7 @@ defineProps<Props>()
 <template>
 	<div
 		:class="[
-			'bg-card rounded-r2 shadow-el1 border border-l-[3px] p-2.5',
+			'event-mark bg-card rounded-r2 shadow-el1 border border-l-[3px] p-2.5',
 			EVENT_TYPE_BORDERS[type as TEventType],
 		]"
 	>

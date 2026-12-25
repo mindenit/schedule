@@ -35,23 +35,44 @@
 
 /* Lesson type colours: ours, every other colour is a Mindenit token. */
 :root {
-	--event-credit: #ebb997;
-	--event-exam: #e7a9b1;
-	--event-lecture: #a7bae3;
-	--event-lab: #ceb3dd;
-	--event-practise: #acc89a;
-	--event-consultation: #a5c4cf;
-	--event-coursework: #e09fc8;
+	--event-credit: var(--orange-1);
+	--event-exam: var(--red-1);
+	--event-lecture: var(--blue-1);
+	--event-lab: var(--purple-1);
+	--event-practise: var(--green-1);
+	--event-consultation: var(--teal-1);
+	--event-coursework: var(--amber-1);
 }
 
 [data-theme="dark"] {
-	--event-credit: #723d1a;
-	--event-exam: #742532;
-	--event-lecture: #2a4271;
-	--event-lab: #513066;
-	--event-practise: #3d572f;
-	--event-consultation: #234e5c;
-	--event-coursework: #6a2050;
+	--event-credit: color-mix(in srgb, var(--orange-4), var(--orange-5));
+	--event-exam: color-mix(in srgb, var(--red-4), var(--red-5));
+	--event-lecture: color-mix(in srgb, var(--blue-4), var(--blue-5));
+	--event-lab: color-mix(in srgb, var(--purple-4), var(--purple-5));
+	--event-practise: color-mix(in srgb, var(--green-4), var(--green-5));
+	--event-consultation: color-mix(in srgb, var(--teal-4), var(--teal-5));
+	--event-coursework: color-mix(in srgb, var(--amber-4), var(--amber-5));
+}
+
+/* Dots and stripes are a few pixels wide, so they need a stronger shade than the lesson blocks. */
+.event-mark {
+	--event-credit: var(--orange-3);
+	--event-exam: var(--red-3);
+	--event-lecture: var(--blue-3);
+	--event-lab: var(--purple-3);
+	--event-practise: var(--green-3);
+	--event-consultation: var(--teal-3);
+	--event-coursework: var(--amber-3);
+}
+
+[data-theme="dark"] .event-mark {
+	--event-credit: color-mix(in srgb, var(--orange-2), var(--orange-3));
+	--event-exam: color-mix(in srgb, var(--red-2), var(--red-3));
+	--event-lecture: color-mix(in srgb, var(--blue-2), var(--blue-3));
+	--event-lab: color-mix(in srgb, var(--purple-2), var(--purple-3));
+	--event-practise: color-mix(in srgb, var(--green-2), var(--green-3));
+	--event-consultation: color-mix(in srgb, var(--teal-2), var(--teal-3));
+	--event-coursework: color-mix(in srgb, var(--amber-2), var(--amber-3));
 }
 
 @layer base {
@@ -92,9 +113,4 @@
 	&::-webkit-scrollbar {
 		display: none;
 	}
-}
-
-/* @mindenit/ui 1.0.0-next.1: the overlay's implicit grid column grows with truncated text and pushes the dialog off a phone screen. */
-.mi-dialog__overlay {
-	grid-template-columns: minmax(0, 1fr);
 }
