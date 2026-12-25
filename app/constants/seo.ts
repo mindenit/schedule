@@ -1,6 +1,5 @@
 export const SEO_SITE_URL = "https://sh.mindenit.org"
 export const SEO_SITE_NAME = "Mindenit Schedule"
-export const SEO_SITE_SHORT_NAME = "Mindenit"
 export const SEO_TITLE_TEMPLATE = "%s | Mindenit Schedule"
 export const SEO_DEFAULT_TITLE = "Розклад занять ХНУРЕ"
 export const SEO_DEFAULT_DESCRIPTION =
