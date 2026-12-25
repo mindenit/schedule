@@ -40,7 +40,7 @@ export default defineNuxtPlugin(async (nuxt) => {
 
 	if (import.meta.client) {
 		// Hydrate from SSR state first (fast path — avoids empty flash)
-		hydrate(queryClient, vueQueryState.value)
+		if (vueQueryState.value) hydrate(queryClient, vueQueryState.value)
 
 		// Layer on IndexedDB persistence for offline / cross-reload survival.
 		// buster = buildId: changes on every deploy → wipes stale IDB blob automatically.

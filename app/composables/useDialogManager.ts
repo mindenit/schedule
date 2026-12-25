@@ -1,5 +1,5 @@
 import { useStorage } from "@vueuse/core"
-import type { DialogConfig } from "~/constants/dialogs"
+import type { DialogConfig } from "~/types/dialogs"
 import { DIALOGS_CONFIG } from "~/constants/dialogs"
 import { STORAGE_KEYS } from "~/constants/storage"
 

@@ -8,10 +8,11 @@ const handleClick = () => {
 	trackEvent("theme_changed", { theme: next })
 }
 
-const themeIcon = computed(() => (colorMode.value !== "light" ? "ph:moon" : "ph:sun"))
-const label = computed(() =>
-	colorMode.value === "light" ? "Увімкнути темну тему" : "Увімкнути світлу тему"
-)
+// The server does not know the theme, so the first client render has to match its guess.
+const isMounted = useMounted()
+const isLight = computed(() => isMounted.value && colorMode.value === "light")
+const themeIcon = computed(() => (isLight.value ? "ph:sun" : "ph:moon"))
+const label = computed(() => (isLight.value ? "Увімкнути темну тему" : "Увімкнути світлу тему"))
 </script>
 
 <template>
