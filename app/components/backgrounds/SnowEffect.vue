@@ -74,11 +74,27 @@ const init = () => {
 	lastScreenX = window.screenX
 	lastScreenY = window.screenY
 
+	const oldCells = activeCells
+	const oldCols = cols
+	const oldRows = rows
+
 	// Initialize grid
 	cols = Math.ceil(w / CELL_SIZE)
 	rows = Math.ceil(h / CELL_SIZE)
-	grid = new Uint8Array(cols * rows).fill(0)
+	grid = new Uint8Array(cols * rows)
 	activeCells = new Set()
+
+	// A resize must not wipe the pile: carry it over, anchored to the bottom left.
+	if (props.piles) {
+		for (const idx of oldCells) {
+			const x = idx % oldCols
+			const y = rows - oldRows + Math.floor(idx / oldCols)
+			if (x < cols && y >= 0) {
+				grid[y * cols + x] = 1
+				activeCells.add(y * cols + x)
+			}
+		}
+	}
 	gridImageData = new ImageData(w, h)
 	gridBuffer = new Uint32Array(gridImageData.data.buffer)
 
