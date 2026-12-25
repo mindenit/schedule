@@ -1,6 +1,4 @@
-import * as mindenitUi from "@mindenit/ui-vue"
 import tailwindcss from "@tailwindcss/vite"
-import { addComponent } from "nuxt/kit"
 import pkg from "./package.json" with { type: "json" }
 
 // Generate a short random build ID (4 alphanumeric chars) stamped at build time.
@@ -57,14 +55,6 @@ export default defineNuxtConfig({
 		"@nuxt/scripts",
 		"@nuxtjs/color-mode",
 		"@mindenit/ui-nuxt",
-		// @mindenit/ui-nuxt registers no components: auto-import every <Mi*> like the app's own.
-		() => {
-			for (const name of Object.keys(mindenitUi)) {
-				if (name.startsWith("Mi")) {
-					addComponent({ name, export: name, filePath: "@mindenit/ui-vue" })
-				}
-			}
-		},
 		"@vueuse/nuxt",
 		"@pinia/nuxt",
 		"@nuxt/fonts",
@@ -84,6 +74,7 @@ export default defineNuxtConfig({
 		// imported module" 500 in dev because the old ?v= hash is gone.
 		optimizeDeps: {
 			include: [
+				"@mindenit/nurekit",
 				"@tanstack/query-persist-client-core",
 				"@tanstack/vue-query",
 				"@unhead/schema-org/vue",
@@ -92,8 +83,8 @@ export default defineNuxtConfig({
 				"date-fns/locale",
 				"idb-keyval",
 				"motion-v",
-				"nurekit",
 				"reka-ui",
+				"v-calendar",
 			],
 		},
 	},
@@ -115,11 +106,8 @@ export default defineNuxtConfig({
 	},
 	mindenitUi: {
 		locale: "uk",
-		// Its head script reads the `mi-theme` cookie; the preference lives in localStorage
-		// (see colorMode) and color-mode's own head script sets data-theme before first paint.
-		bootstrap: false,
 	},
-	// dataValue: "theme" (data-theme on <html>) comes from @mindenit/ui-nuxt.
+	// dataValue: "theme" (data-theme on <html>) comes from @mindenit/ui-nuxt; its head script reads these two.
 	// storage and storageKey are pinned: the module's defaults would drop saved preferences.
 	colorMode: {
 		preference: "system",

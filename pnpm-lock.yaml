@@ -14,14 +14,14 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       "@mindenit/ui":
-        specifier: 1.0.0-next.1
-        version: 1.0.0-next.1
+        specifier: 1.0.0-next.3
+        version: 1.0.0-next.3
       "@mindenit/ui-nuxt":
-        specifier: 1.0.0-next.1
-        version: 1.0.0-next.1(@mindenit/ui-vue@1.0.0-next.1(@mindenit/ui@1.0.0-next.1)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3)))(@mindenit/ui@1.0.0-next.1)(magicast@0.5.3)
+        specifier: 1.0.0-next.3
+        version: 1.0.0-next.3(@mindenit/ui-vue@1.0.0-next.3(@mindenit/ui@1.0.0-next.3)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3)))(@mindenit/ui@1.0.0-next.3)(magicast@0.5.3)
       "@mindenit/ui-vue":
-        specifier: 1.0.0-next.1
-        version: 1.0.0-next.1(@mindenit/ui@1.0.0-next.1)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))
+        specifier: 1.0.0-next.3
+        version: 1.0.0-next.3(@mindenit/ui@1.0.0-next.3)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))
       "@nuxt/a11y":
         specifier: 1.0.0-alpha.1
         version: 1.0.0-alpha.1(magicast@0.5.3)(vite@7.3.5(@types/node@22.15.30)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.41.0)(yaml@2.9.0))
@@ -82,9 +82,6 @@ importers:
       motion-v:
         specifier: ^2.3.0
         version: 2.3.0(@vueuse/core@14.3.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))
-      nurekit:
-        specifier: ^0.6.8
-        version: 0.6.8
       nuxt:
         specifier: ^4.4.8
         version: 4.4.8(@babel/plugin-syntax-jsx@7.27.1(@babel/core@7.29.7))(@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.7))(@parcel/watcher@2.5.6)(@types/node@22.15.30)(@vue/compiler-sfc@3.5.39)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4)(eslint@9.39.4(jiti@2.7.0))(idb-keyval@6.2.6)(ioredis@5.11.1)(lightningcss@1.32.0)(magicast@0.5.3)(meow@14.1.0)(optionator@0.9.4)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.39(typescript@5.9.3)))(rollup-plugin-visualizer@7.0.1(rollup@4.61.1))(rollup@4.61.1)(terser@5.41.0)(typescript@5.9.3)(vite@7.3.5(@types/node@22.15.30)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.41.0)(yaml@2.9.0))(yaml@2.9.0)
@@ -2052,32 +2049,32 @@ packages:
       }
     engines: { node: ">= 18.x.x" }
 
-  "@mindenit/ui-nuxt@1.0.0-next.1":
+  "@mindenit/ui-nuxt@1.0.0-next.3":
     resolution:
       {
-        integrity: sha512-InjIiUp4H5a63pldDnXeIbuFdOQBcnnIM9fNr25kN8JsRstAyxvf/GgFfeuiFFK62S2mIQAqMexMP9uOOnFXeA==,
+        integrity: sha512-pwK0x/X+YeggqWDa2psxTseX7AtbyQEqIt/mlTKCGrvwUphNZP/cLZvHza7y/XG72l1IMjGzI4Mg/WusmEQQLg==,
       }
     peerDependencies:
-      "@mindenit/ui": ^1.0.0-next.1
-      "@mindenit/ui-vue": ^1.0.0-next.1
+      "@mindenit/ui": ^1.0.0-next.3
+      "@mindenit/ui-vue": ^1.0.0-next.3
     peerDependenciesMeta:
       "@mindenit/ui-vue":
         optional: true
 
-  "@mindenit/ui-vue@1.0.0-next.1":
+  "@mindenit/ui-vue@1.0.0-next.3":
     resolution:
       {
-        integrity: sha512-mUzzdB7fu7Jh/Mhiu41Ol/q0l7iO3+7Brq1+/Y56eWlltzUzwqEpVLmV4iFONfcK2O/n/DxX4FSwdsR0YqunEA==,
+        integrity: sha512-bAwoD/KTMep6x14O9nH5MjzvxLHV3plAjUzgBGBeRsYKGgXpGvd8fnyBD7P1c+eiPYEje+sF3cRf6oLJu4asIw==,
       }
     peerDependencies:
-      "@mindenit/ui": ^1.0.0-next.1
+      "@mindenit/ui": ^1.0.0-next.3
       reka-ui: ^2.12.0
       vue: ^3.5.0
 
-  "@mindenit/ui@1.0.0-next.1":
+  "@mindenit/ui@1.0.0-next.3":
     resolution:
       {
-        integrity: sha512-rhsW4CIpb69TLXR/MGK8DwJGmuREh1WTS0WKtcTt8I/pjDb6eA1rUBCS8EcDIX0CJEpQlsv57nf0M4roApocWw==,
+        integrity: sha512-RHub/kzfoK3LtWkLuv+usu3oz1nQaJ0WuapkD9ov87vWVtpFnOHKanDd0KATeGIJWV9JKGwNo5MtAxdAoGo/jQ==,
       }
 
   "@napi-rs/wasm-runtime@1.1.5":
@@ -9257,12 +9254,6 @@ packages:
     engines: { node: ">=10" }
     hasBin: true
 
-  mlly@1.7.4:
-    resolution:
-      {
-        integrity: sha512-qmdSIPC4bDJXgZTCR7XosJiNKySV7O215tsPtDN9iEO/7q/76b/ijtgRu/+epFXSJhijtTCCGp3DWS549P3xKw==,
-      }
-
   mlly@1.8.2:
     resolution:
       {
@@ -9459,13 +9450,6 @@ packages:
       {
         integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==,
       }
-
-  nurekit@0.6.8:
-    resolution:
-      {
-        integrity: sha512-3k2EqP9PXxQByUb9AHIpZSpUxEkfHCzm4EK8a3brGQ9xzdnNL/Ze17MChKk1Q0AMPKkYuuiitHMdlVzqct8ptw==,
-      }
-    engines: { node: ">= 18.x.x" }
 
   nuxt-link-checker@5.1.2:
     resolution:
@@ -13409,22 +13393,22 @@ snapshots:
 
   "@mindenit/nurekit@1.0.0": {}
 
-  "@mindenit/ui-nuxt@1.0.0-next.1(@mindenit/ui-vue@1.0.0-next.1(@mindenit/ui@1.0.0-next.1)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3)))(@mindenit/ui@1.0.0-next.1)(magicast@0.5.3)":
+  "@mindenit/ui-nuxt@1.0.0-next.3(@mindenit/ui-vue@1.0.0-next.3(@mindenit/ui@1.0.0-next.3)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3)))(@mindenit/ui@1.0.0-next.3)(magicast@0.5.3)":
     dependencies:
-      "@mindenit/ui": 1.0.0-next.1
+      "@mindenit/ui": 1.0.0-next.3
       "@nuxt/kit": 4.4.8(magicast@0.5.3)
     optionalDependencies:
-      "@mindenit/ui-vue": 1.0.0-next.1(@mindenit/ui@1.0.0-next.1)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))
+      "@mindenit/ui-vue": 1.0.0-next.3(@mindenit/ui@1.0.0-next.3)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))
     transitivePeerDependencies:
       - magicast
 
-  "@mindenit/ui-vue@1.0.0-next.1(@mindenit/ui@1.0.0-next.1)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))":
+  "@mindenit/ui-vue@1.0.0-next.3(@mindenit/ui@1.0.0-next.3)(reka-ui@2.12.0(vue@3.5.39(typescript@5.9.3)))(vue@3.5.39(typescript@5.9.3))":
     dependencies:
-      "@mindenit/ui": 1.0.0-next.1
+      "@mindenit/ui": 1.0.0-next.3
       reka-ui: 2.12.0(vue@3.5.39(typescript@5.9.3))
       vue: 3.5.39(typescript@5.9.3)
 
-  "@mindenit/ui@1.0.0-next.1": {}
+  "@mindenit/ui@1.0.0-next.3": {}
 
   "@napi-rs/wasm-runtime@1.1.5(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)":
     dependencies:
@@ -17866,13 +17850,6 @@ snapshots:
 
   mkdirp@3.0.1: {}
 
-  mlly@1.7.4:
-    dependencies:
-      acorn: 8.16.0
-      pathe: 2.0.3
-      pkg-types: 1.3.1
-      ufo: 1.6.4
-
   mlly@1.8.2:
     dependencies:
       acorn: 8.16.0
@@ -18165,8 +18142,6 @@ snapshots:
   nth-check@2.1.1:
     dependencies:
       boolbase: 1.0.0
-
-  nurekit@0.6.8: {}
 
   nuxt-link-checker@5.1.2(909f8b0e77a3f4916c013240524a6983):
     dependencies:
@@ -19190,7 +19165,7 @@ snapshots:
   pkg-types@1.3.1:
     dependencies:
       confbox: 0.1.8
-      mlly: 1.7.4
+      mlly: 1.8.2
       pathe: 2.0.3
 
   pkg-types@2.3.1:
