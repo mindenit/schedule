@@ -4,8 +4,8 @@ Web application for viewing university schedules at NURE.
 
 ## Requirements
 
-- Node.js 22+
-- pnpm 11+ (version is pinned in `packageManager` field)
+- Node.js 22 (see `.node-version`)
+- pnpm 12 (version is pinned in `packageManager` field)
 
 ## Setup
 
@@ -40,8 +40,8 @@ Copy `.env.example` to `.env` for local overrides. Required variables are docume
 
 ## Supply-chain security
 
-Dependency updates are constrained by a 7-day minimum release age (see `pnpm-workspace.yaml`). Newly published package versions are not installed until they have been live for at least 7 days, which covers the detection window for most compromised packages.
+- Dependencies must come from the registry (`blockExoticSubdeps`).
+- Build scripts run only for packages listed under `allowBuilds` in `pnpm-workspace.yaml`. Review a script before adding its package.
+- The minimum release age is currently disabled (see the note in `pnpm-workspace.yaml`), so check how old a version is before upgrading to it.
 
-Postinstall scripts for transitive dependencies are blocked by default (`onlyBuiltDependencies: []`). Only add a package to that list after reviewing what its build script does.
-
-Automated dependency PRs are managed by Renovate (see `renovate.json`). Patch updates auto-merge via branch. Minor/major updates are grouped and opened weekly.
+Dependencies are updated by hand with `pnpm deps:check` and `pnpm deps:upgrade`.

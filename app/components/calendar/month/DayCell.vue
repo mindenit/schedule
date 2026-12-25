@@ -35,6 +35,11 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { interactive: true })
 
 const calendarStore = useCalendarStore()
+const { isNewLayout } = storeToRefs(useSettingsStore())
+
+// Only the new design folds parallel copies of one class into a single "×N" badge.
+const bucketsOf = (group: Schedule[]) =>
+	isNewLayout.value ? mergeSame(group) : group.map((event) => [event])
 
 const { trackEvent } = useAnalytics()
 
@@ -220,11 +225,11 @@ const badgeMap = computed(() => {
 				<div
 					v-for="group in displayGroups"
 					:key="group.map((e) => e.id).join('-')"
-					v-memo="[group.map((e) => e.id).join('-'), interactive]"
+					v-memo="[group.map((e) => e.id).join('-'), interactive, isNewLayout]"
 					class="flex h-6 shrink-0 gap-1"
 				>
 					<BigCalendarMonthEventBadge
-						v-for="bucket in mergeSame(group)"
+						v-for="bucket in bucketsOf(group)"
 						:key="bucket[0]!.id"
 						:event="bucket[0]!"
 						:count="bucket.length"
@@ -232,7 +237,7 @@ const badgeMap = computed(() => {
 						:time-range="badgeMap.get(bucket[0]!.id)?.timeRange"
 						:cell-date="startOfDay(cell.date)"
 						:interactive="interactive"
-						:class="mergeSame(group).length > 1 ? 'hide-time min-w-0 flex-1' : 'w-full'"
+						:class="bucketsOf(group).length > 1 ? 'hide-time min-w-0 flex-1' : 'w-full'"
 						@click="
 							interactive && openBucket(bucket, $event.currentTarget as HTMLElement)
 						"

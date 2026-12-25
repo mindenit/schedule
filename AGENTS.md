@@ -44,10 +44,11 @@ app/
   pages/
     index.vue
     blocked.vue       # intentionally excluded from robots/sitemap
+    dash.vue          # CIST sync dashboard, client-only, behind basic auth
     maintenance.vue
     share/            # shared schedule routes
   layouts/
-    default.vue
+    default.vue       # one responsive tree; CSS switches phone/desktop
     without-navbar.vue
     maintenance.vue
   middleware/
@@ -58,6 +59,9 @@ app/
     schedule/         # prefix Schedule*
     filters/          # prefix Filters*
     links/            # prefix Links*
+    dash/             # prefix Dash*
+    new/              # opt-in new design (settings flag isNewLayout)
+    settings/         # settings dialog tabs
     *.vue             # unprefixed global components (AppDialog, TheNavbar, etc.)
   composables/        # 16 domain composables (useScheduleQuery, useTimezone, etc.)
   constants/          # auto-imported globally (no import needed in .vue/.ts)
@@ -94,7 +98,8 @@ app/
   assets/css/
     tailwind.css      # single canonical CSS — Tailwind v4 + Mindenit token bridge + lesson type colours
 server/
-  routes/             # server routes (health, ready)
+  routes/             # server routes (health, ready, dash-api proxy)
+  plugins/            # env-check: required variables in production
 ```
 
 ---
@@ -124,6 +129,7 @@ Beyond Nuxt's defaults, `nuxt.config` adds:
 @yuta-inoue-ph/nuxt-vcalendar  # v-calendar integration module
 
 # Dev-only (NOT included in production builds):
+@nuxt/devtools            # not bundled with Nuxt 4.7+, so it is a devDependency
 @nuxt/hints               # browser performance observer overlay
 @nuxt/a11y                # accessibility hints overlay
 ```
@@ -150,6 +156,14 @@ Phosphor (`ph:*`) is the icon set; `mingcute`, `logos` and `brandico` are for br
 - Icon-only buttons shown on desktop get a `<MiTooltip>`. For a dialog trigger put it inside the `#trigger` slot. Exception: the `/dash` groups table uses `title`, a run has 1000+ rows.
 - `calendar/month/DayCell.vue` has one popover per cell, placed against the clicked badge with `<MiPopoverAnchor :reference>`.
 - `SidebarCalendar.vue` wraps **v-calendar** (the kit has no calendar), themed through `--vc-*` variables in that file.
+
+---
+
+## Layout
+
+`layouts/default.vue` renders a single tree, so the navbar and page mount once. Do not add a second tree per breakpoint; switch with `md:` classes. The sidebar is lazy and hydrates only from 768px up, because phones never show it (their drawer has its own copy).
+
+The server cannot read `localStorage` or the viewport. Anything that depends on them must render the server's version until mounted (`useMounted()`), or hydration mismatches.
 
 ---
 
@@ -205,7 +219,8 @@ const myRef = skipHydrate(useStorage(STORAGE_KEYS.myKey, defaultValue))
 | Var / Const | Where | Purpose |
 |---|---|---|
 | `MAINTENANCE=true` | env | Enables maintenance mode (`runtimeConfig.public.maintenance`) |
-| `NUXT_OG_IMAGE_SECRET` | env | **Required in production** — server refuses to start if missing (checked in `server/plugins/env-check.ts` at runtime, not build time) |
+| `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
+| `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD` | env | `/dash` page and its API proxy, see `.env.example` |
 | `NUXT_PUBLIC_GA_MEASUREMENT_ID` | env | GA4 measurement ID (`G-XXXXXXXXXX`). Empty = analytics disabled, no script loaded. |
 | `SHOW_HIRING_BANNER` | `constants/index.ts` | Set to `false` to hide hiring banner without deleting code |
 
