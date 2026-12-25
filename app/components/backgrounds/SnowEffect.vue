@@ -9,11 +9,14 @@ const props = withDefaults(
 		count?: number
 		speed?: number
 		wind?: number
+		/** Whether snow settles and builds up at the bottom. */
+		piles?: boolean
 	}>(),
 	{
 		count: 400,
 		speed: 1,
 		wind: 0,
+		piles: true,
 	}
 )
 
@@ -60,7 +63,7 @@ const flakes: Flake[] = []
 const particles: Flake[] = [] // For splashed snow
 
 const init = () => {
-	if (!canvasRef.value) return
+	if (!canvasRef.value || isReduced.value) return
 	const canvas = canvasRef.value
 	w = window.innerWidth
 	h = window.innerHeight
@@ -84,8 +87,7 @@ const init = () => {
 	offscreenCanvas.height = h
 	offscreenCtx = offscreenCanvas.getContext("2d")
 
-	const isMobile = w < 768
-	const finalCount = isMobile ? Math.round(props.count / 2) : props.count
+	const finalCount = flakeCount(props.count, w, h)
 
 	flakes.length = 0
 	for (let i = 0; i < finalCount; i++) {
@@ -330,7 +332,7 @@ const update = () => {
 		if (f.y > h) {
 			// Add to bottom row of grid if possible
 			const floorGx = Math.floor(f.x / CELL_SIZE)
-			if (floorGx >= 0 && floorGx < cols) {
+			if (props.piles && floorGx >= 0 && floorGx < cols) {
 				const idx = (rows - 1) * cols + floorGx
 
 				let placed = false
@@ -507,7 +509,7 @@ onUnmounted(() => {
 })
 
 watch(
-	() => props.count,
+	() => [props.count, props.piles],
 	() => {
 		init()
 	}

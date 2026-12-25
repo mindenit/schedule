@@ -6,7 +6,16 @@ import { CURATED_TIMEZONES, TIMEZONE_LOCAL, getUtcOffsetLabel } from "~/constant
 const scheduleStore = useScheduleStore()
 const settingsStore = useSettingsStore()
 const { trackEvent } = useAnalytics()
-const { isNewLayout, isSnowEnabled, isUrlSyncEnabled, timezone } = storeToRefs(settingsStore)
+const {
+	isNewLayout,
+	snowMode,
+	snowIntensity,
+	snowWind,
+	isSnowPiling,
+	isSnowEnabled,
+	isUrlSyncEnabled,
+	timezone,
+} = storeToRefs(settingsStore)
 
 // Analytics consent toggle — only shown when GA is configured
 const config = useRuntimeConfig()
@@ -168,16 +177,80 @@ const handleIcsExportAcademicYear = async () => {
 					/>
 				</MiListRow>
 
-				<MiListRow as="label">
+				<MiListRow wrap>
 					<span class="mi-list__text">
 						<span class="mi-list__title">Снігопад</span>
-						<span class="mi-list__sub">Зимовий ефект падаючого снігу</span>
+						<span class="mi-list__sub">Автоматично йде з 25 грудня по 7 січня</span>
 					</span>
-					<MiSwitch
-						v-model="isSnowEnabled"
+					<MiDropdown
+						v-model="snowMode"
+						class="mi-list__full"
 						aria-label="Снігопад"
 						@update:model-value="
-							trackEvent('settings_changed', { setting: 'snow', value: $event })
+							trackEvent('settings_changed', {
+								setting: 'snow',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="auto">Автоматично</MiDropdownItem>
+						<MiDropdownItem value="on">Увімкнено</MiDropdownItem>
+						<MiDropdownItem value="off">Вимкнено</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Інтенсивність снігу</span>
+					</span>
+					<MiDropdown
+						v-model="snowIntensity"
+						class="mi-list__full"
+						aria-label="Інтенсивність снігу"
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'snow_intensity',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="light">Слабкий</MiDropdownItem>
+						<MiDropdownItem value="medium">Помірний</MiDropdownItem>
+						<MiDropdownItem value="heavy">Сильний</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" wrap>
+					<span class="mi-list__text">
+						<span class="mi-list__title">Вітер</span>
+					</span>
+					<MiDropdown
+						v-model="snowWind"
+						class="mi-list__full"
+						aria-label="Вітер"
+						@update:model-value="
+							trackEvent('settings_changed', {
+								setting: 'snow_wind',
+								value: $event as string,
+							})
+						"
+					>
+						<MiDropdownItem value="left">Ліворуч</MiDropdownItem>
+						<MiDropdownItem value="none">Без вітру</MiDropdownItem>
+						<MiDropdownItem value="right">Праворуч</MiDropdownItem>
+					</MiDropdown>
+				</MiListRow>
+
+				<MiListRow v-if="isSnowEnabled" as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Замети</span>
+						<span class="mi-list__sub">Сніг накопичується внизу екрана</span>
+					</span>
+					<MiSwitch
+						v-model="isSnowPiling"
+						aria-label="Замети"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'snow_piles', value: $event })
 						"
 					/>
 				</MiListRow>

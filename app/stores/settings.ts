@@ -9,10 +9,24 @@ export const useSettingsStore = defineStore("settings", () => {
 	// and overwriting the localStorage value on hydration — without it the server's
 	// default value (false / true) would clobber what the user had stored.
 	// These settings do not affect SSR rendering, so client-only is correct here.
-	const isSnowEnabled = skipHydrate(
-		useStorage(STORAGE_KEYS.snowEffect, false, undefined, {
+	// The old switch stored "false" for everyone, so only "true" was a real choice.
+	const hadSnowOn = import.meta.client && localStorage.getItem(STORAGE_KEYS.snowEffect) === "true"
+	const snowMode = skipHydrate(
+		useStorage<"auto" | "on" | "off">(STORAGE_KEYS.snowMode, hadSnowOn ? "on" : "auto")
+	)
+	const snowIntensity = skipHydrate(
+		useStorage<"light" | "medium" | "heavy">(STORAGE_KEYS.snowIntensity, "light")
+	)
+	const snowWind = skipHydrate(
+		useStorage<"left" | "none" | "right">(STORAGE_KEYS.snowWind, "none")
+	)
+	const isSnowPiling = skipHydrate(
+		useStorage(STORAGE_KEYS.snowPiles, true, undefined, {
 			serializer: StorageSerializers.boolean,
 		})
+	)
+	const isSnowEnabled = computed(
+		() => snowMode.value === "on" || (snowMode.value === "auto" && isSnowSeason(new Date()))
 	)
 
 	const isUrlSyncEnabled = skipHydrate(
@@ -44,6 +58,10 @@ export const useSettingsStore = defineStore("settings", () => {
 
 	return {
 		isNewLayout,
+		snowMode,
+		snowIntensity,
+		snowWind,
+		isSnowPiling,
 		isSnowEnabled,
 		isUrlSyncEnabled,
 		timezone,

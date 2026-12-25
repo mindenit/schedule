@@ -14,7 +14,12 @@ import { useSettingsStore } from "~/stores/settings"
  * Add new global-shell concerns here rather than in `app.vue`.
  */
 export function useAppShell() {
-	const { isSnowEnabled } = storeToRefs(useSettingsStore())
+	const { isSnowEnabled, snowIntensity, snowWind, isSnowPiling } = storeToRefs(useSettingsStore())
+	const snow = computed(() => ({
+		count: { light: 150, medium: 400, heavy: 900 }[snowIntensity.value],
+		wind: { left: -1.5, none: 0, right: 1.5 }[snowWind.value],
+		piles: isSnowPiling.value,
+	}))
 
 	useAnalytics()
 	const { isShortcutsOpen } = useKeyboardShortcuts()
@@ -32,6 +37,7 @@ export function useAppShell() {
 
 	return {
 		isSnowEnabled,
+		snow,
 		isShortcutsOpen,
 	}
 }
