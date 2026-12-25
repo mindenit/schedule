@@ -35,9 +35,9 @@
 	},
 	"dependencies": {
 		"@mindenit/nurekit": "^1.0.0",
-		"@mindenit/ui": "1.0.0-next.3",
-		"@mindenit/ui-nuxt": "1.0.0-next.3",
-		"@mindenit/ui-vue": "1.0.0-next.3",
+		"@mindenit/ui": "1.0.0",
+		"@mindenit/ui-nuxt": "1.0.0",
+		"@mindenit/ui-vue": "1.0.0",
 		"@nuxt/a11y": "1.0.0-alpha.1",
 		"@nuxt/eslint": "^1.17.0",
 		"@nuxt/fonts": "1.2.2",
