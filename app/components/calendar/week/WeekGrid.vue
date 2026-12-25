@@ -38,12 +38,14 @@ const props = withDefaults(defineProps<Props>(), {
 
 // An empty Sunday gives its width to the working days, except on the day itself.
 // The current design does so on phones only.
+// False until mounted: the server renders seven columns and hydration has to match it.
+const isMounted = useMounted()
 const isPhone = useMediaQuery("(max-width: 767px)")
 const days = computed(() => {
 	const sunday = props.weekDays[6]
 	const isEmpty = !props.groupedEventsByDay[6]?.length
 	const isNow = sunday && props.clientToday && isSameDay(sunday, props.clientToday)
-	return (isNewLayout.value || isPhone.value) && isEmpty && !isNow
+	return (isNewLayout.value || (isMounted.value && isPhone.value)) && isEmpty && !isNow
 		? props.weekDays.slice(0, 6)
 		: props.weekDays
 })
