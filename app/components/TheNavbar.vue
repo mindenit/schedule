@@ -1,9 +1,19 @@
+<script setup lang="ts">
+const isMenuOpen = ref(false)
+// The dialogs live in app.vue, so the menu would stay open under them.
+const isSettingsOpen = useState(DIALOG_KEYS.settings, () => false)
+const isAuthorsOpen = useState(DIALOG_KEYS.authors, () => false)
+watch([isSettingsOpen, isAuthorsOpen], ([settings, authors]) => {
+	if (settings || authors) isMenuOpen.value = false
+})
+</script>
+
 <template>
 	<div
 		class="bg-fill-1 flex w-full items-center gap-0.5 px-1 py-2 md:hidden [&_button]:size-8
 			[&_button_svg]:size-3.5"
 	>
-		<MiSheet side="left" title="Меню">
+		<MiSheet v-model:open="isMenuOpen" side="left" title="Меню">
 			<template #trigger>
 				<MiButton variant="ghost" icon class="shrink-0" aria-label="Відкрити меню">
 					<AppIcon name="ph:list" />

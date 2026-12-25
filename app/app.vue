@@ -23,5 +23,7 @@ const { isSnowEnabled, isShortcutsOpen } = useAppShell()
 	<MiToaster :visible-toasts="5" :duration="3000" close-button />
 	<AppShortcutsDialog v-model:open="isShortcutsOpen" />
 	<ScheduleAddDialog />
+	<SettingsDialog />
+	<AuthorsDialog />
 	<ConsentBanner />
 </template>

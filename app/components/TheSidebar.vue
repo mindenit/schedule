@@ -3,6 +3,16 @@ interface Props {
 	showAddDialog: boolean
 }
 defineProps<Props>()
+
+// The dialogs live in app.vue, so switching the layout does not unmount an open one.
+const isSettingsOpen = useState(DIALOG_KEYS.settings, () => false)
+const isAuthorsOpen = useState(DIALOG_KEYS.authors, () => false)
+const { trackEvent } = useAnalytics()
+
+function openSettings() {
+	isSettingsOpen.value = true
+	trackEvent("settings_opened")
+}
 </script>
 
 <template>
@@ -50,11 +60,32 @@ defineProps<Props>()
 		<TelegramButton />
 		<div class="flex items-center justify-between gap-1">
 			<div class="min-w-0 flex-1">
-				<AuthorsDialog />
+				<MiButton
+					variant="ghost"
+					size="sm"
+					block
+					class="justify-start"
+					@click="isAuthorsOpen = true"
+				>
+					<AppIcon name="ph:info" class="shrink-0" />
+					Про авторів
+				</MiButton>
 			</div>
 			<div class="flex shrink-0 items-center gap-1">
 				<PlayMarketButton variant="button" class="max-md:hidden" />
-				<SettingsDialog />
+				<MiTooltip>
+					<MiTooltipTrigger>
+						<MiButton
+							icon
+							variant="ghost"
+							aria-label="Налаштування"
+							@click="openSettings"
+						>
+							<AppIcon name="ph:gear" />
+						</MiButton>
+					</MiTooltipTrigger>
+					<MiTooltipContent>Налаштування</MiTooltipContent>
+				</MiTooltip>
 			</div>
 		</div>
 	</div>

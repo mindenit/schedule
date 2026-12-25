@@ -4,7 +4,7 @@ const { trackEvent } = useAnalytics()
 
 <template>
 	<MiButton
-		href="https://t.me/mindenit"
+		:href="TELEGRAM_URL"
 		target="_blank"
 		rel="noopener noreferrer"
 		variant="tonal"

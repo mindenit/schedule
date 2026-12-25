@@ -65,7 +65,8 @@ interface MonthCellSnapshot {
 interface MonthPanel {
 	date: Date
 	cellSnapshots: MonthCellSnapshot[]
-	weeksCount: number
+	/** One flag per week row. */
+	busyWeeks: boolean[]
 }
 
 const FALLBACK_COLOR = "bg-fill-1 text-fg-2"
@@ -139,7 +140,18 @@ function buildPanelImpl(date: Date): MonthPanel {
 		}
 	})
 
-	return { date, cellSnapshots, weeksCount: Math.ceil(cells.length / 7) }
+	const busyWeeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) =>
+		cellSnapshots.slice(week * 7, week * 7 + 7).some((c) => c.totalEventsCount > 0)
+	)
+
+	return { date, cellSnapshots, busyWeeks }
+}
+
+// In the new layout a week without classes takes a third of a busy one. Decided at
+// render time: cached panels must follow the layout switch.
+function gridRows({ busyWeeks }: MonthPanel) {
+	if (!isNewLayout.value) return `repeat(${busyWeeks.length}, 1fr)`
+	return busyWeeks.map((busy) => (busy ? "minmax(0, 3fr)" : "minmax(3.5rem, 1fr)")).join(" ")
 }
 
 const monthRootEl = useTemplateRef("monthRoot")
@@ -153,6 +165,8 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 		events: () => props.events,
 		timezone: () => effectiveTimezone.value,
 	})
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
@@ -186,7 +200,7 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 				aria-hidden="true"
 				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
 				:style="{
-					gridTemplateRows: `repeat(${incomingPanel.weeksCount}, 1fr)`,
+					gridTemplateRows: gridRows(incomingPanel),
 					x: incomingX,
 					willChange: 'transform',
 					contain: 'layout paint',
@@ -211,7 +225,7 @@ const { currentPanel, incomingPanel, currentX, incomingX, onDragStart, onDrag, o
 				:aria-label="`Місяць: ${currentPanel.date.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`"
 				class="absolute inset-0 grid grid-cols-7 gap-1 overflow-hidden"
 				:style="{
-					gridTemplateRows: `repeat(${currentPanel.weeksCount}, 1fr)`,
+					gridTemplateRows: gridRows(currentPanel),
 					x: currentX,
 					willChange: 'transform',
 					contain: 'layout paint',

@@ -35,7 +35,15 @@ export const useSettingsStore = defineStore("settings", () => {
 		sameSite: "lax",
 	})
 
+	// A cookie, so the server renders the chosen layout without a flash.
+	const isNewLayout = useCookie<boolean>(STORAGE_KEYS.newLayout, {
+		default: () => false,
+		sameSite: "lax",
+		maxAge: 60 * 60 * 24 * 365,
+	})
+
 	return {
+		isNewLayout,
 		isSnowEnabled,
 		isUrlSyncEnabled,
 		timezone,

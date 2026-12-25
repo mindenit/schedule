@@ -1,21 +1,16 @@
 <script setup lang="ts">
 import { AUTHORS } from "~/constants"
+
+const isOpen = useState(DIALOG_KEYS.authors, () => false)
 </script>
 
 <template>
-	<MiDialog description="Інформація про розробників цього застосунку">
+	<MiDialog v-model:open="isOpen" description="Інформація про розробників цього застосунку">
 		<template #title>
 			<span class="flex items-center gap-2">
 				<AppIcon name="ph:users" />
 				Про авторів
 			</span>
-		</template>
-
-		<template #trigger>
-			<MiButton variant="ghost" size="sm" block class="justify-start">
-				<AppIcon name="ph:info" class="shrink-0" />
-				Про авторів
-			</MiButton>
 		</template>
 
 		<div class="space-y-4">

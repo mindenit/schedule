@@ -30,14 +30,27 @@ interface Props {
 	showTimeline?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
 	interactive: true,
 	clientToday: null,
 	showTimeline: false,
 })
 
+// An empty Sunday gives its width to the working days, except on the day itself.
+const days = computed(() => {
+	const sunday = props.weekDays[6]
+	const isEmpty = !props.groupedEventsByDay[6]?.length
+	const isNow = sunday && props.clientToday && isSameDay(sunday, props.clientToday)
+	return isNewLayout.value && isEmpty && !isNow ? props.weekDays.slice(0, 6) : props.weekDays
+})
+const columns = computed(() => ({
+	gridTemplateColumns: `repeat(${days.value.length}, minmax(0, 1fr))`,
+}))
+
 const { formatHour } = useEventFormatting()
 const hours = CALENDAR_HOURS
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
@@ -48,9 +61,9 @@ const hours = CALENDAR_HOURS
 			class="relative z-20 mb-1 grid grid-cols-[30px_1fr] gap-1 lg:grid-cols-[72px_1fr]"
 		>
 			<div class="bg-fill-1 rounded-r2 md:rounded-tl-r3" role="presentation" />
-			<div class="grid grid-cols-7 gap-0.5 lg:gap-1">
+			<div class="grid gap-0.5 lg:gap-1" :style="columns">
 				<div
-					v-for="(day, index) in weekDays"
+					v-for="(day, index) in days"
 					:key="index"
 					role="columnheader"
 					:aria-label="capitalize(format(day, 'EEEE d MMMM', { locale: uk }))"
@@ -69,8 +82,8 @@ const hours = CALENDAR_HOURS
 						{{ capitalize(format(day, "EEEE", { locale: uk })) }}
 					</span>
 					<span
-						class="flex size-4 items-center justify-center rounded-full text-[0.625rem]
-							font-semibold lg:size-5 lg:text-sm"
+						class="flex size-5 items-center justify-center rounded-full text-[0.625rem]
+							font-semibold tabular-nums lg:size-7 lg:text-sm"
 						:class="{
 							'bg-acc text-acc-fg': clientToday && isSameDay(day, clientToday),
 						}"
@@ -104,9 +117,9 @@ const hours = CALENDAR_HOURS
 
 			<!-- 7 day columns -->
 			<div class="relative min-h-0 flex-1">
-				<div role="grid" class="grid h-full grid-cols-7 gap-0.5 lg:gap-1">
+				<div role="grid" class="grid h-full gap-0.5 lg:gap-1" :style="columns">
 					<div
-						v-for="(day, dayIndex) in weekDays"
+						v-for="(day, dayIndex) in days"
 						:key="day.getTime()"
 						role="gridcell"
 						:aria-label="format(day, 'd MMMM', { locale: uk })"
@@ -119,7 +132,7 @@ const hours = CALENDAR_HOURS
 								class="bg-card rounded-r1 relative flex-1"
 								:class="{
 									'rounded-br-r3':
-										dayIndex === weekDays.length - 1 &&
+										dayIndex === days.length - 1 &&
 										hourIndex === hours.length - 1,
 								}"
 							/>
@@ -133,7 +146,7 @@ const hours = CALENDAR_HOURS
 						/>
 					</div>
 				</div>
-				<BigCalendarTimeline v-if="showTimeline" :week-days="weekDays" />
+				<BigCalendarTimeline v-if="showTimeline" :week-days="days" />
 			</div>
 		</div>
 	</div>

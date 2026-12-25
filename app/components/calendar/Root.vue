@@ -65,6 +65,8 @@ const overlayContent = computed(() => {
 	if (props.error) return "error"
 	return null
 })
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
@@ -154,12 +156,24 @@ const overlayContent = computed(() => {
 						<template #actions>
 							<MiButton
 								variant="primary"
-								class="max-md:hidden"
 								size="sm"
+								:class="{ 'max-md:hidden': !isNewLayout }"
 								@click="isAddDialogOpen = true"
 							>
 								<AppIcon name="ph:plus" />
 								Додати розклад
+							</MiButton>
+							<MiButton
+								v-if="isNewLayout"
+								:href="PLAY_STORE_URL"
+								target="_blank"
+								rel="noopener noreferrer"
+								variant="ghost"
+								size="sm"
+								@click="trackEvent('play_market_clicked')"
+							>
+								<AppIcon name="mingcute:google-play-fill" />
+								Android-додаток
 							</MiButton>
 						</template>
 					</MiEmptyState>

@@ -4,12 +4,14 @@ import { AnimatePresence, motion } from "motion-v"
 /**
  * Analytics consent banner — shown once when the user hasn't yet made a choice.
  *
- * Placement: fixed bottom center, above mobile nav-safe area.
+ * Placement: fixed bottom center, near the bottom edge.
  * Animation: slide up / fade on first appearance; fade out on dismiss.
  * Choice is persisted by useConsent() in localStorage (STORAGE_KEYS.analyticsConsent).
  */
 
 const { isPending, acceptConsent, declineConsent } = useConsent()
+
+const { isNewLayout } = storeToRefs(useSettingsStore())
 </script>
 
 <template>
@@ -26,8 +28,8 @@ const { isPending, acceptConsent, declineConsent } = useConsent()
 					:animate="{ opacity: 1, y: 0 }"
 					:exit="{ opacity: 0, y: 16 }"
 					:transition="{ duration: 0.25, ease: 'easeOut' }"
-					class="fixed bottom-24 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg
-						-translate-x-1/2 px-0 md:bottom-6"
+					:class="isNewLayout ? 'bottom-6' : 'bottom-24 md:bottom-6'"
+					class="fixed left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 px-0"
 				>
 					<MiCard
 						class="shadow-el3 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"

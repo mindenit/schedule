@@ -6,7 +6,7 @@ import { CURATED_TIMEZONES, TIMEZONE_LOCAL, getUtcOffsetLabel } from "~/constant
 const scheduleStore = useScheduleStore()
 const settingsStore = useSettingsStore()
 const { trackEvent } = useAnalytics()
-const { isSnowEnabled, isUrlSyncEnabled, timezone } = storeToRefs(settingsStore)
+const { isNewLayout, isSnowEnabled, isUrlSyncEnabled, timezone } = storeToRefs(settingsStore)
 
 // Analytics consent toggle — only shown when GA is configured
 const config = useRuntimeConfig()
@@ -152,6 +152,22 @@ const handleIcsExportAcademicYear = async () => {
 
 		<MiSection heading="Зовнішній вигляд" :level="3" :landmark="false">
 			<MiList>
+				<MiListRow as="label">
+					<span class="mi-list__text">
+						<span class="mi-list__title">Новий дизайн</span>
+						<span class="mi-list__sub">
+							Оновлений інтерфейс, який ми тестуємо. Можна вимкнути будь-коли
+						</span>
+					</span>
+					<MiSwitch
+						v-model="isNewLayout"
+						aria-label="Новий дизайн"
+						@update:model-value="
+							trackEvent('settings_changed', { setting: 'new_layout', value: $event })
+						"
+					/>
+				</MiListRow>
+
 				<MiListRow as="label">
 					<span class="mi-list__text">
 						<span class="mi-list__title">Снігопад</span>
