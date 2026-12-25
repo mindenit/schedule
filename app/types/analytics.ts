@@ -89,6 +89,9 @@ export interface AnalyticsEvents {
 	/** User copies diagnostics info to clipboard from the settings panel. */
 	diagnostics_copied: never
 
+	/** Sent once when the app opens: which design this visitor has on. */
+	design_used: { design: "new" | "classic" }
+
 	// ── Errors ────────────────────────────────────────────────────────────────
 	/** An unhandled app-level error was presented to the user. */
 	app_error: { status: number; source: "page" | "calendar" }

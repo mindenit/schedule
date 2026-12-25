@@ -1,5 +1,9 @@
 <script setup lang="ts">
 const { isNewLayout } = storeToRefs(useSettingsStore())
+
+// Who uses which design. Switching it is a `settings_changed` event.
+const { trackEvent } = useAnalytics()
+onMounted(() => trackEvent("design_used", { design: isNewLayout.value ? "new" : "classic" }))
 </script>
 
 <template>
