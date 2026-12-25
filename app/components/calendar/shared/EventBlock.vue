@@ -42,6 +42,10 @@ const formattedTimeRange = computed(() => formatTimeRange(props.event))
 
 const auditoriumText = computed(() => props.event.auditorium?.name ?? null)
 
+const metaText = computed(() =>
+	[props.event.type, auditoriumText.value].filter(Boolean).join(" · ")
+)
+
 const teacherText = computed(() => {
 	if (!props.event.teachers || props.event.teachers.length === 0) return null
 	return props.event.teachers.map((t) => t.shortName).join(", ")
@@ -82,9 +86,7 @@ const teacherText = computed(() => {
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
 							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
-								{{ auditoriumText }}
-							</p>
+							<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
 							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
@@ -117,13 +119,14 @@ const teacherText = computed(() => {
 							<p class="hidden w-full truncate text-center lg:block">
 								{{ formattedTimeRange }}
 							</p>
+							<p class="hidden w-full truncate text-center opacity-80 lg:block">
+								{{ metaText }}
+							</p>
 						</template>
 						<template v-else>
 							<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
 							<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
-							<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
-								{{ auditoriumText }}
-							</p>
+							<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
 							<p v-if="teacherText" class="w-full truncate opacity-70">
 								{{ teacherText }}
 							</p>
@@ -142,13 +145,12 @@ const teacherText = computed(() => {
 		<template v-if="!detailed">
 			<p class="w-full truncate text-center font-semibold">{{ event.subject.brief }}</p>
 			<p class="hidden w-full truncate text-center lg:block">{{ formattedTimeRange }}</p>
+			<p class="hidden w-full truncate text-center opacity-80 lg:block">{{ metaText }}</p>
 		</template>
 		<template v-else>
 			<p class="w-full truncate font-semibold">{{ event.subject.brief }}</p>
 			<p class="w-full truncate opacity-85">{{ formattedTimeRange }}</p>
-			<p v-if="auditoriumText" class="mt-0.5 w-full truncate opacity-70">
-				{{ auditoriumText }}
-			</p>
+			<p class="mt-0.5 w-full truncate opacity-70">{{ metaText }}</p>
 			<p v-if="teacherText" class="w-full truncate opacity-70">{{ teacherText }}</p>
 		</template>
 	</div>

@@ -36,6 +36,12 @@ const initialPage = computed(() => ({
 
 const calendarEl = useTemplateRef<HTMLElement>("calendarEl")
 
+// initialPage is read once, so later date changes have to move the calendar.
+const vcalendar = useTemplateRef<{ move: (page: { month: number; year: number }) => void }>(
+	"vcalendar"
+)
+watch(initialPage, (page) => vcalendar.value?.move(page))
+
 function labelVCalendarNavButtons(root: HTMLElement) {
 	const prev = root.querySelector<HTMLElement>(".vc-prev")
 	const next = root.querySelector<HTMLElement>(".vc-next")
@@ -62,6 +68,7 @@ onMounted(() => {
 	<ClientOnly>
 		<div ref="calendarEl">
 			<VCalendar
+				ref="vcalendar"
 				expanded
 				trim-weeks
 				locale="uk"

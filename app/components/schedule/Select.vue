@@ -9,11 +9,15 @@ const isLoading = computed(() => !scheduleStore.isInitialized || isResolvingUrl.
 
 const selectedValue = computed({
 	get: () => {
-		return isLoading.value ? undefined : scheduleStore.selectedSchedule?.id?.toString()
+		return isLoading.value
+			? undefined
+			: scheduleStore.selectedSchedule
+				? `${scheduleStore.selectedSchedule.type}-${scheduleStore.selectedSchedule.id}`
+				: undefined
 	},
 	set: (value: string | undefined) => {
 		if (value) {
-			const schedule = scheduleStore.allSchedules.find((s) => s.id.toString() === value)
+			const schedule = scheduleStore.allSchedules.find((s) => `${s.type}-${s.id}` === value)
 			if (schedule) {
 				scheduleStore.selectSchedule(schedule)
 				trackEvent("schedule_switched", {
@@ -45,7 +49,7 @@ const selectedValue = computed({
 		<MiDropdownItem
 			v-for="schedule in scheduleStore.allSchedules"
 			:key="`${schedule.type}-${schedule.id}`"
-			:value="schedule.id.toString()"
+			:value="`${schedule.type}-${schedule.id}`"
 		>
 			{{ schedule.name }}
 			<template #tail>{{ getScheduleTypeLabel(schedule.type) }}</template>

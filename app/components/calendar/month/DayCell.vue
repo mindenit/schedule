@@ -118,6 +118,11 @@ const displayGroups = computed(() => {
 	return props.allGroups.slice(0, slots - 1)
 })
 
+function openBucket(bucket: Schedule[], triggerEl: HTMLElement) {
+	if (bucket.length > 1) openOverflowPopover(bucket, triggerEl)
+	else openEventPopover(bucket[0]!, triggerEl)
+}
+
 const hiddenEvents = computed(() => props.allGroups.slice(displayGroups.value.length).flat())
 
 const hasMoreEvents = computed(() => hiddenEvents.value.length > 0)
@@ -218,37 +223,20 @@ const badgeMap = computed(() => {
 					v-memo="[group.map((e) => e.id).join('-'), interactive]"
 					class="flex h-6 shrink-0 gap-1"
 				>
-					<template v-if="group.length > 1">
-						<BigCalendarMonthEventBadge
-							v-for="event in group"
-							:key="event.id"
-							:event="event"
-							:color-class="badgeMap.get(event.id)?.colorClass"
-							:time-range="badgeMap.get(event.id)?.timeRange"
-							:cell-date="startOfDay(cell.date)"
-							:interactive="interactive"
-							class="hide-time min-w-0 flex-1"
-							@click="
-								interactive &&
-								openEventPopover(event, $event.currentTarget as HTMLElement)
-							"
-						/>
-					</template>
-
-					<template v-else-if="group[0]">
-						<BigCalendarMonthEventBadge
-							:event="group[0]!"
-							:color-class="badgeMap.get(group[0]!.id)?.colorClass"
-							:time-range="badgeMap.get(group[0]!.id)?.timeRange"
-							:cell-date="startOfDay(cell.date)"
-							:interactive="interactive"
-							class="w-full"
-							@click="
-								interactive &&
-								openEventPopover(group[0]!, $event.currentTarget as HTMLElement)
-							"
-						/>
-					</template>
+					<BigCalendarMonthEventBadge
+						v-for="bucket in mergeSame(group)"
+						:key="bucket[0]!.id"
+						:event="bucket[0]!"
+						:count="bucket.length"
+						:color-class="badgeMap.get(bucket[0]!.id)?.colorClass"
+						:time-range="badgeMap.get(bucket[0]!.id)?.timeRange"
+						:cell-date="startOfDay(cell.date)"
+						:interactive="interactive"
+						:class="mergeSame(group).length > 1 ? 'hide-time min-w-0 flex-1' : 'w-full'"
+						@click="
+							interactive && openBucket(bucket, $event.currentTarget as HTMLElement)
+						"
+					/>
 				</div>
 
 				<div v-if="hasMoreEvents" class="flex h-6 shrink-0 gap-1">

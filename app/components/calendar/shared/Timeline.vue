@@ -66,7 +66,7 @@ const getTimelineStyle = computed(() => {
 	const todayIndex = getTodayColumnIndex.value
 	if (todayIndex === -1) return baseStyle
 
-	const columnWidth = 100 / 7
+	const columnWidth = 100 / props.weekDays.length
 	const leftOffset = todayIndex * columnWidth
 
 	return {

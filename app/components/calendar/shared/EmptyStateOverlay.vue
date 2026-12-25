@@ -4,16 +4,35 @@ interface Props {
 	icon?: string
 	title?: string
 	description?: string
+	/** End of the viewed period: offers a jump to the first class after it. */
+	after?: Date
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
 	icon: "ph:calendar-x",
 	title: "Немає пар",
 	description: "Немає запланованих занять",
+	after: undefined,
 })
 
 const filtersStore = useFiltersStore()
 const { trackEvent } = useAnalytics()
+const calendarStore = useCalendarStore()
+const { formatDate } = useEventFormatting()
+
+const next = computed(() =>
+	props.after ? nextEventsAfter(calendarStore.allEvents, props.after)[0] : undefined
+)
+
+function jumpToNext() {
+	if (!next.value) return
+	calendarStore.setSelectedDate(new Date(next.value.startedAt * 1000))
+	trackEvent("date_navigated", {
+		direction: "next",
+		view: calendarStore.view,
+		source: "button",
+	})
+}
 
 function resetFilters() {
 	filtersStore.clearAll()
@@ -40,8 +59,16 @@ function resetFilters() {
 				<MiEmptyState :heading="title" :heading-level="2">
 					<template #icon><AppIcon :name="icon" size="xl" /></template>
 					{{ description }}
-					<template v-if="filtersStore.hasActive" #actions>
-						<MiButton size="sm" variant="outline" @click="resetFilters">
+					<template v-if="next || filtersStore.hasActive" #actions>
+						<MiButton v-if="next" size="sm" variant="primary" @click="jumpToNext">
+							Наступна пара: {{ formatDate(next.startedAt, "EEEEEE, d MMMM") }}
+						</MiButton>
+						<MiButton
+							v-if="filtersStore.hasActive"
+							size="sm"
+							variant="outline"
+							@click="resetFilters"
+						>
 							<AppIcon name="ph:arrow-counter-clockwise" />
 							Скинути фільтри
 						</MiButton>

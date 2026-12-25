@@ -2,6 +2,8 @@
 import { useQuery } from "@tanstack/vue-query"
 import type { Group, Teacher, Auditorium, Subject } from "@mindenit/nurekit"
 import { FILTERS_LESSON_TYPES } from "~/constants/filters"
+import { EVENT_TYPE_COLORS } from "~/constants/calendar"
+import type { TEventType } from "~/types/calendar"
 import {
 	groupTeachersOptions,
 	groupAuditoriumsOptions,
@@ -161,6 +163,11 @@ function resetFilters() {
 							:pressed="filtersStore.isActive('lessonTypes', lessonType.id)"
 							@click="filtersStore.toggle('lessonTypes', lessonType.id)"
 						>
+							<span
+								aria-hidden="true"
+								class="event-mark inline-block size-2.5 rounded-full"
+								:class="EVENT_TYPE_COLORS[lessonType.id as TEventType]"
+							/>
 							{{ lessonType.name }}
 						</MiChip>
 					</div>

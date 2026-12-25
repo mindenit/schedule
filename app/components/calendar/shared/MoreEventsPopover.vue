@@ -139,6 +139,9 @@ onBeforeUnmount(() => {
 								</p>
 								<p class="text-fg-2 text-xs">
 									{{ getEventTimeRange(event) }}
+									<template v-if="event.teachers.length">
+										· {{ event.teachers.map((t) => t.shortName).join(", ") }}
+									</template>
 								</p>
 							</div>
 							<AppIcon name="ph:caret-right" size="3.5" class="text-fg-2 shrink-0" />
