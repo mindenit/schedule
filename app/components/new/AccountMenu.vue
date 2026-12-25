@@ -39,6 +39,14 @@ function openExternal(url: string, event: "telegram_clicked" | "play_market_clic
 			</MiButton>
 		</MiMenuTrigger>
 		<MiMenuContent align="end">
+			<!-- Teaser. A disabled row gets no pointer or focus, so the note is written on it. -->
+			<MiMenuItem disabled>
+				<template #leading><AppIcon name="ph:user" /></template>
+				Профіль
+				<template #description>Вже в активній розробці</template>
+				<template #tail><MiBadge variant="soft" size="sm">Скоро</MiBadge></template>
+			</MiMenuItem>
+			<MiMenuSeparator />
 			<MiMenuCheckboxItem v-model:checked="isDark">
 				<template #leading><AppIcon name="ph:moon" /></template>
 				Темна тема

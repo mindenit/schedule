@@ -36,6 +36,8 @@ export default defineNuxtConfig({
 		// Override via NUXT_DASH_USER / NUXT_DASH_PASSWORD env vars.
 		dashUser: "admin",
 		dashPassword: "change_me",
+		// Where the `/ingest` relay sends analytics. Override via NUXT_RYBBIT_URL.
+		rybbitUrl: "https://analytics.mindenit.org",
 		public: {
 			maintenance: false,
 			// Bumped on every build — used to bust the IndexedDB query cache on deploy

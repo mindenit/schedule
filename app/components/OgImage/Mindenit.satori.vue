@@ -33,7 +33,11 @@ const SHAPES = [
 </script>
 
 <template>
-	<div class="relative flex h-full w-full flex-col justify-between bg-[#1c1b1e] p-20">
+	<!-- Without border-box the padding is added to the full height and pushes the description off. -->
+	<div
+		class="relative flex h-full w-full flex-col justify-between bg-[#1c1b1e] p-20"
+		style="box-sizing: border-box"
+	>
 		<div v-for="shape in SHAPES" :key="shape" class="absolute flex" :style="shape" />
 
 		<div class="flex flex-row items-center gap-4">

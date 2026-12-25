@@ -98,7 +98,7 @@ app/
   assets/css/
     tailwind.css      # single canonical CSS — Tailwind v4 + Mindenit token bridge + lesson type colours
 server/
-  routes/             # server routes (health, ready, dash-api proxy)
+  routes/             # server routes (health, ready, dash-api proxy, ingest relay)
   plugins/            # env-check: required variables in production
 ```
 
@@ -287,7 +287,7 @@ auto-populate the merge commit message without extra manual steps.
 
 ## Analytics
 
-Rybbit, self-hosted at `analytics.mindenit.org`. `app/composables/useAnalytics.ts` inserts the script tag itself; the `useScript` helpers of `@nuxt/scripts` did not run it.
+Rybbit, self-hosted at `analytics.mindenit.org`. The `@rybbit/js` SDK (`app/plugins/rybbit.client.ts`) talks only to this origin: `server/routes/ingest/[...path].ts` relays `track` and the tracking config, so ad-blockers leave it alone. Keep the relay's allowlist narrow.
 
 - **Enabled only when** `NUXT_PUBLIC_RYBBIT_SITE_ID` is set.
 - **Cookieless**, so there is no consent banner. Users can turn it off in settings (`STORAGE_KEYS.analyticsConsent = "declined"`), effective on the next load.
