@@ -13,14 +13,14 @@ export const AUTHORS = [
 	},
 	{
 		name: "Роман Трашутін",
-		role: "Frontend Developer",
-		avatar: "/authors/roman.png",
+		role: "Fullstack Developer",
+		avatar: "/authors/roman.webp",
 		linkedin: "https://www.linkedin.com/in/roman-trashutin",
 	},
 	{
 		name: "Кирило Савєльєв",
-		role: "Backend Developer",
-		avatar: "/authors/kyrylo.jpg",
+		role: "Fullstack Developer",
+		avatar: "/authors/kyrylo.webp",
 		linkedin: "https://www.linkedin.com/in/kyrylo-savieliev",
 	},
 ] as const
