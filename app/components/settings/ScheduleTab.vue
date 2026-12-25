@@ -17,13 +17,12 @@ const {
 	timezone,
 } = storeToRefs(settingsStore)
 
-// Analytics consent toggle — only shown when GA is configured
-const config = useRuntimeConfig()
-const isAnalyticsConfigured = !!config.public.gaMeasurementId
-const { hasConsent, acceptConsent, declineConsent } = useConsent()
+// Analytics opt-out, shown only when analytics is configured.
+const isAnalyticsConfigured = !!useRuntimeConfig().public.rybbitSiteId
+const analyticsConsent = useLocalStorage<string>(STORAGE_KEYS.analyticsConsent, "accepted")
 const isAnalyticsEnabled = computed({
-	get: () => hasConsent.value,
-	set: (value: boolean) => (value ? acceptConsent() : declineConsent()),
+	get: () => analyticsConsent.value !== "declined",
+	set: (value: boolean) => (analyticsConsent.value = value ? "accepted" : "declined"),
 })
 const { effectiveTimezone } = useTimezone()
 const { selectedSchedule } = storeToRefs(scheduleStore)
@@ -105,7 +104,8 @@ const handleIcsExportAcademicYear = async () => {
 					<span class="mi-list__text">
 						<span class="mi-list__title">Аналітика використання</span>
 						<span class="mi-list__sub">
-							Надсилати анонімні дані про використання для покращення застосунку
+							Анонімна статистика без файлів cookie. Зміна діє після перезавантаження
+							сторінки
 						</span>
 					</span>
 					<MiSwitch

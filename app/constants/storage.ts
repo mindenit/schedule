@@ -46,11 +46,8 @@ export const STORAGE_KEYS = {
 	// One-time first-visit tracking (set true after first-ever page load)
 	firstVisitSeen: "mindenit:first-visit-seen",
 
-	// Analytics consent ("accepted" | "declined" | null means not yet decided)
+	// Analytics opt-out: "declined" turns it off (settings switch).
 	analyticsConsent: "mindenit:analytics-consent",
-
-	// Anonymous analytics ID — stable UUID persisted across sessions for GA4 user_id
-	analyticsId: "mindenit:anon-id",
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

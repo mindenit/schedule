@@ -44,9 +44,9 @@ export default defineNuxtConfig({
 			// buildId (below) is a timestamp; buildTag is a short human-readable stamp per deploy.
 			appVersion: pkg.version,
 			commitSha: generateBuildId(),
-			// Google Analytics 4 — override via NUXT_PUBLIC_GA_MEASUREMENT_ID (G-XXXXXXXXXX).
+			// Rybbit site ID — override via NUXT_PUBLIC_RYBBIT_SITE_ID.
 			// When empty, analytics is completely disabled and no script is loaded.
-			gaMeasurementId: "",
+			rybbitSiteId: "",
 		},
 	},
 	modules: [

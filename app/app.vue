@@ -25,5 +25,4 @@ const { isSnowEnabled, snow, isShortcutsOpen } = useAppShell()
 	<ScheduleAddDialog />
 	<SettingsDialog />
 	<AuthorsDialog />
-	<ConsentBanner />
 </template>
