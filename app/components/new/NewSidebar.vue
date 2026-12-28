@@ -14,5 +14,13 @@
 		<ClientOnly>
 			<ScheduleEphemeralBanner variant="card" />
 		</ClientOnly>
+
+		<NuxtLink
+			to="/groups"
+			:prefetch="false"
+			class="text-fg-2 self-center text-xs hover:underline"
+		>
+			Усі групи
+		</NuxtLink>
 	</div>
 </template>
