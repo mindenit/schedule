@@ -88,5 +88,12 @@ function openSettings() {
 				</MiTooltip>
 			</div>
 		</div>
+		<NuxtLink
+			to="/groups"
+			:prefetch="false"
+			class="text-fg-2 self-center text-xs hover:underline"
+		>
+			Усі групи
+		</NuxtLink>
 	</div>
 </template>

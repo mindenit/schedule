@@ -19,6 +19,7 @@ export default defineNuxtConfig({
 		{ path: "~/components/filters", prefix: "Filters", pathPrefix: false },
 		{ path: "~/components/links", prefix: "Links", pathPrefix: false },
 		{ path: "~/components/dash", prefix: "Dash", pathPrefix: false },
+		{ path: "~/components/groups", prefix: "Groups", pathPrefix: false },
 		{ path: "~/components", pathPrefix: false, extensions: [".vue"] },
 	],
 	imports: {
@@ -149,6 +150,7 @@ export default defineNuxtConfig({
 	},
 	sitemap: {
 		exclude: ["/blocked", "/maintenance", "/share/**"],
+		sources: ["/sitemap-urls"],
 	},
 	seo: {
 		redirectToCanonicalSiteUrl: true,
