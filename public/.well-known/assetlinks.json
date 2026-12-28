@@ -1,0 +1,12 @@
+[
+	{
+		"relation": ["delegate_permission/common.handle_all_urls"],
+		"target": {
+			"namespace": "android_app",
+			"package_name": "com.mindenit.schedule",
+			"sha256_cert_fingerprints": [
+				"B8:A8:C1:AE:18:32:BC:4F:C4:07:84:90:C1:FE:78:D4:64:D3:7C:70:1F:C6:A2:35:22:C3:3C:F2:0E:8B:8F:43"
+			]
+		}
+	}
+]
