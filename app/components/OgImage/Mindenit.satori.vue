@@ -44,7 +44,11 @@ const SHAPES = [
 			<img src="/logo.svg" alt="Mindenit logo" class="size-12" />
 			<p
 				class="m-0 text-2xl font-semibold text-[#f2f0ed]"
-				style="font-family: Inter, sans-serif"
+				style="
+					font-family:
+						Fixel OG,
+						sans-serif;
+				"
 			>
 				{{ headline }}
 			</p>
@@ -53,13 +57,21 @@ const SHAPES = [
 		<div class="flex w-155 flex-col gap-6">
 			<h1
 				class="m-0 text-6xl leading-none font-bold text-[#f2f0ed]"
-				style="font-family: Inter, sans-serif"
+				style="
+					font-family:
+						Fixel OG,
+						sans-serif;
+				"
 			>
 				{{ displayTitle }}
 			</h1>
 			<p
 				class="m-0 text-3xl leading-snug text-[#f2f0ed] opacity-70"
-				style="font-family: Inter, sans-serif"
+				style="
+					font-family:
+						Fixel OG,
+						sans-serif;
+				"
 			>
 				{{ displayDescription }}
 			</p>

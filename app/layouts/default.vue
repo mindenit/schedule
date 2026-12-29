@@ -44,7 +44,7 @@ onMounted(() => trackEvent("design_used", { design: isNewLayout.value ? "new" : 
 						/>
 					</aside>
 					<main class="flex min-h-0 flex-1 flex-col">
-						<h1 class="sr-only">Розклад</h1>
+						<h1 class="sr-only">{{ SEO_DEFAULT_TITLE }}</h1>
 						<slot />
 					</main>
 				</div>
