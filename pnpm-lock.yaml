@@ -192,14 +192,14 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@mindenit/ui':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
       '@mindenit/ui-nuxt':
-        specifier: 1.0.0
-        version: 1.0.0(@mindenit/ui-vue@1.0.0(@mindenit/ui@1.0.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(@mindenit/ui@1.0.0)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))
+        specifier: 1.1.0
+        version: 1.1.0(@mindenit/ui-vue@1.1.0(@mindenit/ui@1.1.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(@mindenit/ui@1.1.0)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))
       '@mindenit/ui-vue':
-        specifier: 1.0.0
-        version: 1.0.0(@mindenit/ui@1.0.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
+        specifier: 1.1.0
+        version: 1.1.0(@mindenit/ui@1.1.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
       '@nuxt/a11y':
         specifier: 1.0.0-alpha.1
         version: 1.0.0-alpha.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))(vite@8.4.6)
@@ -1248,24 +1248,24 @@ packages:
     resolution: {integrity: sha512-aEabTMqbAU87ZfhGKD4fAqR/ZxF+QL93NIQ2/Rl5kWHawF5MDV/EGV1vs+IgVF9fbkvtaLT/9svsJNKuxKDpZw==}
     engines: {node: '>= 18.x.x'}
 
-  '@mindenit/ui-nuxt@1.0.0':
-    resolution: {integrity: sha512-5Ee++vMppVwkkiMlmp2O6f6wlz1plY0+iOl0CnbyuzUTDgudc7000NzDcCYDueZvO+rrXliBhhLP17g30Mi5gA==}
+  '@mindenit/ui-nuxt@1.1.0':
+    resolution: {integrity: sha512-iPlP04ZPdRGIQiflyHc7gBhyZfIMdwr4asBstx6ZY4kA4VTbEnDf1HgyHwSdNmm5nNlz0HcigyyElfZEbH0IoA==}
     peerDependencies:
-      '@mindenit/ui': ^1.0.0
-      '@mindenit/ui-vue': ^1.0.0
+      '@mindenit/ui': ^1.1.0
+      '@mindenit/ui-vue': ^1.1.0
     peerDependenciesMeta:
       '@mindenit/ui-vue':
         optional: true
 
-  '@mindenit/ui-vue@1.0.0':
-    resolution: {integrity: sha512-gwVV/IdLIw+btHK6E2mfXdP/n/wEygZFi0m5LVRHyBqPfgmE8u38B6R9v9+Rl0PjRV2/DcgbEHqUelZNbJM+4g==}
+  '@mindenit/ui-vue@1.1.0':
+    resolution: {integrity: sha512-ZVtCJ4gvQLlFV8J4s7MAjTlmR8Lm79Od1KVVbk9lYE8CkOFsJ4xV4ckTfeNR8sZ1sAGT0bbtWoL/m8g58KZ+UQ==}
     peerDependencies:
-      '@mindenit/ui': ^1.0.0
+      '@mindenit/ui': ^1.1.0
       reka-ui: ^2.12.0
       vue: ^3.5.0
 
-  '@mindenit/ui@1.0.0':
-    resolution: {integrity: sha512-pDmNW2xeqbRZU9K2gtq+xYgFRpVf/tMLGw13rrAKTFT/V4s74U888akKYNpS3DNUU6b1aBdHtGhtxX46RvWDlQ==}
+  '@mindenit/ui@1.1.0':
+    resolution: {integrity: sha512-WHeeoBrKG6eDlXpqyD5On17oxCvw//XMZVdIdCGZztAwz6I8ez0xg0ZdzITimurJPk+PGM5gN0pFSJx5WrIhJw==}
 
   '@modelcontextprotocol/client@2.6.0':
     resolution: {integrity: sha512-I7lOxh0EitQQ8NkzuA7uQ5iF2adnJerxi0TVoLm5ARl7SnlrzpxeO6oH5QjedITWgndGT/j1gJJeUDLbqPOY3A==}
@@ -7081,12 +7081,12 @@ snapshots:
 
   '@mindenit/nurekit@1.0.0': {}
 
-  '@mindenit/ui-nuxt@1.0.0(@mindenit/ui-vue@1.0.0(@mindenit/ui@1.0.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(@mindenit/ui@1.0.0)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))':
+  '@mindenit/ui-nuxt@1.1.0(@mindenit/ui-vue@1.1.0(@mindenit/ui@1.1.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(@mindenit/ui@1.1.0)(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))':
     dependencies:
-      '@mindenit/ui': 1.0.0
+      '@mindenit/ui': 1.1.0
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))
     optionalDependencies:
-      '@mindenit/ui-vue': 1.0.0(@mindenit/ui@1.0.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
+      '@mindenit/ui-vue': 1.1.0(@mindenit/ui@1.1.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
     transitivePeerDependencies:
       - '@nuxt/schema'
       - confbox
@@ -7099,13 +7099,13 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@mindenit/ui-vue@1.0.0(@mindenit/ui@1.0.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))':
+  '@mindenit/ui-vue@1.1.0(@mindenit/ui@1.1.0)(reka-ui@2.12.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@mindenit/ui': 1.0.0
+      '@mindenit/ui': 1.1.0
       reka-ui: 2.12.0(vue@3.5.48(typescript@6.0.3))
       vue: 3.5.48(typescript@6.0.3)
 
-  '@mindenit/ui@1.0.0': {}
+  '@mindenit/ui@1.1.0': {}
 
   '@modelcontextprotocol/client@2.6.0':
     dependencies:

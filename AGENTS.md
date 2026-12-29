@@ -124,7 +124,7 @@ Beyond Nuxt's defaults, `nuxt.config` adds:
 @mindenit/ui-nuxt         # Mindenit CSS, Ukrainian component strings
 @vueuse/nuxt              # VueUse composables auto-imported
 @pinia/nuxt               # Pinia state management
-@nuxt/fonts               # Inter + JetBrains Mono (variable) + Afacad (logo), latin + cyrillic, Google
+@nuxt/fonts               # JetBrains Mono (variable) from Google; Fixel Text from public/fonts for OG images (the site's Fixel ships with @mindenit/ui)
 @nuxtjs/seo               # unified SEO: sitemap, robots, schema-org, og-image
 @yuta-inoue-ph/nuxt-vcalendar  # v-calendar integration module
 

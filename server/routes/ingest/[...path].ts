@@ -28,6 +28,11 @@ export default defineEventHandler(async (event) => {
 		]
 			.filter(Boolean)
 			.join(", "),
+		// Cloudflare in front of Rybbit reports this server as the visitor, so name the real one.
+		"x-real-ip":
+			getRequestHeader(event, "cf-connecting-ip") ??
+			getRequestIP(event, { xForwardedFor: true }) ??
+			"",
 		"user-agent": getRequestHeader(event, "user-agent") ?? "",
 		accept: "application/json",
 	}

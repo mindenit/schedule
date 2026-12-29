@@ -123,9 +123,7 @@ export default defineNuxtConfig({
 		url: "https://sh.mindenit.org",
 		name: "Mindenit Schedule",
 		description:
-			"Зручний перегляд розкладу занять для студентів та викладачів. " +
-			"Додавайте розклади груп, викладачів та аудиторій, переглядайте їх у зручному форматі " +
-			"по днях, тижнях або на місяць. Швидкий доступ до розкладу у будь-який час.",
+			"Розклад ХНУРЕ в зручному календарі: пари груп і викладачів по днях, тижнях і місяцях. Працює на телефоні, є застосунок для Android.",
 		defaultLocale: "uk",
 		trailingSlash: false,
 		indexable: true,
@@ -159,9 +157,7 @@ export default defineNuxtConfig({
 		meta: {
 			titleTemplate: "%s | Mindenit Schedule",
 			description:
-				"Зручний перегляд розкладу занять для студентів та викладачів. " +
-				"Додавайте розклади груп, викладачів та аудиторій, переглядайте їх у зручному форматі " +
-				"по днях, тижнях або на місяць. Швидкий доступ до розкладу у будь-який час.",
+				"Розклад ХНУРЕ в зручному календарі: пари груп і викладачів по днях, тижнях і місяцях. Працює на телефоні, є застосунок для Android.",
 			ogType: "website",
 			ogLocale: "uk_UA",
 			ogSiteName: "Mindenit Schedule",
@@ -176,23 +172,18 @@ export default defineNuxtConfig({
 	fonts: {
 		families: [
 			{
-				name: "Inter",
-				provider: "google",
-				weights: ["400 700"], // variable: the kit uses in-between weights (560, 640)
-				subsets: ["latin", "cyrillic"],
+				// OG images only: Satori cannot read the variable woff2 the kit ships for the site.
+				name: "Fixel OG", // not "Fixel Text": the kit stack would load these on the site
+				provider: "local", // public/fonts
+				weights: [400, 600, 700],
+				styles: ["normal"],
 				global: true,
+				preload: false,
 			},
 			{
 				name: "JetBrains Mono", // --font-mono of the kit
 				provider: "google",
 				weights: ["400 700"],
-				subsets: ["latin", "cyrillic"],
-				global: true,
-			},
-			{
-				name: "Afacad",
-				provider: "google",
-				weights: [400, 700],
 				subsets: ["latin", "cyrillic"],
 				global: true,
 			},

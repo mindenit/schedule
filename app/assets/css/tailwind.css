@@ -2,9 +2,6 @@
 @import "@mindenit/ui/tailwind.css";
 
 @theme {
-	/* The kit puts "Inter Variable" first; we load "Inter", and og-image takes the first family. */
-	--font-sans: "Inter", system-ui, sans-serif;
-	--font-accent: "Afacad", "sans-serif";
 	--animate-blob-drift: blob-drift 12s ease-in-out infinite alternate;
 
 	@keyframes blob-drift {
