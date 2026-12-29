@@ -3,9 +3,7 @@ export const SEO_SITE_NAME = "Mindenit Schedule"
 export const SEO_TITLE_TEMPLATE = "%s | Mindenit Schedule"
 export const SEO_DEFAULT_TITLE = "Розклад занять ХНУРЕ"
 export const SEO_DEFAULT_DESCRIPTION =
-	"Зручний перегляд розкладу занять для студентів та викладачів. " +
-	"Додавайте розклади груп, викладачів та аудиторій, переглядайте їх у зручному форматі " +
-	"по днях, тижнях або на місяць. Швидкий доступ до розкладу у будь-який час."
+	"Розклад ХНУРЕ в зручному календарі: пари груп і викладачів по днях, тижнях і місяцях. Працює на телефоні, є застосунок для Android."
 export const SEO_DEFAULT_LOCALE = "uk"
 export const SEO_OG_LOCALE = "uk_UA"
 export const SEO_THEME_COLOR_LIGHT = "#f3f2ef"
