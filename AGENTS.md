@@ -20,6 +20,8 @@ pnpm format           # prettier:fix + lint:fix
 
 pnpm typecheck        # nuxt typecheck (tsc via tsconfig + .nuxt/tsconfig.json)
 
+pnpm test             # node --test on app/**/*.test.ts (pure logic only, no test framework)
+
 pnpm nuxt prepare     # regenerate .nuxt/ (required before first lint in a fresh clone)
 
 pnpm deps:check       # taze -r  (show outdated deps)
@@ -86,6 +88,7 @@ app/
     filters.ts        # useFiltersStore — active filter state per schedule
     settings.ts       # useSettingsStore — timezone, snow, URL-sync prefs
     links.ts          # useLinksStore — shared link cache
+    sync.ts           # useSyncStore — account sync cycle, sign-out
   types/              # auto-imported globally
     analytics.ts
     calendar.ts       # TCalendarView, TEventType, date/event types
@@ -200,6 +203,7 @@ Injected by `app/plugins/nurekit.ts`. Uses the SDK default baseUrl (`https://sh.
 | `useFiltersStore` | `stores/filters.ts` | Active filter state per schedule (lessonTypes, teachers, auditoriums, subjects, groups) |
 | `useSettingsStore` | `stores/settings.ts` | Timezone, snow effect toggle, URL-sync preference |
 | `useLinksStore` | `stores/links.ts` | Shared link cache and CRUD |
+| `useSyncStore` | `stores/sync.ts` | Account sync of links, schedules and settings; sign-out |
 
 All localStorage-backed refs use the **`skipHydrate()` + `useStorage()` pattern** to prevent SSR/client hydration mismatch:
 
@@ -214,13 +218,23 @@ const myRef = skipHydrate(useStorage(STORAGE_KEYS.myKey, defaultValue))
 
 ---
 
+### Sign-in and account sync
+
+- `nuxt-auth-utils` holds the Mindenit ID session in a sealed cookie; tokens never reach the browser. `auth.loadStrategy` is `client-only` because `sw.js` caches page HTML.
+- The browser talks to `/me-api/*` (`server/routes/me-api/`), which adds the access token and relays to schedule-api `/api/me/*`. Keep its route list narrow.
+- `utils/sync-merge.ts` is a pure three-way merge with tests. `mindenit:sync:base` is what the device and the account last agreed on: write it only **after** the data it describes, or the difference reads as a deletion.
+- Fields the web app does not know belong to other clients: spread over existing objects when editing links or schedules.
+
+---
+
 ## Feature flags & env
 
 | Var / Const | Where | Purpose |
 |---|---|---|
 | `MAINTENANCE=true` | env | Enables maintenance mode (`runtimeConfig.public.maintenance`) |
-| `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
+| `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs, seals sign-in sessions). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
 | `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD` | env | `/dash` page and its API proxy, see `.env.example` |
+| `NUXT_OAUTH_ZITADEL_*`, `NUXT_API_BASE_URL` | env | Mindenit ID sign-in and account sync, see `.env.example`. No client id = account UI hidden. |
 | `NUXT_PUBLIC_RYBBIT_SITE_ID` | env | Rybbit site ID. Empty = analytics disabled, no script loaded. |
 | `SHOW_HIRING_BANNER` | `constants/index.ts` | Set to `false` to hide hiring banner without deleting code |
 
