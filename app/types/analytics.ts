@@ -83,7 +83,7 @@ export interface AnalyticsEvents {
 	/** User opens the settings dialog. */
 	settings_opened: never
 	/** User switches to a different tab inside the settings dialog. */
-	settings_tab_changed: { tab: "schedule" | "links" | "bug" }
+	settings_tab_changed: { tab: "schedule" | "links" | "account" | "bug" }
 	/** User changes a setting value (toggle or select). */
 	settings_changed: { setting: string; value: unknown }
 	/** User copies diagnostics info to clipboard from the settings panel. */

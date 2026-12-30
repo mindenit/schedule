@@ -19,6 +19,7 @@ const { isSnowEnabled, snow, isShortcutsOpen } = useAppShell()
 	</NuxtLayout>
 	<ClientOnly>
 		<SnowEffect v-if="isSnowEnabled" v-bind="snow" />
+		<SyncQuestionDialog />
 	</ClientOnly>
 	<MiToaster :visible-toasts="5" :duration="3000" close-button />
 	<AppShortcutsDialog v-model:open="isShortcutsOpen" />
