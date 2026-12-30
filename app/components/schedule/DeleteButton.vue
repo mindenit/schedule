@@ -12,7 +12,7 @@ const hasActiveSchedule = computed(() => isInitialized.value && !!selectedSchedu
 const removeActiveSchedule = () => {
 	if (selectedSchedule.value) {
 		const removed = selectedSchedule.value
-		scheduleStore.removeSchedule(removed.id)
+		scheduleStore.removeSchedule(removed)
 		trackEvent("schedule_removed", {
 			type: removed.type,
 			total_remaining: allSchedules.value.length,

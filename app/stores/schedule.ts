@@ -47,10 +47,9 @@ export const useScheduleStore = defineStore("schedule", () => {
 		selectedSchedule.value = schedule
 	}
 
-	const removeSchedule = (scheduleId: string | number) => {
-		const idStr = String(scheduleId)
-		allSchedules.value = allSchedules.value.filter((s) => String(s.id) !== idStr)
-		if (selectedSchedule.value && String(selectedSchedule.value.id) === idStr) {
+	const removeSchedule = (schedule: GenericScheduleItem) => {
+		allSchedules.value = allSchedules.value.filter((s) => !sameSchedule(s, schedule))
+		if (selectedSchedule.value && sameSchedule(selectedSchedule.value, schedule)) {
 			selectedSchedule.value = allSchedules.value[0] ?? null
 		}
 	}
