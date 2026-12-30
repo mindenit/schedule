@@ -43,11 +43,15 @@ export const useSettingsStore = defineStore("settings", () => {
 	 * headers and renders with the exact same value the client will use,
 	 * eliminating hydration mismatches. The client updates the cookie on
 	 * change and localStorage is not involved in the SSR path at all.
+	 *
+	 * skipHydrate: page HTML from the service worker cache may carry an older value.
 	 */
-	const timezone = useCookie<string>(STORAGE_KEYS.timezone, {
-		default: () => TIMEZONE_LOCAL,
-		sameSite: "lax",
-	})
+	const timezone = skipHydrate(
+		useCookie<string>(STORAGE_KEYS.timezone, {
+			default: () => TIMEZONE_LOCAL,
+			sameSite: "lax",
+		})
+	)
 
 	// A cookie, so the server renders the chosen layout without a flash.
 	const isNewLayout = useCookie<boolean>(STORAGE_KEYS.newLayout, {

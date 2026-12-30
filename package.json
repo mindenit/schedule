@@ -17,6 +17,7 @@
 		"prettier:fix": "prettier --write .",
 		"format": "pnpm prettier:fix && pnpm lint:fix",
 		"typecheck": "nuxt typecheck",
+		"test": "node --test \"app/**/*.test.ts\"",
 		"deps:check": "taze -r",
 		"deps:upgrade": "taze major -r -w && pnpm install"
 	},

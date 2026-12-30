@@ -6,7 +6,7 @@ export const TIMEZONE_LOCAL = "local" as const
 
 /**
  * Returns the resolved IANA timezone name for a stored value.
- * When stored === TIMEZONE_LOCAL, returns the browser's current timezone.
+ * When stored === TIMEZONE_LOCAL or unknown to the browser, returns the browser's current timezone.
  *
  * Single-entry memo: `Intl.DateTimeFormat().resolvedOptions().timeZone` is an
  * expensive call (~1-3 ms) and the result only changes if the stored key changes.
@@ -18,8 +18,16 @@ let _resolveCache: { key: string; value: string } | null = null
 
 export function resolveTimezone(stored: string): string {
 	if (_resolveCache?.key === stored) return _resolveCache.value
-	const value =
-		stored === TIMEZONE_LOCAL ? Intl.DateTimeFormat().resolvedOptions().timeZone : stored
+	let value = Intl.DateTimeFormat().resolvedOptions().timeZone
+	if (stored !== TIMEZONE_LOCAL) {
+		// A synced value may come from another client: one this browser does not know would throw.
+		try {
+			new Intl.DateTimeFormat("en", { timeZone: stored })
+			value = stored
+		} catch {
+			console.warn(`Unknown timezone "${stored}", using the local one`)
+		}
+	}
 	_resolveCache = { key: stored, value }
 	return value
 }

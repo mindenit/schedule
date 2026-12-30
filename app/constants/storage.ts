@@ -40,6 +40,12 @@ export const STORAGE_KEYS = {
 	// Opt-in redesign (cookie — the server renders the layout)
 	newLayout: "mindenit:settings:new-layout",
 
+	// Account sync: { userId, docs: { [kind]: { version, data } } } as last agreed with the server.
+	// Kept after sign-out, so that signing in to another account can be told apart.
+	syncBase: "mindenit:sync:base",
+	// Copy of the synced settings: their cookies end with the browser session.
+	syncSettings: "mindenit:sync:settings",
+
 	// Maintenance bypass cookie (set via /maintenance dev access flow)
 	devAccess: "mindenit:dev-access",
 
