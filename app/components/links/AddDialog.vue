@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits(["update:modelValue", "save"])
 
 const internalLink = ref<Partial<Link>>({ url: "", name: "" })
+const urlError = ref("")
 
 const isOpen = computed({
 	get: () => props.modelValue,
@@ -21,11 +22,17 @@ const isOpen = computed({
 watch(isOpen, (open) => {
 	if (open) {
 		internalLink.value = { ...(props.link || { url: "", name: "" }) }
+		urlError.value = ""
 	}
 })
 
 const save = () => {
-	emit("save", internalLink.value)
+	const url = normalizeLinkUrl(internalLink.value.url)
+	if (!url) {
+		urlError.value = "Введіть адресу сайту, наприклад https://zoom.us/j/123"
+		return
+	}
+	emit("save", { ...internalLink.value, url })
 	isOpen.value = false
 }
 </script>
@@ -43,11 +50,15 @@ const save = () => {
 		</template>
 
 		<div class="grid gap-4">
-			<MiFormField label="URL">
-				<MiTextField v-model="internalLink.url" placeholder="https://..." />
+			<MiFormField label="URL" :error="urlError">
+				<MiTextField
+					v-model="internalLink.url"
+					placeholder="https://..."
+					@update:model-value="urlError = ''"
+				/>
 			</MiFormField>
 			<MiFormField label="Назва" optional="(необов'язково)">
-				<MiTextField v-model="internalLink.name" />
+				<MiTextField v-model="internalLink.name" maxlength="255" />
 			</MiFormField>
 		</div>
 		<template #footer>

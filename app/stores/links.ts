@@ -8,9 +8,11 @@ export interface Link {
 	id: string
 	url: string
 	name: string
+	/** Set by the Android app. */
+	isPrimaryVideo?: boolean
 }
 
-type LinksStore = Record<
+export type LinksStore = Record<
 	string,
 	{
 		subject: Subject
@@ -39,7 +41,9 @@ export const useLinksStore = defineStore("links", () => {
 				events: {},
 			}
 		} else if (subjectInfo) {
-			links.value[subjectKey].subject = subjectInfo
+			// Spread over the old one: other apps may have added fields.
+			const { subject } = links.value[subjectKey]
+			links.value[subjectKey].subject = { ...subject, ...subjectInfo }
 		}
 
 		if (!links.value[subjectKey].events[eventType]) {
@@ -63,6 +67,7 @@ export const useLinksStore = defineStore("links", () => {
 		const index = eventLinks.findIndex((l) => l.id === updatedLink.id)
 		if (index !== -1) {
 			eventLinks[index] = {
+				...eventLinks[index],
 				...updatedLink,
 				name: updatedLink.name || getLinkName(updatedLink.url),
 			}
@@ -124,7 +129,12 @@ export const useLinksStore = defineStore("links", () => {
 		downloadFile(blob, `schedule-links-selected-${new Date().toISOString().split("T")[0]}.json`)
 	}
 
-	function importLinks(jsonString: string): { success: boolean; error?: string } {
+	function importLinks(jsonString: string): {
+		success: boolean
+		error?: string
+		/** Links left out because their address or other data is not valid. */
+		skipped?: number
+	} {
 		let data: unknown
 		try {
 			data = JSON.parse(jsonString)
@@ -133,10 +143,21 @@ export const useLinksStore = defineStore("links", () => {
 		}
 
 		try {
+			let skipped = 0
+			const readLink = (raw: Link): Link[] => {
+				const link = toImportedLink(raw)
+				if (!link) skipped++
+				return link ? [link] : []
+			}
+
 			if (Array.isArray(data)) {
 				data.forEach((item) => {
 					if (item.subjectId && item.subject && item.eventType && item.link) {
 						const subjectKey = item.subjectId.toString()
+						const [link] = isImportable(subjectKey, item.subject, item.eventType)
+							? readLink(item.link)
+							: (skipped++, [])
+						if (!link) return
 
 						if (!links.value[subjectKey]) {
 							links.value[subjectKey] = {
@@ -150,27 +171,53 @@ export const useLinksStore = defineStore("links", () => {
 						}
 
 						const existingLink = links.value[subjectKey].events[item.eventType]!.find(
-							(l) => l.id === item.link.id
+							(l) => l.id === link.id
 						)
 
 						if (!existingLink) {
-							links.value[subjectKey].events[item.eventType]!.push(item.link)
+							links.value[subjectKey].events[item.eventType]!.push(link)
 						}
 					}
 				})
-				return { success: true }
+				return { success: true, skipped }
 			}
 
-			if (isOldFormat(data)) {
-				links.value = convertFromOldFormat(data as Record<string, Record<string, Link[]>>)
-			} else {
-				links.value = data as LinksStore
+			const source = isOldFormat(data)
+				? convertFromOldFormat(data as Record<string, Record<string, Link[]>>)
+				: (data as LinksStore)
+			const imported: LinksStore = {}
+			for (const [subjectId, entry] of Object.entries(source)) {
+				const events: Record<string, Link[]> = {}
+				for (const [eventType, eventLinks] of Object.entries(entry.events)) {
+					if (!isImportable(subjectId, entry.subject, eventType)) {
+						skipped += eventLinks.length
+						continue
+					}
+					const valid = eventLinks.flatMap(readLink)
+					if (valid.length > 0) events[eventType] = valid
+				}
+				if (Object.keys(events).length > 0) imported[subjectId] = { ...entry, events }
 			}
+			// The import replaces everything, so a file without links must not wipe them.
+			if (Object.keys(imported).length === 0) {
+				return { success: false, error: "У файлі немає коректних посилань" }
+			}
+			links.value = imported
 
-			return { success: true }
+			return { success: true, skipped }
 		} catch {
 			return { success: false, error: "Формат файлу не підтримується або дані пошкоджені" }
 		}
+	}
+
+	const isImportable = (subjectId: string, subject: Subject, eventType: string) =>
+		isValidLinkSubject(subjectId, subject) && isEventType(eventType)
+
+	function toImportedLink(raw: Link): Link | null {
+		const url = normalizeLinkUrl(raw?.url)
+		if (!url) return null
+		const link = { ...raw, url, id: raw.id || randomUUID(), name: raw.name || getLinkName(url) }
+		return isValidLink(link) ? link : null
 	}
 
 	function isOldFormat(data: unknown): boolean {
@@ -218,7 +265,8 @@ export const useLinksStore = defineStore("links", () => {
 				links.value[subjectKey] = { subject: subjectData.subject, events: {} }
 			} else {
 				// Keep subject metadata up-to-date
-				links.value[subjectKey].subject = subjectData.subject
+				const { subject } = links.value[subjectKey]
+				links.value[subjectKey].subject = { ...subject, ...subjectData.subject }
 			}
 
 			for (const [eventType, eventLinks] of Object.entries(subjectData.events)) {

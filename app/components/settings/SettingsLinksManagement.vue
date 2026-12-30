@@ -71,7 +71,9 @@ const handleImportLinks = (file: File) => {
 				const count = totalLinkCount.value - countBefore
 				trackEvent("links_imported", { count })
 				toast.success("Імпорт завершено", {
-					description: "Посилання успішно імпортовані",
+					description: result.skipped
+						? `Пропущено некоректних посилань: ${result.skipped}`
+						: "Посилання успішно імпортовані",
 				})
 			}
 		} catch {
