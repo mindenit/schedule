@@ -29,7 +29,7 @@ pnpm deps:upgrade     # taze major -r -w + pnpm install
 **Verification gate:** `pnpm build` + `pnpm lint` + `pnpm typecheck`.  
 `postinstall` runs `nuxt prepare` automatically, but re-run it manually after changing `nuxt.config.ts`.  
 ESLint extends generated `.nuxt/eslint.config.mjs` — lint fails if `.nuxt/` is missing.  
-`preinstall` enforces pnpm via `only-allow pnpm`. `prepare` installs `simple-git-hooks` (commitlint + lint-staged).
+`preinstall` enforces pnpm via `only-allow pnpm`. Git hooks run through `hk` (`hk.pkl`); setup is in `CONTRIBUTING.md`.
 
 ---
 

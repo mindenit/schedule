@@ -1,0 +1,73 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local stagedFiles = new Mapping<String, Step> {
+  ["merge-conflict"] = Builtins.check_merge_conflict
+  // The builtin only looks at "text" files, which leaves out .pem and .txt.
+  ["private-key"] = (Builtins.detect_private_key) {
+    glob = "**/*"
+    types = null
+  }
+  ["eslint"] = (Builtins.eslint) {
+    glob = List("**/*.{js,ts,vue,mjs,mts}")
+    exclude = List("**/.agents/**")
+    check = "pnpm exec eslint --no-warn-ignored {{files}}"
+    fix = "pnpm exec eslint --no-warn-ignored --fix {{files}}"
+  }
+  // Prettier skips what .prettierignore lists, Markdown included.
+  ["prettier"] = (Builtins.prettier) {
+    glob = List("**/*.{js,ts,vue,mjs,mts,json,yml,yaml,css}")
+    exclude = List("pnpm-lock.yaml")
+    prefix = List("pnpm", "exec")
+    depends = "eslint"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["gitleaks"] = (Builtins.gitleaks) {
+        scan = "staged"
+      }
+      ...stagedFiles
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "pnpm exec commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+  // Same checks as CI plus the typecheck, except the build.
+  ["pre-push"] {
+    steps {
+      ["prettier"] {
+        glob = "**/*"
+        check = "pnpm prettier"
+        clean_git_env = true
+      }
+      ["lint"] {
+        glob = "**/*"
+        check = "pnpm lint"
+        clean_git_env = true
+      }
+      // Regenerates .nuxt/, which the lint config is loaded from.
+      ["typecheck"] {
+        glob = "**/*"
+        check = "pnpm typecheck"
+        clean_git_env = true
+        depends = "lint"
+      }
+    }
+  }
+  ["check"] {
+    steps = stagedFiles
+  }
+  ["fix"] {
+    fix = true
+    steps = stagedFiles
+  }
+}
