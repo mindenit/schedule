@@ -7,6 +7,7 @@
  *   /_icons/           → StaleWhileRevalidate (icon bundles, server-rendered)
  *   /api/              → bypass      (TanStack IDB owns all schedule data)
  *   /dash              → bypass      (ops page, never served from the cached shell)
+ *   /auth/, /me-api/   → bypass      (sign-in redirects and the user's own data)
  *   everything else    → bypass
  *
  * ponytail: CACHE_VERSION bump required when SW logic changes; activating a new
@@ -14,7 +15,7 @@
  * until they regain connectivity.
  */
 
-const CACHE_VERSION = "v4"
+const CACHE_VERSION = "v5"
 const SHELL_CACHE = `mindenit-shell-${CACHE_VERSION}`
 const ASSET_CACHE = `mindenit-assets-${CACHE_VERSION}`
 // Max static-asset entries so old deploy chunks don't accumulate indefinitely.
@@ -67,6 +68,9 @@ self.addEventListener("fetch", (event) => {
 
 	// /dash — ops page, never serve the cached shell for it.
 	if (path === "/dash") return
+
+	// Sign-in redirects must reach the browser as they are; user data is never cached.
+	if (path.startsWith("/auth/") || path.startsWith("/me-api/")) return
 
 	if (request.mode === "navigate") {
 		event.respondWith(networkFirstShell(request))

@@ -61,6 +61,7 @@
 		"idb-keyval": "^6.3.0",
 		"motion-v": "^2.15.0",
 		"nuxt": "^4.7.1",
+		"nuxt-auth-utils": "0.6.5",
 		"ogl": "^1.0.11",
 		"pinia": "^4.1.1",
 		"reka-ui": "^2.12.0",

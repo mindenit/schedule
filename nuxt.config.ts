@@ -39,6 +39,10 @@ export default defineNuxtConfig({
 		dashPassword: "change_me",
 		// Where the `/ingest` relay sends analytics. Override via NUXT_RYBBIT_URL.
 		rybbitUrl: "https://analytics.mindenit.org",
+		// schedule-api for the `/me-api` relay (account sync). Override via NUXT_API_BASE_URL.
+		apiBaseUrl: "http://localhost:8080",
+		// Sign-in session (nuxt-auth-utils), sealed with a key derived from NUXT_APP_SECRET.
+		session: { maxAge: 60 * 60 * 24 * 30 },
 		public: {
 			maintenance: false,
 			// Bumped on every build — used to bust the IndexedDB query cache on deploy
@@ -62,6 +66,7 @@ export default defineNuxtConfig({
 		"@pinia/nuxt",
 		"@nuxt/fonts",
 		"@nuxtjs/seo",
+		"nuxt-auth-utils",
 		"@yuta-inoue-ph/nuxt-vcalendar",
 		// @nuxt/hints installs PerformanceObservers and an overlay in the browser.
 		// Limit to dev so production builds do not carry the runtime overhead.
@@ -110,6 +115,8 @@ export default defineNuxtConfig({
 	mindenitUi: {
 		locale: "uk",
 	},
+	// client-only: the service worker caches page HTML, so it must not contain user data.
+	auth: { loadStrategy: "client-only" },
 	// dataValue: "theme" (data-theme on <html>) comes from @mindenit/ui-nuxt; its head script reads these two.
 	// storage and storageKey are pinned: the module's defaults would drop saved preferences.
 	colorMode: {
@@ -142,6 +149,9 @@ export default defineNuxtConfig({
 		"/dash": { robots: false, sitemap: false, ssr: false },
 		// Proxy route for dashboard API — same auth boundary as /dash.
 		"/dash-api/**": { robots: false },
+		// Mindenit ID sign-in and the relay to the user's synced documents.
+		"/auth/**": { robots: false },
+		"/me-api/**": { robots: false, headers: { "cache-control": "no-store" } },
 	},
 	robots: {
 		sitemap: "/sitemap.xml",
