@@ -21,7 +21,9 @@ export function useSeo(opts: UseSeoOptions) {
 		opts.description ? toValue(opts.description) : SEO_DEFAULT_DESCRIPTION
 	)
 	const canonical = computed(() =>
-		opts.canonical ? toValue(opts.canonical) : `${SEO_SITE_URL}${route.path}`
+		opts.canonical
+			? toValue(opts.canonical)
+			: `${SEO_SITE_URL}${route.path.replace(/(?<=.)\/+$/, "")}`
 	)
 
 	useSeoMeta({

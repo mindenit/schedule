@@ -56,7 +56,7 @@ const hasMatches = computed(() => (groups.value ?? []).some((g) => matches(g.nam
 			<ul class="grid grid-cols-1 gap-2 sm:grid-cols-4">
 				<li v-for="group in section.items" v-show="matches(group.name)" :key="group.id">
 					<NuxtLink
-						:to="`/groups/${group.id}`"
+						:to="`/groups/${group.slug}`"
 						:prefetch="false"
 						class="bg-fill-1 rounded-r2 text-fg-1 block truncate px-3 py-2 text-sm"
 					>

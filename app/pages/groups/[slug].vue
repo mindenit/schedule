@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { NuxtLink } from "#components"
 
-definePageMeta({
-	layout: "without-navbar",
-	validate: (route) => /^\d+$/.test(String(route.params.id)),
-})
+definePageMeta({ layout: "without-navbar" })
 
-const id = Number(useRoute().params.id)
-const { data, error } = await useFetch<GroupPage>(`/group-data/${id}`)
+const route = useRoute()
+const key = String(route.params.slug)
+const { data, error } = await useFetch<GroupPage>(`/group-data/${encodeURIComponent(key)}`)
 
 if (error.value || !data.value) {
 	const statusCode = error.value?.statusCode === 404 ? 404 : 503
@@ -15,11 +13,30 @@ if (error.value || !data.value) {
 }
 
 const group = data.value
+const { id } = group
+
+// Old numeric addresses and other spellings move to the one address.
+if (key !== group.slug) {
+	await navigateTo(
+		{ path: `/groups/${group.slug}`, query: route.query },
+		{ redirectCode: 301, replace: true }
+	)
+}
 
 useSeo({
 	title: `Розклад групи ${group.name} — ХНУРЕ`,
 	description: `Розклад занять групи ${group.name} ХНУРЕ: найближчі пари, предмети та викладачі.`,
 })
+
+useSchemaOrg([
+	defineBreadcrumb({
+		itemListElement: [
+			{ name: "Головна", item: "/" },
+			{ name: "Групи", item: "/groups" },
+			{ name: group.name },
+		],
+	}),
+])
 
 // Fixed zone, so the server and every browser print the same times.
 const dayFormat = new Intl.DateTimeFormat("uk-UA", {
@@ -38,12 +55,13 @@ const timeFormat = new Intl.DateTimeFormat("uk-UA", {
 const now = useState(`group-now-${id}`, () => Date.now())
 const today = dayFormat.format(now.value)
 
+const upcoming = group.lessons.filter(
+	(l) => l.endedAt * 1000 >= now.value || dayFormat.format(l.startedAt * 1000) === today
+)
+// With nothing ahead, the server sends the latest past lessons instead.
 const days = Object.entries(
-	Object.groupBy(
-		group.lessons.filter(
-			(l) => l.endedAt * 1000 >= now.value || dayFormat.format(l.startedAt * 1000) === today
-		),
-		(lesson) => dayFormat.format(lesson.startedAt * 1000)
+	Object.groupBy(upcoming.length ? upcoming : group.lessons, (lesson) =>
+		dayFormat.format(lesson.startedAt * 1000)
 	)
 )
 
@@ -61,8 +79,8 @@ function openInCalendar() {
 	<GroupsPageShell>
 		<div class="space-y-3">
 			<div>
-				<h1 class="text-2xl font-semibold">{{ group.name }}</h1>
-				<p class="text-fg-2 text-sm">Розклад занять групи · ХНУРЕ</p>
+				<h1 class="text-2xl font-semibold">Розклад групи {{ group.name }}</h1>
+				<p class="text-fg-2 text-sm">ХНУРЕ</p>
 			</div>
 			<MiButton
 				:as="NuxtLink"
@@ -76,7 +94,9 @@ function openInCalendar() {
 			</MiButton>
 		</div>
 
-		<p v-if="!days.length" class="text-fg-2 text-sm">Найближчих занять поки немає.</p>
+		<p v-if="!upcoming.length" class="text-fg-2 text-sm">
+			Найближчих занять поки немає.<template v-if="days.length"> Останні заняття:</template>
+		</p>
 		<section v-for="[day, lessons] in days" :key="day" class="space-y-2">
 			<h2 class="flex items-center gap-2 text-sm font-medium first-letter:uppercase">
 				{{ day }}
@@ -93,12 +113,16 @@ function openInCalendar() {
 				>
 					<span class="shrink-0 tabular-nums">
 						<span class="block">{{ timeFormat.format(lesson.startedAt * 1000) }}</span>
+						<!-- Separators for text readers: snippets ignore the line breaks. -->
+						<span class="sr-only"> – </span>
 						<span class="text-fg-2 block">{{
 							timeFormat.format(lesson.endedAt * 1000)
 						}}</span>
 					</span>
+					<span class="sr-only">, </span>
 					<span class="min-w-0">
 						<span class="block font-medium">{{ lesson.subject }}</span>
+						<span class="sr-only">, </span>
 						<span class="text-fg-2 block">{{ EVENT_TYPE_LABELS[lesson.type] }}</span>
 					</span>
 				</li>
@@ -123,6 +147,21 @@ function openInCalendar() {
 				</ul>
 			</MiAccordionItem>
 		</MiAccordion>
+
+		<nav v-if="group.siblings.length" class="space-y-2" aria-labelledby="siblings">
+			<h2 id="siblings" class="text-fg-2 text-sm font-medium">Сусідні групи</h2>
+			<ul class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+				<li v-for="sibling in group.siblings" :key="sibling.id">
+					<NuxtLink
+						:to="`/groups/${sibling.slug}`"
+						:prefetch="false"
+						class="bg-fill-1 rounded-r2 text-fg-1 block truncate px-3 py-2 text-sm"
+					>
+						{{ sibling.name }}
+					</NuxtLink>
+				</li>
+			</ul>
+		</nav>
 
 		<MiButton :as="NuxtLink" to="/groups" variant="ghost" size="sm">
 			<AppIcon name="ph:arrow-left" />

@@ -1,6 +1,9 @@
-/** What the public `/groups/<id>` page shows. Rooms are left out on purpose. */
+/** What the public `/groups/<slug>` page shows. Rooms are left out on purpose. */
 export type GroupPage = {
+	id: number
 	name: string
+	slug: string
+	siblings: { id: number; name: string; slug: string }[]
 	lessons: {
 		id: number
 		startedAt: number
