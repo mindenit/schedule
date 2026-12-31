@@ -31,7 +31,6 @@ blockExoticSubdeps: true
 #   @parcel/watcher — file-system watcher native addon (Nuxt HMR)
 #   esbuild         — JS bundler native binary (Vite/Nuxt)
 #   sharp           — image processing native addon (satori/OG images)
-#   simple-git-hooks — installs .git/hooks/* from package.json config
 #   unrs-resolver   — Rust-based module resolver (@nuxt/eslint)
 #   vue-demi        — Vue 2/3 compat shim (postinstall sets the target)
 # Add new entries only after reviewing what the build script does.
@@ -40,7 +39,6 @@ allowBuilds:
   "@parcel/watcher": true
   esbuild: true
   sharp: true
-  simple-git-hooks: true
   unrs-resolver: true
   vue-demi: true
 
