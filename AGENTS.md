@@ -46,7 +46,7 @@ app/
   pages/
     index.vue
     blocked.vue       # intentionally excluded from robots/sitemap
-    dash.vue          # CIST sync dashboard, client-only, behind basic auth
+    dash.vue          # CIST sync dashboard, client-only, for admins or basic auth
     maintenance.vue
     share/            # shared schedule routes
   layouts/
@@ -233,7 +233,7 @@ const myRef = skipHydrate(useStorage(STORAGE_KEYS.myKey, defaultValue))
 |---|---|---|
 | `MAINTENANCE=true` | env | Enables maintenance mode (`runtimeConfig.public.maintenance`) |
 | `NUXT_APP_SECRET` | env | **Required in production**, at least 32 characters (signs OG image URLs, seals sign-in sessions). The server refuses to start without it (`server/plugins/env-check.ts`). The old name `NUXT_OG_IMAGE_SECRET` is still accepted. |
-| `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD` | env | `/dash` page and its API proxy, see `.env.example` |
+| `NUXT_DASH_API_BASE_URL`, `NUXT_DASH_API_KEY`, `NUXT_DASH_USER`, `NUXT_DASH_PASSWORD`, `NUXT_ADMIN_IDS` | env | `/dash` page and its API proxy, see `.env.example` |
 | `NUXT_MINDENIT_ID_*`, `NUXT_API_BASE_URL` | env | Mindenit ID sign-in and account sync, see `.env.example`. No client id = account UI hidden. |
 | `NUXT_PUBLIC_RYBBIT_SITE_ID` | env | Rybbit site ID. Empty = analytics disabled, no script loaded. |
 | `SHOW_HIRING_BANNER` | `constants/index.ts` | Set to `false` to hide hiring banner without deleting code |

@@ -36,7 +36,10 @@ export default defineNuxtConfig({
 		// HTTP Basic Auth for the /dash page — browser prompt.
 		// Override via NUXT_DASH_USER / NUXT_DASH_PASSWORD env vars.
 		dashUser: "admin",
-		dashPassword: "change_me",
+		dashPassword: "",
+		// Mindenit user ids, comma-separated, that open /dash without the password.
+		// Override via NUXT_ADMIN_IDS.
+		adminIds: "",
 		// Where the `/ingest` relay sends analytics. Override via NUXT_RYBBIT_URL.
 		rybbitUrl: "https://analytics.mindenit.org",
 		// schedule-api for the `/me-api` relay (account sync). Override via NUXT_API_BASE_URL.

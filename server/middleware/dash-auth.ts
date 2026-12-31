@@ -3,16 +3,17 @@ import { createHash, timingSafeEqual } from "node:crypto"
 const hash = (s: string) => createHash("sha256").update(s).digest()
 
 /**
- * HTTP Basic Auth for /dash and /dash-api/* routes.
+ * Access to /dash and /dash-api/*: a signed-in admin, or else HTTP Basic Auth.
  *
  * Browser sends credentials as "Basic base64(user:pass)".
  * We hash both sides before comparing so the check is timing-safe.
  *
- * Fails closed: if NUXT_DASH_USER or NUXT_DASH_PASSWORD is not set,
- * returns 503 on /dash* instead of serving an unprotected dashboard.
+ * Fails closed: without NUXT_DASH_USER and NUXT_DASH_PASSWORD there is no password
+ * to guess, and anyone but an admin gets 503.
  */
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
 	if (!event.path.startsWith("/dash")) return
+	if (await isSignedInAdmin(event)) return
 
 	const config = useRuntimeConfig()
 	const expectedUser = config.dashUser as string | undefined

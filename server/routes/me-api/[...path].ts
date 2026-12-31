@@ -20,14 +20,7 @@ export default defineEventHandler(async (event) => {
 	if (!route) throw fail(404, "Not Found")
 	if (!route.methods.includes(event.method)) throw fail(405, "Method Not Allowed")
 
-	if (event.method !== "GET") {
-		// Hosts, not origins: behind the TLS proxy this server sees plain http.
-		const origin = getRequestHeader(event, "origin")
-		const host = getRequestHost(event, { xForwardedHost: true })
-		if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) {
-			throw fail(403, "Forbidden")
-		}
-	}
+	if (event.method !== "GET" && !isSameOrigin(event)) throw fail(403, "Forbidden")
 
 	const { user } = await getUserSession(event)
 	if (!user) throw fail(401, "Unauthorized")
