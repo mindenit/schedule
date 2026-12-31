@@ -1,0 +1,41 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+index 543e923be8238e4cebd2943541dd74fc32900eca..87ab48112c2d8f5ca6091b3d29e79663c0997682 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -68,12 +68,12 @@ const module$1 = defineNuxtModule({
+     if (!options.serverUtilsOnly) {
+       addServerHandler({
+         handler: resolver.resolve("./runtime/server/api/session.delete"),
+-        route: "/api/_auth/session",
++        route: "/_auth/session",
+         method: "delete"
+       });
+       addServerHandler({
+         handler: resolver.resolve("./runtime/server/api/session.get"),
+-        route: "/api/_auth/session",
++        route: "/_auth/session",
+         method: "get"
+       });
+     }
+diff --git a/dist/runtime/app/composables/session.js b/dist/runtime/app/composables/session.js
+index da6c3eb43a8603f48d649d6c9724132d137b5361..8f7f21de258b28b2bbe59b44bb5485fc1ffa65dd 100644
+--- a/dist/runtime/app/composables/session.js
++++ b/dist/runtime/app/composables/session.js
+@@ -19,7 +19,7 @@ export function useUserSession() {
+     }
+   };
+   const clear = async () => {
+-    await requestFetch("/api/_auth/session", {
++    await requestFetch("/_auth/session", {
+       method: "DELETE",
+       onResponse(context) {
+         if (context.response.ok) {
+@@ -37,7 +37,7 @@ export function useUserSession() {
+   const fetch = async () => {
+     if (import.meta.server && clearedDuringSSR.has(nuxtApp)) return;
+     statusState.value = "pending";
+-    const request = requestFetch("/api/_auth/session", {
++    const request = requestFetch("/_auth/session", {
+       headers: {
+         accept: "application/json"
+       },

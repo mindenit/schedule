@@ -1,8 +1,17 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
+
 import type { Link, LinksStore } from "~/stores/links"
+
 import { normalizeLinkUrl } from "./link-rules.ts"
-import { DEFAULT_SETTINGS, isSame, mergeDocument, type SyncDocs } from "./sync-merge.ts"
+import {
+	isSame,
+	mergeDocument,
+	readBase,
+	signedOutBase,
+	type Base,
+	type SyncDocs,
+} from "./sync-merge.ts"
 
 const link = (id: string, extra: object = {}): Link => ({
 	id,
@@ -11,7 +20,11 @@ const link = (id: string, extra: object = {}): Link => ({
 	...extra,
 })
 
-const subject = (id: number) => ({ id, title: `Subject ${id}`, brief: `S${id}` })
+const subject = (id: number) => ({
+	id,
+	title: `Subject ${id}`,
+	brief: `S${id}`,
+})
 
 /** One subject with lectures only, or nothing when there are no links. */
 const lectures = (...links: Link[]): LinksStore =>
@@ -20,13 +33,19 @@ const lectures = (...links: Link[]): LinksStore =>
 const ids = (doc: LinksStore, id = "1", type = "Лк") =>
 	doc[id]?.events[type]?.map((item) => item.id) ?? []
 
-const mergeLinks = (base: LinksStore | undefined, local: LinksStore, remote?: LinksStore) =>
-	mergeDocument("links", base, local, remote)
+const mergeLinks = (base: LinksStore | undefined, local: LinksStore, remote?: LinksStore) => {
+	const wrap = (subjects?: LinksStore) => subjects && { subjects }
+	const merged = mergeDocument("links", wrap(base), { subjects: local }, wrap(remote))
+	return {
+		...merged,
+		local: merged.local.subjects,
+		upload: merged.upload.subjects,
+	}
+}
 
 const kn = { type: "group" as const, id: 1, name: "КН-21-1" }
 const teacher = { type: "teacher" as const, id: 1, name: "Іваненко І. І." }
 const it2 = { type: "group" as const, id: 2, name: "ІТ-22-2" }
-const ref = ({ type, id }: typeof kn | typeof teacher) => ({ type, id })
 
 describe("links", () => {
 	it("joins both sides on the first sign-in", () => {
@@ -91,7 +110,10 @@ describe("links", () => {
 			remote
 		)
 		assert.deepEqual(upload, {
-			1: { ...remote["1"], events: { Лк: [link("a", { name: "new", pinned: true })] } },
+			1: {
+				...remote["1"],
+				events: { Лк: [link("a", { name: "new", pinned: true })] },
+			},
 		})
 	})
 
@@ -161,37 +183,19 @@ describe("schedules", () => {
 	) => mergeDocument("schedules", base, local, remote)
 
 	it("tells a group from a teacher with the same id", () => {
-		const base = { items: [kn, teacher], active: null }
-		const { upload } = merge(base, { items: [teacher], active: null }, base)
-		assert.deepEqual(upload.items, [teacher])
+		const base = { items: [kn, teacher] }
+		assert.deepEqual(merge(base, { items: [teacher] }, base).upload.items, [teacher])
 	})
 
-	it("takes the account's active schedule when none is chosen here", () => {
-		const remote = { items: [kn], active: ref(kn) }
-		assert.deepEqual(merge(undefined, { items: [], active: null }, remote).local, remote)
+	it("joins both sides when there is nothing to compare with", () => {
+		const { local } = merge(undefined, { items: [] }, { items: [kn] })
+		assert.deepEqual(local.items, [kn])
+		assert.deepEqual(merge(undefined, { items: [it2] }, { items: [kn] }).local.items, [kn, it2])
 	})
 
-	it("does not count a shared-URL schedule as a choice", () => {
-		const base = { items: [kn, it2], active: ref(kn) }
-		const remote = { items: [kn, it2], active: ref(it2) }
-		const merged = merge(base, { items: [kn, it2], active: undefined }, remote)
-		assert.equal(merged.isChanged, false)
-		assert.deepEqual(merged.local.active, ref(it2))
-	})
-
-	it("replaces an active schedule that was removed", () => {
-		const base = { items: [kn, it2], active: ref(kn) }
-		const { upload } = merge(base, base, { items: [it2], active: ref(kn) })
-		assert.deepEqual(upload.active, ref(it2))
-	})
-
-	it("preserves unknown fields of the document, item and active", () => {
-		const remote = {
-			items: [{ ...kn, color: "red" }],
-			active: { ...ref(kn), since: 1 },
-			order: "manual",
-		}
-		const local = { items: [{ ...kn, color: "red" }, it2], active: ref(kn) }
+	it("preserves unknown fields of the document and item", () => {
+		const remote = { items: [{ ...kn, color: "red" }], order: "manual" }
+		const local = { items: [{ ...kn, color: "red" }, it2] }
 		assert.deepEqual(merge(remote, local, remote).upload, {
 			...remote,
 			items: [...remote.items, it2],
@@ -205,18 +209,19 @@ describe("settings", () => {
 		local: SyncDocs["settings"],
 		remote?: SyncDocs["settings"]
 	) => mergeDocument("settings", base, local, remote)
-	const kyiv = { timeZone: "Europe/Kyiv", defaultView: "week" }
+	const kyiv = { timeZone: "Europe/Kyiv" }
 
-	it("prefers the account over local defaults on the first sign-in", () => {
-		assert.deepEqual(merge(undefined, DEFAULT_SETTINGS, kyiv).local, kyiv)
-		assert.deepEqual(
-			merge(undefined, { ...DEFAULT_SETTINGS, defaultView: "day" }, kyiv).local,
-			{ timeZone: "Europe/Kyiv", defaultView: "day" }
-		)
+	it("does not let an unchosen setting override the account", () => {
+		assert.deepEqual(merge(undefined, {}, kyiv).local, kyiv)
+		assert.deepEqual(merge(undefined, {}).upload, {})
 	})
 
-	it("preserves unknown settings and fills in missing ones", () => {
-		assert.deepEqual(merge({}, kyiv, { snow: true } as object).upload, { snow: true, ...kyiv })
+	it("keeps a later choice and unknown settings", () => {
+		const remote = { ...kyiv, snow: true } as object
+		assert.deepEqual(merge(kyiv, { timeZone: "local" }, remote).upload, {
+			snow: true,
+			timeZone: "local",
+		})
 	})
 })
 
@@ -230,6 +235,40 @@ it("two devices settle on the same documents without further writes", () => {
 	assert.ok(isSame(third.local, second.local))
 	assert.equal(third.isChanged, false)
 	assert.deepEqual(ids(third.local).sort(), ["a", "b", "d", "e"])
+})
+
+describe("sync base", () => {
+	const doc = (id: string) => ({ id, version: 1, data: { items: [kn] } })
+	const base: Base = { userId: "a", docs: { schedules: doc("1") } }
+	const remote = { schedules: doc("1") }
+
+	it("merges against what was last agreed on", () => {
+		assert.deepEqual(readBase(base, "a", remote), { known: base.docs })
+		assert.deepEqual(readBase(null, "a", remote), { known: {} })
+	})
+
+	it("asks when the account differs or its documents were erased", () => {
+		assert.deepEqual(readBase(base, "b", remote), { question: "account" })
+		assert.deepEqual(readBase(base, "a", {}), { question: "erased" })
+		assert.deepEqual(readBase(base, "a", { schedules: doc("2") }), {
+			question: "erased",
+		})
+	})
+
+	it("deletes nothing on the first sync after a sign-out", () => {
+		const left = signedOutBase(base, "a", false)
+		assert.deepEqual(readBase(left, "a", remote), { known: {} })
+		assert.deepEqual(readBase(left, "a", {}), { question: "erased" })
+	})
+
+	it("asks after this device erased the account, even if filled again", () => {
+		const left = signedOutBase(base, "a", true)
+		assert.deepEqual(readBase(left, "a", remote), { question: "erased" })
+	})
+
+	it("leaves another account's base alone", () => {
+		assert.equal(signedOutBase(base, "b", true), base)
+	})
 })
 
 it("normalizes link addresses", () => {

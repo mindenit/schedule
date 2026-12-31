@@ -4,8 +4,8 @@
  */
 import type { LinksStore, Link } from "~/stores/links"
 import type { GenericScheduleItem } from "~/types/schedule"
+
 import { SCHEDULE_TYPES } from "../constants/schedule.ts"
-import { TIMEZONE_LOCAL } from "../constants/timezones.ts"
 import { isEventType, isStorableText, isValidLink, isValidLinkSubject } from "./link-rules.ts"
 
 const MAX_LINKS = 1000
@@ -14,16 +14,54 @@ const MAX_SCHEDULES = 200
 type ScheduleRef = Pick<GenericScheduleItem, "type" | "id">
 
 export interface SyncDocs {
-	links: LinksStore
-	schedules: {
-		items: GenericScheduleItem[]
-		/** Undefined locally while a schedule from a shared URL is open: that is not a choice. */
-		active?: ScheduleRef | null
-	}
-	settings: { timeZone?: string; defaultView?: string }
+	links: { subjects: LinksStore }
+	/** Only the saved list: which one is open is chosen per device. */
+	schedules: { items: GenericScheduleItem[] }
+	/** Holds only what the user chose, so a default never overrides another device. */
+	settings: { timeZone?: string }
 }
 
 export type SyncKind = keyof SyncDocs
+
+/** `id` changes when a document is erased and created again. */
+export type StoredDocs = {
+	[K in SyncKind]?: { id: string; version: number; data: SyncDocs[K] }
+}
+
+/** `mindenit:sync:base`: what this device and the account last agreed on. */
+export interface Base {
+	userId: string
+	docs: StoredDocs
+	/** The data may have been changed by someone signed out: join both sides, delete nothing. */
+	isSignedOut?: boolean
+	/** This device erased the account: ask before uploading again. */
+	isErased?: boolean
+}
+
+/** What to merge against, or what the user has to decide before anything may sync. */
+export function readBase(
+	stored: Base | null,
+	userId: string,
+	remote: StoredDocs
+): { question: "account" | "erased" } | { known: StoredDocs } {
+	if (stored && stored.userId !== userId) return { question: "account" }
+	const seen = stored?.docs ?? {}
+	// Erased on another device, maybe created again since. Merging would erase it here too.
+	const isGone = (Object.keys(seen) as SyncKind[]).some(
+		(kind) => remote[kind]?.id !== seen[kind]!.id
+	)
+	if (stored?.isErased || isGone) return { question: "erased" }
+	return { known: stored?.isSignedOut ? {} : seen }
+}
+
+/** The base to leave behind on sign-out when the data stays on the device. */
+export function signedOutBase(stored: Base | null, userId: string, isErased: boolean): Base {
+	// Another account's base still has its question to ask.
+	if (stored && stored.userId !== userId) return stored
+	return isErased
+		? { userId, docs: {}, isErased }
+		: { ...stored, userId, docs: stored?.docs ?? {}, isSignedOut: true }
+}
 
 interface Merged<T> {
 	/** For this device: everything, including items the server would reject. */
@@ -183,38 +221,21 @@ function mergeSchedules(
 		scheduleItems(remote),
 		MAX_SCHEDULES
 	)
-	const isUntouched =
-		local.active === undefined || scheduleKey(local.active) === scheduleKey(base?.active)
-	const active = (isUntouched ? remote?.active : local.active) ?? null
-
-	const build = (list: Item<GenericScheduleItem>[]) => {
-		// The account's own object, when it is the same schedule, may carry unknown fields.
-		const choices =
-			scheduleKey(active) === scheduleKey(remote?.active)
-				? [remote?.active]
-				: [active, remote?.active]
-		const found = choices.find((ref) => list.some(({ key }) => key === scheduleKey(ref)))
-		const first = list[0]?.value
-		return {
-			items: list.map(({ value }) => value),
-			// The active one may have just been removed: fall back like `removeSchedule` does.
-			active: active && (found ?? (first ? { type: first.type, id: first.id } : null)),
-		}
+	const build = (list: Item<GenericScheduleItem>[]) => list.map(({ value }) => value)
+	return {
+		local: { items: build(items.local) },
+		upload: { ...remote, items: build(items.upload) },
 	}
-	return { local: build(items.local), upload: { ...remote, ...build(items.upload) } }
 }
 
-export const DEFAULT_SETTINGS = { timeZone: TIMEZONE_LOCAL, defaultView: "month" }
-
 function mergeSettings(
-	// On the first sign-in an untouched default is not a choice, so the account's value wins.
-	base: SyncDocs["settings"] = DEFAULT_SETTINGS,
+	base: SyncDocs["settings"] = {},
 	local: SyncDocs["settings"],
 	remote?: SyncDocs["settings"]
 ): Merged<SyncDocs["settings"]> {
-	const pick = (key: keyof SyncDocs["settings"]) =>
-		local[key] === base[key] ? (remote?.[key] ?? local[key]) : local[key]
-	const merged = { timeZone: pick("timeZone"), defaultView: pick("defaultView") }
+	const timeZone =
+		local.timeZone === base.timeZone ? (remote?.timeZone ?? local.timeZone) : local.timeZone
+	const merged = timeZone ? { timeZone } : {}
 	return { local: merged, upload: { ...remote, ...merged } }
 }
 
@@ -224,7 +245,17 @@ const MERGES: {
 		local: SyncDocs[K],
 		remote: SyncDocs[K] | undefined
 	) => Merged<SyncDocs[K]>
-} = { links: mergeLinks, schedules: mergeSchedules, settings: mergeSettings }
+} = {
+	links: (base, local, remote) => {
+		const merged = mergeLinks(base?.subjects, local.subjects, remote?.subjects)
+		return {
+			local: { subjects: merged.local },
+			upload: { ...remote, subjects: merged.upload },
+		}
+	},
+	schedules: mergeSchedules,
+	settings: mergeSettings,
+}
 
 export function mergeDocument<K extends SyncKind>(
 	kind: K,

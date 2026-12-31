@@ -41,23 +41,12 @@ Copy `.env.example` to `.env` for local overrides. Required variables are docume
 
 ## Sign-in and sync
 
-Signing in with Mindenit ID (Zitadel) keeps links, saved schedules, time zone and calendar view the same on all devices. Without `NUXT_OAUTH_ZITADEL_CLIENT_ID` the app works signed out and hides the account tab.
+Signing in with Mindenit ID keeps links, saved schedules, time zone and calendar view the same on all devices. Without `NUXT_MINDENIT_ID_CLIENT_ID` the app works signed out and hides the account tab.
 
-- **Reverse proxy.** `nuxt-auth-utils` serves the session at `/api/_auth/session` and has no option to move it. In production `/api/*` goes to schedule-api, so `/api/_auth/*` must be routed to this app first. In Caddy:
-
-  ```caddyfile
-  handle /api/_auth/* {
-  	reverse_proxy nuxt-app:3000
-  }
-  handle /api/* {
-  	reverse_proxy schedule-api:8080
-  }
-  ```
-
-  Keep the original `Host` header: `/me-api` compares it with `Origin` on writes.
-
-- **Mindenit ID application.** Web application with a client secret (Basic), PKCE, JWT access tokens and the refresh token grant. Redirect URI: `https://sh.mindenit.org/auth/zitadel`. Post-logout URI: `https://sh.mindenit.org/`.
-- **Token audience.** schedule-api expects `mindenit-official` in `aud`. If tokens lack it, add the scope `urn:zitadel:iam:org:project:id:mindenit-official:aud` in `server/routes/auth/zitadel.get.ts` (not verified against production).
+- **Session address.** `/api/*` belongs to schedule-api, so `patches/` moves the `nuxt-auth-utils` session from `/api/_auth/session` to `/_auth/session`. Redo the patch when upgrading the library.
+- **Reverse proxy.** Keep the original `Host` header: `/me-api` compares it with `Origin` on writes.
+- **Mindenit ID application.** Web application with a client secret (Basic), PKCE, JWT access tokens and the refresh token grant. Redirect URI: `https://sh.mindenit.org/auth/mindenit`. Post-logout URI: `https://sh.mindenit.org/`.
+- **Token audience.** schedule-api expects `mindenit-official` in `aud`, which tokens of official applications carry.
 - **One instance.** Token refresh is deduplicated in process memory. Several instances would need a shared store.
 
 ## Supply-chain security

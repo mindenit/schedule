@@ -49,3 +49,6 @@ allowBuilds:
 # Fail if node_modules is outdated relative to the lockfile before any script.
 # https://pnpm.io/settings#verifydepsbeforerun
 verifyDepsBeforeRun: "install"
+
+patchedDependencies:
+  nuxt-auth-utils@0.6.5: patches/nuxt-auth-utils@0.6.5.patch

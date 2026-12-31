@@ -18,6 +18,14 @@ export default defineNitroPlugin(() => {
 		([name]) => name
 	)
 
+	// With sign-in on, the session needs a long secret and the relay needs the API address.
+	if (process.env.NUXT_MINDENIT_ID_CLIENT_ID) {
+		if ((process.env.NUXT_APP_SECRET?.length ?? 0) < 32) {
+			missing.push("NUXT_APP_SECRET (32 characters or more)")
+		}
+		if (!process.env.NUXT_API_BASE_URL) missing.push("NUXT_API_BASE_URL")
+	}
+
 	if (missing.length) {
 		console.error(
 			`[env-check] Missing required environment variable(s): ${missing.join(", ")}. ` +

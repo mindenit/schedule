@@ -1,4 +1,4 @@
-import { defineStore, skipHydrate } from "pinia"
+import { defineStore } from "pinia"
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, startOfYear, endOfYear } from "date-fns"
 import type { Schedule } from "@mindenit/nurekit"
 import type { TCalendarView } from "~/types/calendar"
@@ -55,12 +55,9 @@ export const useCalendarStore = defineStore("calendar", () => {
 	// view (no hydration mismatch) and the value persists across page loads.
 	// When the team adds ?view= URL param support, read that first and fall
 	// back to this cookie as the persistent default.
-	// skipHydrate: page HTML from the service worker cache may carry an older value.
-	const viewCookie = skipHydrate(
-		useCookie<TCalendarView>(STORAGE_KEYS.calendarView, {
-			default: () => "month",
-		})
-	)
+	const viewCookie = useCookie<TCalendarView>(STORAGE_KEYS.calendarView, {
+		default: () => "month",
+	})
 
 	const view = computed({
 		get: () => (VALID_VIEWS.includes(viewCookie.value) ? viewCookie.value : "month"),
@@ -173,7 +170,6 @@ export const useCalendarStore = defineStore("calendar", () => {
 		lastUpdatedAt,
 		selectedDate,
 		view,
-		viewCookie,
 		filteredEvents,
 		eventsByDayKey,
 		navigationDirection,

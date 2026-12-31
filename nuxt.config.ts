@@ -41,6 +41,8 @@ export default defineNuxtConfig({
 		rybbitUrl: "https://analytics.mindenit.org",
 		// schedule-api for the `/me-api` relay (account sync). Override via NUXT_API_BASE_URL.
 		apiBaseUrl: "http://localhost:8080",
+		// Mindenit ID sign-in. Override via NUXT_MINDENIT_ID_*.
+		mindenitId: { domain: "", clientId: "", clientSecret: "", redirectURL: "" },
 		// Sign-in session (nuxt-auth-utils), sealed with a key derived from NUXT_APP_SECRET.
 		session: { maxAge: 60 * 60 * 24 * 30 },
 		public: {

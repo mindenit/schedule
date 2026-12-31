@@ -74,7 +74,7 @@ async function clearAndSignOut() {
 		<MiAlert v-else-if="status === 'unauthorized'" class="mb-3">
 			Сесія завершилась. Усе збережене лишилось на цьому пристрої.
 		</MiAlert>
-		<MiButton href="/auth/zitadel" variant="primary">
+		<MiButton href="/auth/mindenit" variant="primary">
 			<AppIcon name="ph:sign-in" />
 			Увійти
 		</MiButton>
@@ -113,7 +113,7 @@ async function clearAndSignOut() {
 				</MiButton>
 				<MiButton
 					v-else-if="status === 'unauthorized'"
-					href="/auth/zitadel"
+					href="/auth/mindenit"
 					size="sm"
 					variant="primary"
 				>

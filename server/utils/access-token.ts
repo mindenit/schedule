@@ -11,9 +11,9 @@ export interface TokenResponse {
 	expires_in: number
 }
 
-/** Mindenit ID (Zitadel) address. A scheme in the config is kept, for a local issuer. */
+/** Mindenit ID address. A scheme in the config is kept, for a local issuer. */
 export function getMindenitIdUrl(path: string): string {
-	const domain = useRuntimeConfig().oauth.zitadel.domain ?? ""
+	const domain = useRuntimeConfig().mindenitId.domain ?? ""
 	return (/^https?:\/\//.test(domain) ? domain : `https://${domain}`) + path
 }
 
@@ -25,7 +25,7 @@ export const toSecureSession = (tokens: TokenResponse): SecureSessionData => ({
 
 /** Form POST to a token endpoint, signed with the client secret. */
 export function postToMindenitId(path: string, body: Record<string, string>): Promise<Response> {
-	const { clientId, clientSecret } = useRuntimeConfig().oauth.zitadel
+	const { clientId, clientSecret } = useRuntimeConfig().mindenitId
 	return fetch(getMindenitIdUrl(path), {
 		method: "POST",
 		headers: {

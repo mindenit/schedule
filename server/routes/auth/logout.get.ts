@@ -3,7 +3,7 @@
  * person on this device would be signed straight back in.
  */
 export default defineEventHandler((event) => {
-	const { clientId, redirectURL } = useRuntimeConfig(event).oauth.zitadel
+	const { clientId, redirectURL } = useRuntimeConfig(event).mindenitId
 	if (!clientId) return sendRedirect(event, "/")
 
 	const home = new URL("/", redirectURL || getRequestURL(event)).href

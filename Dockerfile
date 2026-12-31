@@ -15,6 +15,7 @@ RUN apt-get update && \
 RUN npm i -g pnpm
 
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --link patches ./patches
 
 RUN pnpm install --frozen-lockfile
 

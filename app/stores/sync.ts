@@ -1,12 +1,18 @@
-import { defineStore, storeToRefs } from "pinia"
 import { until, useEventListener } from "@vueuse/core"
+import { defineStore, storeToRefs } from "pinia"
 import { isResolvingUrl } from "~/composables/useUrlState"
 import { STORAGE_KEYS } from "~/constants/storage"
+import { TIMEZONE_LOCAL } from "~/constants/timezones"
+import type { LinksStore } from "~/stores/links"
+import type { GenericScheduleItem } from "~/types/schedule"
 import {
-	DEFAULT_SETTINGS,
 	isSame,
 	mergeDocument,
+	readBase,
 	scheduleKey,
+	signedOutBase,
+	type Base,
+	type StoredDocs,
 	type SyncDocs,
 	type SyncKind,
 } from "~/utils/sync-merge"
@@ -18,14 +24,6 @@ const AFTER_CHANGE_MS = 2_000
 const RETRY_MS = 60_000
 const TIMEOUT_MS = 30_000
 
-type StoredDocs = { [K in SyncKind]?: { version: number; data: SyncDocs[K] } }
-
-/** `mindenit:sync:base`: what this device and the account last agreed on. */
-interface Base {
-	userId: string
-	docs: StoredDocs
-}
-
 interface RequestError {
 	name?: string
 	status?: number
@@ -35,8 +33,8 @@ interface RequestError {
 const readStorage = <T>(key: string) => JSON.parse(localStorage.getItem(key) ?? "null") as T | null
 const writeBase = (base: Base) => localStorage.setItem(STORAGE_KEYS.syncBase, JSON.stringify(base))
 
-const countLinks = (links: SyncDocs["links"]) =>
-	Object.values(links)
+const countLinks = ({ subjects }: SyncDocs["links"]) =>
+	Object.values(subjects)
 		.flatMap(({ events }) => Object.values(events))
 		.reduce((sum, list) => sum + list.length, 0)
 
@@ -49,8 +47,6 @@ export const useSyncStore = defineStore("sync", () => {
 	const linksStore = useLinksStore()
 	const scheduleStore = useScheduleStore()
 	const { timezone } = storeToRefs(useSettingsStore())
-	const calendarStore = useCalendarStore()
-	const { viewCookie } = storeToRefs(calendarStore)
 
 	const status = ref<"idle" | "syncing" | "synced" | "delayed" | "unauthorized" | "failed">(
 		"idle"
@@ -87,49 +83,49 @@ export const useSyncStore = defineStore("sync", () => {
 
 	// ── This device's data ──
 
+	// The default is not a choice: it must not override what another device chose.
+	const chosenSettings = (timeZone?: string): SyncDocs["settings"] =>
+		timeZone && timeZone !== TIMEZONE_LOCAL ? { timeZone } : {}
+
 	// Read from localStorage, not from the refs: another tab may have just synced, and its base
 	// can be visible here before the refs have caught up. That would look like local deletions.
 	function readLocal(): SyncDocs {
-		const items = readStorage<GenericScheduleItem[]>(STORAGE_KEYS.schedules) ?? []
-		const selected = readStorage<GenericScheduleItem>(STORAGE_KEYS.selectedSchedule)
-		const isSaved = items.some((item) => scheduleKey(item) === scheduleKey(selected))
 		return {
-			links: readStorage<SyncDocs["links"]>(STORAGE_KEYS.links) ?? {},
+			links: { subjects: readStorage<LinksStore>(STORAGE_KEYS.links) ?? {} },
 			schedules: {
-				items,
-				active: !selected
-					? null
-					: isSaved
-						? { type: selected.type, id: selected.id }
-						: undefined,
+				items: readStorage<GenericScheduleItem[]>(STORAGE_KEYS.schedules) ?? [],
 			},
-			settings: readStorage<SyncDocs["settings"]>(STORAGE_KEYS.syncSettings) ?? {
-				timeZone: timezone.value,
-				defaultView: viewCookie.value,
-			},
+			settings:
+				readStorage<SyncDocs["settings"]>(STORAGE_KEYS.syncSettings) ??
+				chosenSettings(timezone.value),
 		}
+	}
+
+	/** The schedule to have open after `items` replace the saved ones. */
+	function nextSelected(saved: GenericScheduleItem[], items: GenericScheduleItem[]) {
+		const selected = scheduleStore.selectedSchedule
+		const isSaved = saved.some((item) => scheduleKey(item) === scheduleKey(selected))
+		if (isSaved) {
+			const kept = items.find((item) => scheduleKey(item) === scheduleKey(selected))
+			return kept ?? items[0] ?? null
+		}
+		// A schedule opened from a shared URL stays open.
+		return !selected && items.length === 1 ? items[0]! : selected
 	}
 
 	async function applyLocal({ links, schedules, settings }: SyncDocs) {
 		const current = readLocal()
 		isApplying = true
 		try {
-			if (!isSame(links, current.links)) linksStore.links = links
+			if (!isSame(links, current.links)) linksStore.links = links.subjects
 			if (!isSame(schedules.items, current.schedules.items)) {
 				scheduleStore.allSchedules = schedules.items
 			}
-			// A schedule opened from a shared URL stays open.
-			if (current.schedules.active !== undefined) {
-				const active =
-					schedules.items.find(
-						(item) => scheduleKey(item) === scheduleKey(schedules.active)
-					) ?? null
-				if (!isSame(active, scheduleStore.selectedSchedule)) {
-					scheduleStore.selectedSchedule = active
-				}
+			const selected = nextSelected(current.schedules.items, schedules.items)
+			if (!isSame(selected, scheduleStore.selectedSchedule)) {
+				scheduleStore.selectedSchedule = selected
 			}
 			timezone.value = settings.timeZone ?? timezone.value
-			viewCookie.value = (settings.defaultView ?? viewCookie.value) as TCalendarView
 			// The stores write to localStorage in this tick.
 			await nextTick()
 		} finally {
@@ -140,24 +136,20 @@ export const useSyncStore = defineStore("sync", () => {
 	function saveSettings() {
 		const saved = readStorage<SyncDocs["settings"]>(STORAGE_KEYS.syncSettings)
 		if (!session.user.value && !saved) return
+		// A cookie that expires while the page is open turns undefined.
+		const timeZone = timezone.value ?? saved?.timeZone
 		localStorage.setItem(
 			STORAGE_KEYS.syncSettings,
-			// A cookie that expires while the page is open turns undefined.
-			JSON.stringify({
-				timeZone: timezone.value ?? saved?.timeZone,
-				defaultView: viewCookie.value ?? saved?.defaultView,
-			})
+			// Once something was chosen, going back to "local" is a choice too.
+			JSON.stringify(saved?.timeZone ? { timeZone } : chosenSettings(timeZone))
 		)
 	}
 
-	// The cookies are gone after a browser restart. Unrestored, that would sync as the user's choice.
+	// The cookie is gone after a browser restart. Unrestored, that would sync as the user's choice.
 	function restoreSettings() {
 		const saved = readStorage<SyncDocs["settings"]>(STORAGE_KEYS.syncSettings)
 		if (saved?.timeZone && (timezone.value ?? TIMEZONE_LOCAL) === TIMEZONE_LOCAL) {
 			timezone.value = saved.timeZone
-		}
-		if (saved?.defaultView && calendarStore.view === DEFAULT_SETTINGS.defaultView) {
-			viewCookie.value = saved.defaultView as TCalendarView
 		}
 		saveSettings()
 	}
@@ -176,19 +168,17 @@ export const useSyncStore = defineStore("sync", () => {
 			const stored = readStorage<Base>(STORAGE_KEYS.syncBase)
 			if (!answer && stored && stored.userId !== userId) return ask("account")
 
-			const { data } = await request<{ kind: string; version: number; data: unknown }[]>(
-				userId,
-				"GET",
-				"documents"
-			)
+			const { data } = await request<
+				{ kind: string; id: string; version: number; data: unknown }[]
+			>(userId, "GET", "documents")
 			const remote = Object.fromEntries(
 				data
 					.filter(({ kind }) => KINDS.includes(kind as SyncKind))
-					.map(({ kind, version, data }) => [kind, { version, data }])
+					.map(({ kind, ...document }) => [kind, document])
 			) as StoredDocs
-			const known = answer ? {} : (stored?.docs ?? {})
-			// Erased on another device. Merging would erase it here too.
-			if (KINDS.some((kind) => known[kind] && !remote[kind])) return ask("erased")
+			const checked = answer ? { known: {} as StoredDocs } : readBase(stored, userId, remote)
+			if ("question" in checked) return ask(checked.question)
+			const { known } = checked
 
 			await until(isResolvingUrl).toBe(false, { timeout: 5_000 })
 			// Lets a pending edit reach localStorage. From here to the apply nothing can interleave.
@@ -198,9 +188,9 @@ export const useSyncStore = defineStore("sync", () => {
 			const local: SyncDocs =
 				answer === "replace"
 					? {
-							links: {},
-							schedules: { items: [], active: null },
-							settings: DEFAULT_SETTINGS,
+							links: { subjects: {} },
+							schedules: { items: [] },
+							settings: {},
 						}
 					: readLocal()
 			answer = undefined
@@ -236,14 +226,14 @@ export const useSyncStore = defineStore("sync", () => {
 			if (!merged[kind].isChanged) continue
 			const data = merged[kind].upload
 			try {
-				const response = await request<{ version: number }>(
+				const response = await request<{ id: string; version: number }>(
 					base.userId,
 					"PUT",
 					`documents/${kind}`,
 					{ version: base.docs[kind]?.version ?? 0, data }
 				)
 				if (!isCurrent(base.userId)) return false
-				Object.assign(base.docs, { [kind]: { version: response.data.version, data } })
+				Object.assign(base.docs, { [kind]: { ...response.data, data } })
 				writeBase(base)
 			} catch (error) {
 				if ((error as RequestError).status === 409) return false
@@ -336,16 +326,10 @@ export const useSyncStore = defineStore("sync", () => {
 			},
 			{ immediate: true }
 		)
-		watch(
-			[
-				() => linksStore.links,
-				() => scheduleStore.allSchedules,
-				() => scheduleStore.selectedSchedule,
-			],
-			onLocalChange,
-			{ deep: true }
-		)
-		watch([timezone, viewCookie], () => {
+		watch([() => linksStore.links, () => scheduleStore.allSchedules], onLocalChange, {
+			deep: true,
+		})
+		watch(timezone, () => {
 			saveSettings()
 			onLocalChange()
 		})
@@ -363,10 +347,13 @@ export const useSyncStore = defineStore("sync", () => {
 		isSigningOut = true
 		try {
 			await navigator.locks.request(LOCK, async () => {
-				// The base stays, so signing in again asks before uploading the erased data.
 				if (options.eraseAccount) await request(userId, "DELETE", "documents")
 				await session.clear()
 				if (options.clearDevice) await clearDevice()
+				else {
+					const stored = readStorage<Base>(STORAGE_KEYS.syncBase)
+					writeBase(signedOutBase(stored, userId, !!options.eraseAccount))
+				}
 			})
 		} catch (error) {
 			isSigningOut = false
@@ -376,13 +363,23 @@ export const useSyncStore = defineStore("sync", () => {
 	}
 
 	async function clearDevice() {
+		// First: a tab closed halfway must not leave a base that reads as "all deleted".
+		localStorage.removeItem(STORAGE_KEYS.syncBase)
 		linksStore.links = {}
 		scheduleStore.allSchedules = []
 		scheduleStore.selectedSchedule = null
 		await nextTick()
-		localStorage.removeItem(STORAGE_KEYS.syncBase)
 		localStorage.removeItem(STORAGE_KEYS.syncSettings)
 	}
 
-	return { status, lastSyncedAt, skippedLinks, question, isQuestionOpen, start, sync, signOut }
+	return {
+		status,
+		lastSyncedAt,
+		skippedLinks,
+		question,
+		isQuestionOpen,
+		start,
+		sync,
+		signOut,
+	}
 })
