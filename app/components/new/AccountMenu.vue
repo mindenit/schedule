@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// The account button: signed-in state (avatar) will replace the icon here.
 const colorMode = useColorMode()
 const { trackEvent } = useAnalytics()
 
 const isSettingsOpen = useState(DIALOG_KEYS.settings, () => false)
 const isAuthorsOpen = useState(DIALOG_KEYS.authors, () => false)
+const isAccountOpen = useState(DIALOG_KEYS.account, () => false)
+const isAuthEnabled = useState<boolean>("auth:enabled")
+const { loggedIn, user } = useUserSession()
 
 const isDark = computed({
 	get: () => colorMode.value === "dark",
@@ -20,9 +22,9 @@ function openSettings() {
 	trackEvent("settings_opened")
 }
 
-function openExternal(url: string, event: "telegram_clicked" | "play_market_clicked") {
-	trackEvent(event)
-	window.open(url, "_blank", "noopener,noreferrer")
+function openAccount() {
+	if (!loggedIn.value) return window.location.assign("/auth/mindenit")
+	isAccountOpen.value = true
 }
 </script>
 
@@ -35,18 +37,25 @@ function openExternal(url: string, event: "telegram_clicked" | "play_market_clic
 				class="shrink-0 rounded-full"
 				aria-label="Акаунт і меню"
 			>
-				<AppIcon name="ph:user" />
+				<MiAvatar v-if="loggedIn" :name="user?.name" size="sm" />
+				<AppIcon v-else name="ph:user" />
 			</MiButton>
 		</MiMenuTrigger>
 		<MiMenuContent align="end">
-			<!-- Teaser. A disabled row gets no pointer or focus, so the note is written on it. -->
-			<MiMenuItem disabled>
-				<template #leading><AppIcon name="ph:user" /></template>
-				Профіль
-				<template #description>Вже в активній розробці</template>
-				<template #tail><MiBadge variant="soft" size="sm">Скоро</MiBadge></template>
-			</MiMenuItem>
-			<MiMenuSeparator />
+			<template v-if="isAuthEnabled">
+				<MiMenuItem @select="openAccount">
+					<template #leading>
+						<MiAvatar
+							v-if="loggedIn"
+							:name="user?.name"
+							class="size-4 text-[10px] leading-4"
+						/>
+						<AppIcon v-else name="ph:sign-in" />
+					</template>
+					{{ loggedIn ? user?.name || "Ваш акаунт" : "Увійти" }}
+				</MiMenuItem>
+				<MiMenuSeparator />
+			</template>
 			<MiMenuCheckboxItem v-model:checked="isDark">
 				<template #leading><AppIcon name="ph:moon" /></template>
 				Темна тема
@@ -58,15 +67,6 @@ function openExternal(url: string, event: "telegram_clicked" | "play_market_clic
 			<MiMenuItem @select="isAuthorsOpen = true">
 				<template #leading><AppIcon name="ph:info" /></template>
 				Про авторів
-			</MiMenuItem>
-			<MiMenuSeparator />
-			<MiMenuItem @select="openExternal(TELEGRAM_URL, 'telegram_clicked')">
-				<template #leading><AppIcon name="mingcute:telegram-fill" /></template>
-				Telegram
-			</MiMenuItem>
-			<MiMenuItem @select="openExternal(PLAY_STORE_URL, 'play_market_clicked')">
-				<template #leading><AppIcon name="mingcute:google-play-fill" /></template>
-				Google Play
 			</MiMenuItem>
 		</MiMenuContent>
 	</MiMenu>

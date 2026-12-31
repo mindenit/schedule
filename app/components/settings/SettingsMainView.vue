@@ -1,10 +1,9 @@
 <script setup lang="ts">
 const { trackEvent } = useAnalytics()
-const isAuthEnabled = useState<boolean>("auth:enabled")
 
 const tab = ref("schedule")
 watch(tab, (value) =>
-	trackEvent("settings_tab_changed", { tab: value as "schedule" | "links" | "account" | "bug" })
+	trackEvent("settings_tab_changed", { tab: value as "schedule" | "links" | "bug" })
 )
 </script>
 
@@ -14,9 +13,6 @@ watch(tab, (value) =>
 		<MiTabsList aria-label="Розділи налаштувань">
 			<MiTabsTab value="schedule" class="max-sm:flex-auto">Загальні</MiTabsTab>
 			<MiTabsTab value="links" class="max-sm:flex-auto">Посилання</MiTabsTab>
-			<MiTabsTab v-if="isAuthEnabled" value="account" class="max-sm:flex-auto">
-				Акаунт
-			</MiTabsTab>
 			<MiTabsTab value="bug" class="max-sm:flex-auto">Діагностика</MiTabsTab>
 		</MiTabsList>
 
@@ -26,9 +22,6 @@ watch(tab, (value) =>
 		</MiTabsPanel>
 		<MiTabsPanel value="links" class="pt-4">
 			<SettingsLinksManagement v-if="tab === 'links'" />
-		</MiTabsPanel>
-		<MiTabsPanel v-if="isAuthEnabled" value="account" class="pt-4">
-			<AccountTab v-if="tab === 'account'" />
 		</MiTabsPanel>
 		<MiTabsPanel value="bug" class="pt-4">
 			<DiagnosticsTab v-if="tab === 'bug'" />

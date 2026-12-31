@@ -29,7 +29,7 @@ watch([isSettingsOpen, isAuthorsOpen], ([settings, authors]) => {
 		<div class="flex shrink-0 items-center gap-1">
 			<FiltersDialog variant="ghost" />
 			<BigCalendarViewSwitcher variant="iconOnly" />
-			<ThemeSwitcher />
+			<AccountMenu />
 		</div>
 	</div>
 
@@ -40,7 +40,7 @@ watch([isSettingsOpen, isAuthorsOpen], ([settings, authors]) => {
 		</div>
 		<div class="flex items-center justify-end gap-3">
 			<BigCalendarViewSwitcher />
-			<ThemeSwitcher />
+			<AccountMenu />
 		</div>
 	</div>
 </template>

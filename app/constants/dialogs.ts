@@ -12,9 +12,10 @@ export const DIALOGS_CONFIG: DialogConfig[] = [
 	},
 ]
 
-/** useState keys for cross-component dialog open state. */
+/** useState keys for cross-component dialog state. */
 export const DIALOG_KEYS = {
 	settings: "settings:open",
+	account: "account:open",
 	authors: "authors:open",
 	shortcuts: "shortcuts:open",
 	scheduleAdd: "schedule:add-dialog:open",

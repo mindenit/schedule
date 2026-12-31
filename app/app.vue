@@ -10,6 +10,7 @@ import { defineAsyncComponent } from "vue"
 const SnowEffect = defineAsyncComponent(() => import("~/components/backgrounds/SnowEffect.vue"))
 
 const { isSnowEnabled, snow, isShortcutsOpen } = useAppShell()
+const isAuthEnabled = useState<boolean>("auth:enabled")
 </script>
 
 <template>
@@ -25,5 +26,6 @@ const { isSnowEnabled, snow, isShortcutsOpen } = useAppShell()
 	<AppShortcutsDialog v-model:open="isShortcutsOpen" />
 	<ScheduleAddDialog />
 	<SettingsDialog />
+	<AccountDialog v-if="isAuthEnabled" />
 	<AuthorsDialog />
 </template>
