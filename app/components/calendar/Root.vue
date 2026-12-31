@@ -8,10 +8,12 @@ interface Props {
 	isLoading: boolean
 	isOfflineNoData: boolean
 	error: Error | null
+	hasData: boolean
 	scheduleName?: string
 }
 
 const props = defineProps<Props>()
+const emit = defineEmits<{ retry: [] }>()
 const calendarStore = useCalendarStore()
 const { view } = storeToRefs(calendarStore)
 const { trackEvent } = useAnalytics()
@@ -51,9 +53,21 @@ watch(
 	}
 )
 
+// A failed refresh keeps the saved lessons on screen.
+const loadError = computed(() => (props.hasData ? null : props.error))
+
+watch(
+	() => props.hasData && !!props.error,
+	(isStale) => {
+		if (isStale) {
+			toast.error("Не вдалося оновити розклад", { description: "Показано збережені дані." })
+		}
+	}
+)
+
 const showOverlay = computed(() => {
 	if (isHydrating.value) return true
-	return !props.hasActiveSchedule || props.isLoading || props.isOfflineNoData || !!props.error
+	return !props.hasActiveSchedule || props.isLoading || props.isOfflineNoData || !!loadError.value
 })
 
 const overlayContent = computed(() => {
@@ -62,7 +76,7 @@ const overlayContent = computed(() => {
 	if (props.isLoading) return "loading"
 	// Offline and TanStack query never resolved (no cached data in IDB).
 	if (props.isOfflineNoData) return "offline-no-data"
-	if (props.error) return "error"
+	if (loadError.value) return "error"
 	return null
 })
 
@@ -87,7 +101,7 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 						console.error('[Calendar] render error:', err)
 						trackEvent('app_error', { status: 0, source: 'calendar' })
 						toast.error('Помилка відображення', {
-							description: err?.message || 'Не вдалося відрендерити календар',
+							description: 'Не вдалося відрендерити календар',
 						})
 					}
 				"
@@ -109,17 +123,14 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 					class="h-full"
 				/>
 
-				<template #error="{ error: renderError, clearError }">
+				<template #error="{ clearError }">
 					<div class="flex h-full items-center justify-center p-4">
 						<MiAlert
 							tone="danger"
 							heading="Помилка відображення календаря"
 							class="mx-2 w-sm"
 						>
-							{{
-								renderError?.message ||
-								"Виникла непередбачена помилка при рендерингу календаря."
-							}}
+							Виникла непередбачена помилка при рендерингу календаря.
 							<template #actions>
 								<MiButton size="sm" @click="clearError">Спробувати знову</MiButton>
 							</template>
@@ -199,10 +210,10 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 					heading="Помилка"
 					class="pointer-events-auto mx-2 w-sm"
 				>
-					<template v-if="error">
-						Не вдалося завантажити розклад: {{ error.message }}
+					{{ describeError(loadError) }}
+					<template #actions>
+						<MiButton size="sm" @click="emit('retry')">Спробувати знову</MiButton>
 					</template>
-					<template v-else>Виникла невідома помилка при завантаженні розкладу.</template>
 				</MiAlert>
 			</div>
 		</Transition>

@@ -62,6 +62,7 @@ const endTimestamp = computed(() => {
 const {
 	data: scheduleData,
 	error,
+	refetch,
 	isLoading,
 	// dataUpdatedAt — Unix ms of the last successful fetch; 0 when never fetched.
 	// Comes from TanStack Query directly; no extra work needed.
@@ -115,6 +116,8 @@ const { isNewLayout } = storeToRefs(useSettingsStore())
 		:is-loading="isLoading"
 		:is-offline-no-data="isOfflineNoData"
 		:error="error"
+		:has-data="!!scheduleData"
 		:schedule-name="selectedSchedule?.name"
+		@retry="refetch()"
 	/>
 </template>

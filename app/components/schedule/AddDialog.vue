@@ -23,6 +23,7 @@ const {
 	isLoading: isGroupsLoading,
 	isError: isGroupsError,
 	error: groupsError,
+	refetch: refetchGroups,
 } = useQuery<Group[]>(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	computed((): any => ({ ...groupsOptions(), enabled: isDialogOpen.value }))
@@ -32,6 +33,7 @@ const {
 	isLoading: isTeachersLoading,
 	isError: isTeachersError,
 	error: teachersError,
+	refetch: refetchTeachers,
 } = useQuery<Teacher[]>(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	computed((): any => ({ ...teachersOptions(), enabled: isDialogOpen.value }))
@@ -41,6 +43,7 @@ const {
 	isLoading: isAuditoriumsLoading,
 	isError: isAuditoriumsError,
 	error: auditoriumsError,
+	refetch: refetchAuditoriums,
 } = useQuery<Auditorium[]>(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	computed((): any => ({ ...auditoriumsOptions(), enabled: isDialogOpen.value }))
@@ -51,6 +54,7 @@ interface TabConfig<T> {
 	isLoading: Ref<boolean>
 	isError: Ref<boolean>
 	error: Ref<Error | null>
+	refetch: () => unknown
 	emptyMessage: string
 	searchEmptyMessage: string
 	mapper: (item: T) => GenericScheduleItem
@@ -62,6 +66,7 @@ const tabConfig = {
 		isLoading: isGroupsLoading,
 		isError: isGroupsError,
 		error: groupsError,
+		refetch: refetchGroups,
 		emptyMessage: "Групи не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Group): GenericScheduleItem => ({
@@ -75,6 +80,7 @@ const tabConfig = {
 		isLoading: isTeachersLoading,
 		isError: isTeachersError,
 		error: teachersError,
+		refetch: refetchTeachers,
 		emptyMessage: "Викладачів не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Teacher): GenericScheduleItem => ({
@@ -88,6 +94,7 @@ const tabConfig = {
 		isLoading: isAuditoriumsLoading,
 		isError: isAuditoriumsError,
 		error: auditoriumsError,
+		refetch: refetchAuditoriums,
 		emptyMessage: "Аудиторій не знайдено",
 		searchEmptyMessage: "Нічого не знайдено за запитом",
 		mapper: (item: Auditorium): GenericScheduleItem => ({
@@ -253,7 +260,12 @@ const handleCardClick = (item: GenericScheduleItem) => {
 						tone="danger"
 						heading="Сталася помилка"
 					>
-						Деталі: {{ config.error.value?.message }}
+						{{ describeError(config.error.value) }}
+						<template #actions>
+							<MiButton size="sm" @click="config.refetch()"
+								>Спробувати знову</MiButton
+							>
+						</template>
 					</MiAlert>
 					<template v-else-if="config.data.value && config.data.value.length > 0">
 						<MiSearchField
